@@ -9,7 +9,9 @@ from .errors import XsiarError
 
 
 def _stamp(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+    # POSIX ctime also changes on same-length writes followed by an mtime reset.
+    change = info.st_ctime_ns if os.name == "posix" else None
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, change
 
 
 @contextmanager
@@ -37,7 +39,7 @@ def stable_input(name):
                 or _stamp(initial) != _stamp(now)
                 or current.st_size != initial.st_size
                 or current.st_mtime_ns != initial.st_mtime_ns
-                or (os.name == "posix" and not os.path.samestat(initial, current))
+                or (os.name == "posix" and _stamp(initial) != _stamp(current))
             ):
                 raise XsiarError("Input changed during processing.")
 

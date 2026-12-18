@@ -35,6 +35,52 @@ class Safety(unittest.TestCase):
         with self.assertRaises(XsiarError), stable_input(self.file):
             self.file.write_bytes(b"changed length")
 
+    @unittest.skipUnless(os.name == "posix", "POSIX change timestamp")
+    def test_same_size_edit_with_restored_mtime(self):
+        import time
+
+        before = self.file.stat()
+
+        def change():
+            # Allow for coarse-grained filesystems without trusting a fixed delay.
+            for _ in range(120):
+                self.file.write_bytes(b"modified")
+                os.utime(self.file, ns=(before.st_atime_ns, before.st_mtime_ns))
+                if self.file.stat().st_ctime_ns != before.st_ctime_ns:
+                    return
+                time.sleep(0.01)
+            self.skipTest("No observable change timestamp")
+
+        with self.assertRaises(XsiarError), stable_input(self.file):
+            change()
+
+    def test_armour_rejects_errors_before_credentials(self):
+        import io
+        from contextlib import redirect_stderr
+
+        armour.protect(self.file, "hybrid", recipient=self.pub)
+        armour.protect(self.file, "phrase", passphrase="synthetic fixture only")
+        Path("short").write_bytes(Path("phrase").read_bytes()[:-1])
+        for args, message in [
+            (["armour", "plain", "plain"], "Output exists"),
+            (["armour", "missing", "new"], "regular file"),
+            (["check", "plain"], "Invalid Armour"),
+            (["check", "short"], "Invalid Armour"),
+            (["check", "hybrid"], ".xhkey"),
+            (["check", "phrase", "--identity", "unused"], "passphrase"),
+            (["unarmour", "hybrid", "plain"], "Output exists"),
+        ]:
+            with (
+                self.subTest(args=args),
+                patch("xsiar.cli._ask", return_value="synthetic fixture only") as ask,
+                redirect_stderr(io.StringIO()) as err,
+            ):
+                self.assertEqual(cli.main(args), 1)
+                ask.assert_not_called()
+                self.assertIn(message, err.getvalue())
+        self.assertEqual(self.file.read_bytes(), b"contents")
+        self.assertFalse(Path("new").exists())
+
     @unittest.skipUnless(os.name == "posix", "POSIX replace")
     def test_replaced_input(self):
         with self.assertRaises(XsiarError), stable_input(self.file):

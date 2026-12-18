@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from unittest.mock import patch
 
-from PySide6.QtWidgets import QApplication, QInputDialog
+from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog
 
 from xsiar.desktop import PAGES, Window
 
@@ -48,16 +48,47 @@ def main():
     ):
         win.group.button(0).click()
         src = Path(tmp) / "demo"
-        packet = src.with_suffix(".xsa")
+        first = src.with_suffix(".xsa")
+        first.write_bytes(b"previous copy")
+        packet = src.with_suffix(".1.xsa")
         dest = src.with_suffix(".new")
         src.write_bytes(os.urandom(1200000))
-        for index, paths in [(0, [src, packet]), (1, [packet]), (2, [packet, dest])]:
-            win.action.setCurrentIndex(index)
-            for (_, v), value in zip(win.controls[: len(paths)], paths, strict=True):
-                v.setText(str(value))
-            win.start.click()
-            wait()
-            assert "bytes" in win.result.text(), win.result.text()
+        fields = dict(win.controls)
+        with patch.object(QFileDialog, "getOpenFileName", return_value=(str(src), "")):
+            win.pick(fields["Input file"], "open")
+        output = fields["New output"]
+        assert output.text() == str(packet)
+        assert not packet.exists()
+        output.setText(str(dest))
+        fields["Input file"].editingFinished.emit()
+        assert output.text() == str(dest)
+        output.clear()
+        fields["Input file"].editingFinished.emit()
+        assert output.text() == str(packet)
+        fields["--context"].setText("archive 42")
+        win.start.click()
+        wait()
+        assert first.read_bytes() == b"previous copy"
+        assert win.compare.isVisible(), win.result.text()
+        win.compare.click()
+        assert win.command == "check"
+        fields = dict(win.controls)
+        assert fields["Input file"].text() == str(packet)
+        assert fields["--original"].text() == str(src)
+        assert fields["--context"].text() == "archive 42"
+        assert not fields["--identity"].text()
+        assert not win.compare.isVisible()
+        win.start.click()
+        wait()
+        assert "Verified 1200000 bytes" in win.result.text(), win.result.text()
+        win.action.setCurrentIndex(2)
+        fields = dict(win.controls)
+        fields["Input file"].setText(str(packet))
+        assert not fields["New output"].text()
+        fields["New output"].setText(str(dest))
+        fields["--context"].setText("archive 42")
+        win.start.click()
+        wait()
         assert src.read_bytes() == dest.read_bytes()
         win.group.button(1).click()
         win.extra.setPlainText("Test message")

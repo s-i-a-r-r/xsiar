@@ -2,6 +2,10 @@
 
 Work with synthetic data only. Report sensitive findings via the [security policy](SECURITY.md). Contributions are under Apache-2.0.
 
+## A first contribution
+
+Try the [desktop guide](START-HERE.md) with disposable files. If a step surprised you, [describe the step](https://github.com/s-i-a-r-r/xsiar/issues/new?template=usability.yml) and what you expected. A clearer error message, a keyboard accessibility fix or a small regression test makes a useful first pull request. Check [existing issues](https://github.com/s-i-a-r-r/xsiar/issues) first.
+
 ## Developer setup
 
 ```bash
@@ -13,6 +17,7 @@ ruff check .
 ruff format --check .
 python -m coverage run -m unittest discover -s tests -v
 QT_QPA_PLATFORM=offscreen python -m coverage run -a tools/desktop_check.py
+QT_QPA_PLATFORM=offscreen python -m coverage run -a tools/desktop_flows.py
 python tools/armour_check.py
 python examples/gradual.py
 python -m coverage report -m
@@ -40,6 +45,6 @@ Run tests from an installed wheel as well as an editable checkout. Never commit 
 
 ## Maintain compatibility
 
-Use `pyproject.toml` as the release version source. Update README.md, PYPI.md, docs/RELEASE.md, docs/VALIDATION.md and CHANGELOG.md together. Leave historical fixture names and their contents unchanged. Generate future public vectors from the last released writer before changing a format. Verify the old and new readers using the same message.
+Keep `project.version` in `pyproject.toml` distinct from `tool.xsiar.published-version` during development. Only development builds may differ. Set both to the reviewed version when preparing a release. Update README.md, PYPI.md, docs/RELEASE.md, docs/VALIDATION.md and CHANGELOG.md together. Leave historical fixture names and their contents unchanged. Generate future public vectors from the last released writer before changing a format. Verify the old and new readers using the same message.
 
 Rebuild from a clean source tree and run `python tools/check_release.py`. The script checks release metadata, wheel and source contents and prints their SHA-256 hashes. Update the command examples when user-facing commands change.

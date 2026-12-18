@@ -164,6 +164,13 @@ def _migrate(a):
 def run(a):
     from .cli import _ask, _factors, _publish, _read
 
+    if a.cmd in ("armour", "unarmour", "check"):
+        armour._preflight(
+            a.input,
+            getattr(a, "output", None),
+            writing=a.cmd == "armour",
+            identity=bool(getattr(a, "identity", None)),
+        )
     if a.cmd == "gui":
         from .gui import main
 

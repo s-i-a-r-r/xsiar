@@ -11,7 +11,9 @@ import zipfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-project = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))["project"]
+config = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))
+project = config["project"]
+published = config["tool"]["xsiar"]["published-version"]
 version = project["version"]
 
 
@@ -21,8 +23,13 @@ def require(ok: bool, message: str) -> None:
 
 
 def main():
+    require(
+        version == published or re.fullmatch(r"\d+\.\d+\.\d+(?:rc\d+)?\.dev\d+", version),
+        "A release build must match the advertised downloads.",
+    )
     for file in [
         "README.md",
+        "ABOUT.md",
         "PYPI.md",
         "docs/RELEASE.md",
         "CHANGELOG.md",
@@ -31,17 +38,23 @@ def main():
         "START-HERE.md",
     ]:
         body = (root / file).read_text("utf-8")
-        require(version in body, f"Missing {version} in {file}")
-        for link in re.findall(r"\]\(([^)]+)\)", body):
+        require(published in body, f"Missing published version {published} in {file}")
+        if file in ("README.md", "CHANGELOG.md"):
+            require(version in body, f"Missing source version {version} in {file}")
+    for document in [*root.glob("*.md"), *(root / "docs").glob("*.md")]:
+        file = document.relative_to(root).as_posix()
+        body = document.read_text("utf-8")
+        links = re.findall(r"\]\(([^)]+)\)", body) + re.findall(r'(?:href|src)="([^"]+)"', body)
+        for link in links:
             if not link.startswith(("https://", "http://", "#")):
                 require(
                     ((root / file).parent / link.split("#")[0]).exists(),
                     f"Broken link in {file}: {link}",
                 )
-    for doc in ("README.md", "PYPI.md", "docs/RELEASE.md"):
+    for doc in ("README.md", "ABOUT.md", "PYPI.md", "docs/RELEASE.md", "START-HERE.md"):
         text = (root / doc).read_text("utf-8")
         for ref in re.findall(r"(?:xsiar==|xsiar-|v)(\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?)", text):
-            require(ref == version, f"Stale version in {doc}: {ref}")
+            require(ref == published, f"Stale version in {doc}: {ref}")
     require(
         project["urls"]["Repository"] == "https://github.com/s-i-a-r-r/xsiar",
         "Review publisher and project URLs before releasing a fork.",
@@ -61,6 +74,8 @@ def main():
             "tests/vectors/0.2.0a1.json",
             "LICENSE",
             "README.md",
+            "ABOUT.md",
+            "docs/COOKBOOK.md",
             "PYPI.md",
         ):
             require(

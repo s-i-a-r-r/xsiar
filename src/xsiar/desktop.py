@@ -2,6 +2,7 @@
 
 import base64
 import io
+import os
 from contextlib import redirect_stdout
 from pathlib import Path
 from queue import Queue
@@ -24,7 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from . import XsiarError, box, cli, commands
+from . import XsiarError, __version__, box, cli, commands
 
 # Entries are internal command names, user-facing labels, and typed fields.
 IN = ("Input file", "open")
@@ -173,7 +174,7 @@ STYLE = """
 QWidget{font-family:'Inter','Segoe UI','DejaVu Sans'; font-size:14px;color:#172d44;background:#f3f6fa}
 QWidget#rail,QWidget#rail *{background:#10263a;color:#c4d9e5}
 QLabel#logo{color:#63e2c9;font-size:26px;font-weight:800;letter-spacing:4px}
-QLabel#tag{font-size:11px;letter-spacing:1px;color:#44716e;font-weight:bold}
+QWidget#rail QLabel#tag{font-size:11px;letter-spacing:1px;color:#9fc4c6;font-weight:bold}
 QLabel#title{font-size:30px;font-weight:bold;color:#0f273a}
 QLabel#hint{color:#486277;font-size:13px}
 QLineEdit,QComboBox,QPlainTextEdit{background:white;border:1px solid #cbd8df;border-radius:6px;padding:9px;selection-background-color:#13786e}
@@ -185,6 +186,16 @@ QPushButton#start{background:#04776d;color:white;border:none;padding:13px 24px}
 QPushButton#start:disabled{background:#647a87}
 QLabel#result{background:#e0f3ee;color:#06675f;border-radius:7px;padding:13px}
 """
+
+
+def _suggest_copy(source):
+    """A preview only. The writer still uses exclusive creation."""
+    if source and Path(source).is_file() and not Path(source).is_symlink():
+        for i in range(100):
+            candidate = source + (f".{i}" if i else "") + ".xsa"
+            if not os.path.lexists(candidate):
+                return candidate
+    return ""
 
 
 class Worker(QThread):
@@ -295,7 +306,7 @@ class Window(QMainWindow):
             side.addWidget(button)
             self.group.addButton(button, index)
         side.addStretch()
-        side.addWidget(label("  LOCAL   /   0.4.0rc2", "tag"))
+        side.addWidget(label("  LOCAL   /   " + __version__, "tag"))
         self.group.button(0).setChecked(True)
         body = QVBoxLayout()
         layout.addLayout(body, 1)
@@ -326,6 +337,9 @@ class Window(QMainWindow):
         reset.clicked.connect(self.form)
         actions.addWidget(reset)
         actions.addStretch()
+        self.compare = QPushButton("Set up verification")
+        self.compare.clicked.connect(self.prepare_check)
+        actions.addWidget(self.compare)
         self.start = QPushButton()
         self.start.setObjectName("start")
         self.start.clicked.connect(self.begin)
@@ -351,6 +365,8 @@ class Window(QMainWindow):
         self.extra.setVisible(self.command.startswith("text-"))
         self.extra.setReadOnly(False)
         self.extra.setPlaceholderText("Enter text or a Base64 XSIAR packet")
+        self.compare.hide()
+        self.suggestion = ""
         self.controls = []
         for name, kind in fields:
             row = QWidget()
@@ -377,18 +393,74 @@ class Window(QMainWindow):
                     value.setPlaceholderText(
                         value.placeholderText() + "   ·   Leave empty for passphrase"
                     )
+            label.setBuddy(value)
+            value.setAccessibleName(label.text())
+            if self.command == "armour":
+                if name == IN[0]:
+                    value.setPlaceholderText("Choose one file to protect")
+                    value.editingFinished.connect(self.suggest)
+                elif name == OUT[0]:
+                    value.setPlaceholderText("Suggested after you choose a file")
+                elif name == "--context":
+                    value.setPlaceholderText(
+                        "Optional  ·  Keep the same text to open this file"
+                    )
+                signal = (
+                    value.currentTextChanged
+                    if isinstance(value, QComboBox)
+                    else value.textChanged
+                )
+                signal.connect(self.compare.hide)
             self.controls.append((name, value))
             layout.addWidget(value, 1)
             if kind in ("open", "save"):
                 pick = QPushButton("Browse")
+                pick.setAccessibleName("Browse for " + label.text())
                 pick.clicked.connect(lambda _, v=value, k=kind: self.pick(v, k))
                 layout.addWidget(pick)
             self.fields.addWidget(row)
         self.result.setStyleSheet("")
+        if self.command in ("armour", "check", "unarmour"):
+            self.hint.setText(
+                {
+                    "armour": "Choose a file, then review the suggested name. You can change the folder or filename.",
+                    "check": "Authenticate the entire copy in memory. Choose the original file to compare its contents.",
+                    "unarmour": "Choose a new destination in a private folder. The restored file may contain sensitive data.",
+                }[self.command]
+            )
         self.result.setText(
-            "Your original stays in place. Use a new output name."
+            "Leave Recipient key empty to use a passphrase of at least 15 characters."
             if self.command == "armour"
             else "Ready."
+        )
+
+    def suggest(self):
+        if self.command != "armour":
+            return
+        fields = dict(self.controls)
+        target = fields[OUT[0]]
+        if target.text() and target.text() != self.suggestion:
+            return
+        self.suggestion = _suggest_copy(fields[IN[0]].text())
+        target.setText(self.suggestion)
+
+    def prepare_check(self):
+        fields = dict(self.controls)
+        copy = fields[OUT[0]].text()
+        original = fields[IN[0]].text()
+        context = fields["--context"].text()
+        hybrid = bool(fields["--to"].text())
+        self.action.setCurrentIndex(
+            next(i for i, op in enumerate(self.ops) if op[0] == "check")
+        )
+        fields = dict(self.controls)
+        fields[IN[0]].setText(copy)
+        fields["--original"].setText(original)
+        fields["--context"].setText(context)
+        self.result.setText(
+            "Select the matching private .xhkey file, then verify."
+            if hybrid
+            else "Click Verify without saving and enter your passphrase again."
         )
 
     def pick(self, value, kind):
@@ -397,10 +469,13 @@ class Window(QMainWindow):
         )(self)
         if path:
             value.setText(path)
+            if self.command == "armour" and value is self.controls[0][1]:
+                self.suggest()
 
     def begin(self):
         if self.worker and self.worker.isRunning():
             return
+        self.compare.hide()
         args = self.command.split()
         for name, v in self.controls:
             data = v.currentText() if isinstance(v, QComboBox) else v.text()
@@ -438,6 +513,9 @@ class Window(QMainWindow):
             self.extra.setPlainText(text)
             self.extra.setReadOnly(self.command in ("random", "vault list", "hash"))
             text = "Completed. Clear this view when finished."
+        if ok and self.command == "armour":
+            self.compare.show()
+            text = text.split(". ", 1)[0] + ". Compare the encrypted copy with your original."
         self.result.setStyleSheet("" if ok else "background:#ffe9db;color:#86340a")
         self.result.setText(text[:600])
 

@@ -26,6 +26,10 @@ Use a private account directory. Linux and macOS store the runtime under `~/.xsi
 3. Click **Add Armour**. Choose **Verify without saving** and provide the .xsa and its original file for comparison.
 4. Choose **Remove Armour** to restore a new copy. Check the copy before depending on it. If the input was encrypted already, its original credentials still apply.
 
+### Using the development checkout
+
+In the source build, selecting a file suggests a new `.xsa` name. Choose a neutral name if the original filename is private. After **Add Armour**, click **Set up verification**. Check the two paths, supply the matching private key only if you encrypted for a recipient, then click **Verify without saving**. Your passphrase is requested again. Keep any optional context text for future recovery.
+
 ## Terminal and Python
 
 Pass `demo`, `--help` or an XSIAR command to the same launcher. With Python 3.11 through 3.15, install the wheel from the extracted directory in an activated virtual environment.

@@ -10,31 +10,32 @@
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-075f5a"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/XSIAR-0.4.0rc2.zip">Download ZIP</a> ·
+  <a href="ABOUT.md">About XSIAR</a> ·
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/XSIAR-0.4.0rc2.zip"><strong>Download desktop ZIP</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="START-HERE.md">Desktop guide</a> ·
+  <a href="docs/COOKBOOK.md">Cookbook</a> ·
   <a href="docs/API.md">Python API</a> ·
-  <a href="docs/FORMAT.md">File formats</a> ·
-  <a href="docs/AUDIT.md">Security review</a>
+  <a href="SECURITY.md">Security</a>
 </p>
 
-XSIAR wraps a file in an authenticated layer called **Armour**. The file can be a photo, an SSH private key or an archive you already encrypted. Removing Armour returns the original bytes. If the archive had a password, you still need it.
+XSIAR encrypts files locally on **Windows, macOS and Linux**. You can protect a document, an SSH key backup or a password-protected archive. The encrypted copy has its own lock. Remove that layer and you get the exact bytes you started with, including any encryption already inside.
 
-**0.4.0rc2** is a release candidate for Python 3.11–3.15. Use the same formats from the desktop, terminal or Python. [See what was tested](docs/VALIDATION.md) before deciding where to deploy it.
+![XSIAR desktop with the Add Armour controls and passphrase guidance](docs/images/desktop.png)
 
-![XSIAR desktop showing Add Armour and the file controls](docs/images/desktop.png)
+**Which version should I use?** The [desktop download](START-HERE.md) and [PyPI package](https://pypi.org/project/xsiar/0.4.0rc2/) are **0.4.0rc2**, a release candidate. The screenshot shows **0.4.0rc3.dev0** on `main`, with automatic filename suggestions and a verification shortcut. [See the changes](CHANGELOG.md).
 
 ## Quick start
 
-Install [XSIAR from PyPI](https://pypi.org/project/xsiar/0.4.0rc2/) in an activated Python 3.11–3.15 virtual environment. The version pin selects the tested release candidate. The demo uses disposable data.
+**Desktop** · [Check the ZIP checksum](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/SHA256SUMS.txt), extract the whole ZIP and open the [launcher for your computer](START-HERE.md). The launchers are unsigned and need internet access on first use.
+
+**Terminal** · In a Python 3.11–3.15 virtual environment, try recovery with disposable data. No key files or account required.
 
 ```sh
-python -m pip install "xsiar[gui,ssh,capture]==0.4.0rc2"
+python -m pip install "xsiar==0.4.0rc2"
 xsiar demo
-xsiar gui
 ```
 
-For just the library and core CLI, run `python -m pip install xsiar==0.4.0rc2`. For the desktop launchers, download the [full ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/XSIAR-0.4.0rc2.zip) and read [the startup guide](START-HERE.md). Check the download against the [published SHA-256 values](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/SHA256SUMS.txt).
+For the desktop, SSH and capture extras, install `python -m pip install "xsiar[gui,ssh,capture]==0.4.0rc2"` and run `xsiar gui`.
 
 <details>
 <summary>Install from source on Linux, macOS or Windows</summary>
@@ -67,270 +68,35 @@ py -m venv .venv
 
 </details>
 
-### Protect your first archive
+## Protect your first file
 
-To add a layer to an existing archive, select **Keys**, then **New hybrid key**. Save the private key separately. In **Armour**, select the archive and its new output name. Choose the public `.xhpub` file. Use **Verify without saving** with the private `.xhkey` and the original file before relying on the copy.
+Start with a disposable file such as `notes.txt` in a private folder. Choose a fresh output name. The name and approximate size remain visible.
 
-## Choose the operation
-
-| I need to… | Start here |
-| --- | --- |
-| Add a layer to a file or encrypted archive | [Armour in four commands](#armour-in-four-commands) |
-| Move away from an old format | [Gradual conversion](#gradual-conversion) |
-| Encrypt logs before storage | [Write-only capture](docs/CAPTURE.md) |
-| Use an SSH identity protected by a passkey or phrase | [OpenSSH identities](#openssh-identities) |
-| Encrypt a string, record, JSON document or binary file | [One encrypted message](#one-encrypted-message) |
-| Use an alternative to AES | Use the default ChaCha20-Poly1305 suite in `seal` |
-| Send a file using one public key | [Single-recipient mode](docs/MESSAGES.md) |
-| Keep a backup across three holders | [Two-of-three recovery](#two-of-three-recovery) |
-
-Keep an independent backup and test recovery. The custom formats still need independent cryptographic review. See [the review record](docs/AUDIT.md) for scope and open items.
-
-## Armour in four commands
-
-This example is runnable inside the repository. It only creates new files. To wrap an existing encrypted archive, substitute its path for README.md in both places.
-
-```bash
-xsiar hybrid-keygen owner --protect phrase
-xsiar armour README.md sample.xsa --to owner.xhpub
-xsiar check sample.xsa --identity owner.xhkey --original README.md
-xsiar unarmour sample.xsa restored-copy.md --identity owner.xhkey
-```
-
-Expected result is a verified byte count. Keep the inner application's original credentials. `--protect both` adds a compatible device-backed passkey to the private key. Plaintext chunks are staged locally during restore. Work in a private directory on an encrypted volume.
-
-| Keep private | Share after checking the fingerprint | What it does |
+| Step | Desktop | Terminal |
 | --- | --- | --- |
-| owner.xhkey | owner.xhpub | X-Wing hybrid recipient for Armour |
-| author.xskey | author.xspub | ML-DSA-87 signer |
-| alice.key | alice.pub | ML-KEM-1024 for messages and split recovery |
-| lab.xssh | lab.pub | OpenSSH Ed25519 identity |
+| **1 · Protect** | Open **Armour → Add Armour**. Select the file, choose `copy.xsa` and leave Recipient key blank. | `xsiar armour notes.txt copy.xsa` |
+| **2 · Compare** | Select **Verify without saving**. Choose `copy.xsa` and the original `notes.txt`. | `xsiar check copy.xsa --original notes.txt` |
+| **3 · Restore** | Select **Remove Armour**. Save to a new file in a private folder. | `xsiar unarmour copy.xsa restored.txt` |
 
-### Verify the sender
+Use a unique, long passphrase of at least 15 characters. Enter it only at the private prompt. **Keep an independent backup** and test the restored file in its usual application. If your archive already required a password, you still need it.
 
-Anyone with a public recipient key can make a new encrypted packet. Sign the encrypted file to establish origin. Independently confirm the signer fingerprint, then verify the same immutable copy you plan to open.
+## What else can I do?
 
-```bash
-xsiar sign-keygen author --protect phrase
-xsiar sign sample.xsa author.xskey sample.sig
-xsiar hash author.xspub
-xsiar verify-signature sample.xsa author.xspub sample.sig
-```
-
-[Armour format and formulas](docs/ARMOUR.md) · [Challenge rules and private judging](docs/CHALLENGE.md)
-
-## Gradual conversion
-
-```mermaid
-flowchart TD
-    A["Trusted application version"] --> B{"Current packet?"}
-    B -->|Yes| C["Verify with the current key"]
-    B -->|No| D["Authenticate the declared legacy format"]
-    D --> E["Seal with new credentials and reopen"]
-    E --> F{"Same bytes?"}
-    F -->|Yes| G["Commit if the old record is unchanged"]
-    F -->|No| H["Stop and retain the original"]
-    C -->|Failure| H
-```
-
-Try `python examples/gradual.py` to see an in-memory SQLite application convert old rows as they are read, write new rows in the current format and reject a damaged upgraded row. Use the [format table](docs/MIGRATION.md) before using `migrate`. A filename extension alone cannot tell XSIAR which cipher layout a program chose.
-
-```bash
-xsiar migrate old.token upgraded.xsb --from fernet
-xsiar migrate legacy.bin record.xsb --from aes-gcm --source-context invoice-42
-```
-
-## Write-only application capture
-
-A writer needs only a public encryption key and, when required, a separate writer authentication key. Keep the private reader seed on a different machine. Each field has its own binding, fresh leaf and AES-256-GCM tag. Compression is opt-in. The reader can retain older generations without issuing them to writers.
-
-```python
-from xsiar.capture import Binding, seal_field
-
-
-def capture_request(body, public_key, writer_key, unique_id):
-    ids = Binding(1, "epoch-2", "leaf-" + unique_id, 42, 7, unique_id)
-    return seal_field(body, public_key, ids, "request_body", auth_key=writer_key)
-```
-
-[Capture and Scuttle v0 interoperability](docs/CAPTURE.md) · [Runnable example](examples/capture.py)
-
-## Vault and utilities
-
-```bash
-xsiar vault init samples.sqlite
-xsiar vault add samples.sqlite sample.xsa
-xsiar vault list samples.sqlite
-xsiar vault get samples.sqlite 1 retrieved.xsa
-xsiar vault backup samples.sqlite backup.sqlite
-xsiar check retrieved.xsa --identity owner.xhkey --original README.md
-xsiar hash sample.xsa --algorithm sha3_256
-xsiar system
-```
-
-The vault stores small existing packets. It only checks their format marker and size at import. Authenticate every retrieved packet. Keep the database private. Open a trusted backup directly as another vault. Use `xsiar password` in a private terminal to generate a random secret. Avoid terminal recording and screenshots.
-
-
-## Quick start
-
-From an extracted copy of this repository, use Python 3.11 or newer on a machine with a supported `cryptography` build. The library and CLI install together.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install ".[ssh]"
-xsiar demo
-```
-
-On Windows, create the environment with `py -m venv .venv` and activate it in PowerShell with `.\.venv\Scripts\Activate.ps1`. If the command is missing from your PATH, use `python -m xsiar demo`.
-
-> **Expected output**<br>
-> Recovered 9/9 combinations. Modified part rejected. No files written.
-
-The demo generates temporary keys in memory. It needs no browser, account or input files. To install from a downloaded wheel instead, use `python -m pip install "./xsiar-0.4.0rc2-py3-none-any.whl[ssh]"` in the wheel directory.
-
-## OpenSSH identities
-
-Create a **test** identity in a new directory. Register the public file only with an authorized test account. The `.xssh` file is private. Do not replace your current login key.
-
-```bash
-xsiar ssh-keygen lab --protect both
-ssh-keygen -lf lab.pub
-```
-
-With a trusted local POSIX OpenSSH agent running, load the key temporarily and select the matching public identity.
-
-```bash
-xsiar ssh-add lab.xssh --seconds 300
-ssh -o IdentitiesOnly=yes -i lab.pub user@your-test-host
-```
-
-Without an agent, `xsiar ssh-export lab.xssh lab.openssh` creates an independent password-protected OpenSSH file for `ssh -i lab.openssh`. This copy can bypass the original passkey. Use the agent path if you require passkey protection at rest. See [SSH setup, import and limits](docs/SSH.md).
-
-## One encrypted message
-
-```python
-from xsiar import generate_secret, seal, open_sealed
-
-key = generate_secret()
-packet = seal("Hello, world!".encode(), key=key, context=b"chat-17")
-print(open_sealed(packet, key=key, context=b"chat-17").decode())
-```
-
-Preserve the random secret securely before exiting if you need to decrypt later. For the CLI, enter a long passphrase at the prompt. The second example explicitly selects AES-256-GCM.
-
-```bash
-xsiar seal README.md note.xsb
-xsiar unseal note.xsb restored-note.md
-xsiar seal README.md aes.xsb --cipher aes256
-xsiar unseal aes.xsb restored-aes.md
-```
-
-[Messages and pipes](docs/MESSAGES.md) covers public-key mode, the packet format and external context. Both ciphers use the XSIAR format. An arbitrary encrypted file from another application needs its original format and parameters.
-
-## Two-of-three recovery
-
-```python
-from xsiar import decrypt, encrypt, generate_key
-
-alice, bob, carol = [generate_key() for _ in range(3)]
-recipients = [k.public_key() for k in (alice, bob, carol)]
-parts = encrypt(b"Hello from XSIAR!", recipients)
-
-message = decrypt(parts[1:], [alice, carol])
-print(message.decode())  # Hello from XSIAR!
-```
-
-Each part is a byte string. Store it unchanged. Keys in this example disappear when Python exits. See [saving keys](docs/API.md), [round trip and error handling](examples/roundtrip.py).
-
-## Try a file
-
-Run this in the project root. Use unique, long test passphrases when prompted. For this local example, you hold all three keys.
-
-```bash
-xsiar keygen alice
-xsiar keygen bob
-xsiar keygen carol
-
-xsiar encrypt README.md tutorial alice.pub bob.pub carol.pub
-xsiar decrypt restored.md tutorial.2.xsiar tutorial.3.xsiar alice.key carol.key
-
-python -c "from pathlib import Path as P; print(P('README.md').read_bytes() == P('restored.md').read_bytes())"
-```
-
-The last command should print `True`. Repeating these commands in the same directory will refuse existing output names.
-
-| What you get | How to handle it |
+| Goal | Guide |
 | --- | --- |
-| `alice.pub`, `bob.pub`, `carol.pub` | Share with the sender. Verify fingerprints independently. |
-| `alice.key`, `bob.key`, `carol.key` | Keep private and separate. Each needs its own unlock method. |
-| `tutorial.1.xsiar`, `tutorial.2.xsiar`, `tutorial.3.xsiar` | Keep in separate locations. Any two reconstruct the encrypted packet. |
-| `restored.md` | Plaintext. Treat it with the same care as the original. |
+| Send a file to a public key or verify who signed it | [Hybrid recipients and signatures](docs/COOKBOOK.md#armour-in-four-commands) |
+| Protect an SSH identity or load it into a local agent | [SSH key handling](docs/SSH.md) |
+| Recover a backup with any two of three holders | [Recovery checklist](docs/RECOVERY.md) |
+| Use a compatible device passkey | [Passkeys and recovery planning](docs/PASSKEYS.md) |
+| Move supported legacy formats to XSIAR | [Migration formats](docs/MIGRATION.md) |
+| Encrypt messages or capture application logs | [Messages](docs/MESSAGES.md) · [Write-only capture](docs/CAPTURE.md) |
 
-## Keep backups recoverable
+## Before you rely on it
 
-You can rehearse recovery without writing a plaintext file. The first command checks the payload with two private keys. The second rebuilds a missing encrypted part from the other two, without loading any key.
+Armour processes 1 MiB chunks and has a 1 TiB format limit. Split recovery and single messages have a 16 MiB plaintext limit. File output needs a filesystem that supports hard links. Independent cryptographic review is pending.
 
-```bash
-xsiar verify tutorial.2.xsiar tutorial.3.xsiar alice.key carol.key
-xsiar repair rebuilt.1.xsiar tutorial.2.xsiar tutorial.3.xsiar
-xsiar verify rebuilt.1.xsiar tutorial.2.xsiar alice.key carol.key
-```
+[Format and equations](docs/ARMOUR.md) · [Implementation review](docs/AUDIT.md) · [Test evidence](docs/VALIDATION.md) · [Report a security concern privately](SECURITY.md#reporting-a-problem)
 
-Repair checks the packet checksum. It cannot establish authenticity. Verify the repaired set with two keys and separately confirm sender identity. See the [recovery checklist](docs/RECOVERY.md).
+---
 
-## Unlock a key
-
-| Protection | Command | Best fit |
-| --- | --- | --- |
-| Passphrase | `xsiar keygen alice` | A local terminal, including headless Linux |
-| Passkey | `xsiar keygen bob --protect passkey` | A desktop with a compatible browser and authenticator |
-| Both required | `xsiar keygen carol --protect both` | A holder who wants a separate phrase and device verification |
-
-The operating system or authenticator offers **Face ID, fingerprint, device PIN or another approved method**. XSIAR requests user verification and a WebAuthn PRF output. It never asks for a scan, a biometric template or the device PIN. A regular passkey without PRF support cannot unlock a key. There is no silent fallback.
-
-The policy applies to each private key separately. With one passkey-protected key and two phrase-only keys, the two phrase-only holders can recover the file together. To require device verification in **every** possible pair, protect at least two distinct keys with `passkey` or `both`. When changing protection, always specify `--protect` so the CLI cannot choose a weaker policy for you. See [device setup and recovery planning](docs/PASSKEYS.md).
-
-## How two-of-three recovery works
-
-```mermaid
-flowchart TD
-    A["Any two file parts"] --> B["Rebuild encrypted packet"]
-    C["Any two unlocked private keys"] --> D["Recover the pair secret"]
-    B --> D
-    D --> E["Authenticate the wrapped root and phase table"]
-    E --> F["Derive the file key and check the payload tag"]
-    F -->|Valid| G["Write a new plaintext file"]
-    F -->|Invalid| H["Reject without writing plaintext"]
-```
-
-- **Key distribution** uses ML-KEM-1024 and HKDF-SHA-512. Three separate pairs each receive an encrypted copy of one random root.
-- **File integrity** uses ChaCha20-Poly1305. Anyone with all three public keys can create a replacement packet. Verify sender identity separately.
-- **Loss recovery** uses XOR parity. Splitting files adds availability. It provides no independent confidentiality.
-- **Simulation** encodes a token as a table of phase exponents. Run the [optional simulator](tools/quantum_check.py) to check the ideal equations. The normal CLI uses ordinary bytes.
-
-## Commands and limits
-
-| Command | Purpose |
-| --- | --- |
-| `xsiar demo` | Test all nine key and part pairings |
-| `xsiar fingerprint alice.pub` | Display the SHA-256 public key fingerprint |
-| `xsiar relock alice.key alice-new.key --protect both` | Change protection while preserving the public key. Older copies still work. |
-| `xsiar --help` | List commands |
-| `xsiar --version` | Check the installed release |
-
-Armour processes **1 MiB chunks** with a **1 TiB format ceiling**. The 0.4.0a1 streaming test reached 1 TiB. The disk test covered 5 GiB plus one byte. Single messages, verified migration and split recovery use a **16 MiB plaintext limit** and buffer data. The vault accepts packets up to 16 MiB plus 1,638 bytes. The CLI needs a local filesystem supporting hard links for safe output creation. The Python bytes API has no filesystem requirement. Both unlocked private keys enter the same process during decryption. There is no distributed approval service.
-
-## Explore the repository
-
-| Path | Contents |
-| --- | --- |
-| [src/xsiar](src/xsiar) | Library, command-line interface and local passkey integration |
-| [examples](examples) | Runnable round trip, private-key protection and device enrollment |
-| [tests](tests) | Recovery, input validation, tampering, browser bridge and filesystem tests |
-| [docs/FORMAT.md](docs/FORMAT.md) | Equations, packet format and compatibility |
-| [docs/VALIDATION.md](docs/VALIDATION.md) | Tests actually run and remaining hardware checks |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Development setup and checks |
-| [docs/RELEASE.md](docs/RELEASE.md) | GitHub, TestPyPI and PyPI setup |
-
-[Apache License 2.0](LICENSE) · [Change history](CHANGELOG.md) · [Security policy](SECURITY.md)
+**Follow development** · Select **Watch → Custom → Releases** for new builds. Star the repository to bookmark it. If a step was confusing, [tell us where you got stuck](https://github.com/s-i-a-r-r/xsiar/issues/new?template=usability.yml) using a disposable example, or [make a first contribution](CONTRIBUTING.md).

@@ -29,6 +29,42 @@ def _exact(stream, n):
     return data
 
 
+def _header(src):
+    """Check structure and length only. No header field is authenticated here."""
+    head = _exact(src, HEADER.size)
+    magic, mode, suite, size, salt = HEADER.unpack(head)
+    if magic != MAGIC or mode not in (1, 2) or suite not in (1, 2) or size > MAX_SIZE:
+        raise XsiarError(FAIL)
+    algorithm = next(a for code, a in box.CIPHERS.values() if code == suite)
+    expected = (
+        HEADER.size
+        + (hybrid.WRAP_SIZE if mode == 2 else 0)
+        + size
+        + 16 * max(1, (size + CHUNK - 1) // CHUNK)
+    )
+    if os.fstat(src.fileno()).st_size != expected:
+        raise XsiarError(FAIL)
+    return head, mode, algorithm, size, salt
+
+
+def _preflight(source, output, *, writing, identity=False):
+    """Avoid unnecessary prompts. The actual operation repeats all checks."""
+    if output is not None and os.path.lexists(output):
+        raise XsiarError("Output exists. Choose a fresh filename.")
+    with stable_input(source) as src:
+        if writing:
+            if os.fstat(src.fileno()).st_size > MAX_SIZE:
+                raise XsiarError("File exceeds the 1 TiB format limit.")
+            return
+        _, mode, *_ = _header(src)
+        if mode == 2 and not identity:
+            raise XsiarError("Select the private .xhkey file or use --identity for this copy.")
+        if mode == 1 and identity:
+            raise XsiarError(
+                "This copy uses a passphrase. Leave Private key empty or omit --identity."
+            )
+
+
 def _transfer(
     src,
     dst,
@@ -65,18 +101,8 @@ def _transfer(
             root = keys._phrase(passphrase, salt, True)
         dst.write(head)
     else:
-        head = _exact(src, HEADER.size)
-        magic, mode, suite, size, salt = HEADER.unpack(head)
-        if magic != MAGIC or mode not in (1, 2) or suite not in (1, 2) or size > MAX_SIZE:
-            raise XsiarError(FAIL)
-        algorithm = next(a for code, a in box.CIPHERS.values() if code == suite)
-        expected = (
-            HEADER.size
-            + (hybrid.WRAP_SIZE if mode == 2 else 0)
-            + size
-            + 16 * max(1, (size + CHUNK - 1) // CHUNK)
-        )
-        if os.fstat(src.fileno()).st_size != expected or recipient is not None:
+        head, mode, algorithm, size, salt = _header(src)
+        if recipient is not None:
             raise XsiarError(FAIL)
         if mode == 2 and seed is not None and passphrase is None:
             wrapped = _exact(src, hybrid.WRAP_SIZE)

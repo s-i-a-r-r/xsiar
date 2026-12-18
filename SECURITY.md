@@ -2,7 +2,11 @@
 
 XSIAR 0.4.0rc2 is a release candidate. The internal review covers implementation and packaging. Independent cryptographic review, platform signing and deployment approval remain open. Keep a separate working backup until you verify recovery.
 
-## What the software aims to do
+## Which protection did you choose?
+
+Armour protects a single file with either a passphrase or one hybrid recipient. The two-key requirement below applies only to split recovery. Filenames and sizes can disclose information. Pick a neutral output name before sharing a copy. Regular-file and timestamp checks catch common changes during reading, but cannot guarantee a snapshot on an untrusted or concurrently modified filesystem.
+
+## Split recovery and key protection
 
 - Require two independent recipient secrets to unwrap a root and authenticate a packet.
 - Permit the loss of one file part. Part splitting is public erasure coding.

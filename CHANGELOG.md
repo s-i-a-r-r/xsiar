@@ -1,5 +1,12 @@
 # Change history
 
+## 0.4.0rc3.dev0 · Unreleased
+
+- Suggest an unused .xsa name on the desktop and offer to compare the new copy with the original. Keep the context and file paths for verification. Ask again for credentials.
+- Check file structure, credential type and output conflicts before prompting in Armour. Authentication and exclusive output creation still run separately.
+- Detect additional changes to open files on POSIX systems using their change timestamps. The file formats remain unchanged.
+- Add accessible names for file controls, a guide for new users and a command cookbook.
+
 ## 0.4.0rc2 · Desktop identity and release checks
 
 - Show the same icon in Windows executables, the desktop sidebar, app window and documentation.

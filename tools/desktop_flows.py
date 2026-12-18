@@ -61,6 +61,11 @@ def main():
         Path("data").write_bytes(sample)
         run("hybrid-keygen", "owner", "phrase")
         run("armour", "data", "archive", "owner.xhpub", "aes256", "id")
+        assert w.compare.isVisible()
+        w.compare.click()
+        assert ".xhkey" in w.result.text()
+        assert not dict(w.controls)["--identity"].text()
+        assert dict(w.controls)["--original"].text() == "data"
         run("check", "archive", "owner.xhkey", "data", "id")
         run("unarmour", "archive", "bad", "owner.xhkey", "other", expect=False)
         assert not Path("bad").exists()
