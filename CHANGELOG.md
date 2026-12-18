@@ -3,6 +3,7 @@
 ## 0.4.0rc2 · Desktop identity and release checks
 
 - Show the same icon in Windows executables, the desktop sidebar, app window and documentation.
+- Bind the passkey helper to loopback without waiting for reverse DNS.
 - Validate the packaged icon during desktop tests.
 - Verify each native launcher against the release wheel before the package registry upload.
 

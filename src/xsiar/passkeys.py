@@ -7,6 +7,7 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib.resources import files
+from socketserver import TCPServer
 
 from .errors import XsiarError
 
@@ -105,6 +106,13 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class _Bridge(HTTPServer):
+    def server_bind(self):
+        # HTTPServer normally does a blocking reverse lookup. This endpoint is
+        # bound to IPv4 loopback only and always uses the localhost WebAuthn RP.
+        TCPServer.server_bind(self)
+        self.server_name = "localhost"
+        self.server_port = self.server_address[1]
+
     def handle_error(self, request, client_address):
         # Do not log request data or secrets for disconnected local clients.
         pass

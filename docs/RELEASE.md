@@ -39,6 +39,10 @@ python tools/check_release.py
 
 Confirm both distribution hashes. Install the wheel in a second clean environment, run `xsiar demo`, check archived samples and follow the steps in [VALIDATION.md](VALIDATION.md). Check the README, PYPI.md and any published guide against the candidate.
 
+## GitHub candidate
+
+On main, Checks calls the desktop workflow and waits for all six native targets. The 0.4.0rc2 GitHub prerelease is authorized by the exact main commit title `Publish XSIAR 0.4.0rc2 on GitHub`. The job runs after the full matrix, dependency audit and distribution checks pass. It can only create a new prerelease for this version. It never replaces a tag or publishes to a package registry. A failed check leaves this release unpublished.
+
 ## Trusted publishing
 
 Configure the following two distinct publisher records using [TestPyPI](https://test.pypi.org/manage/account/publishing/) and [PyPI](https://pypi.org/manage/account/publishing/). If the name already exists in your account, use its project settings. If owned by another publisher, stop and choose a different distribution name.

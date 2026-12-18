@@ -4,6 +4,7 @@ from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from queue import Queue
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from xsiar import XsiarError, browser_passkey
@@ -18,6 +19,13 @@ class Bridge(unittest.TestCase):
                 )
         with self.assertRaises(XsiarError):
             browser_passkey(None, b"bad")
+
+    def test_no_reverse_dns(self):
+        with (
+            patch("socket.getfqdn", side_effect=AssertionError("unexpected DNS lookup")),
+            self.assertRaisesRegex(XsiarError, "No browser opened"),
+        ):
+            browser_passkey(None, bytes(32), opener=lambda _: False)
 
     def test_guarded_callback(self):
         urls = Queue()

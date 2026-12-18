@@ -5,10 +5,11 @@
 <p align="center"><strong>Encrypt a file. Verify the copy. Keep the original format.</strong></p>
 <p align="center">
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml"><img alt="Checks" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml"><img alt="Desktop launchers" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml/badge.svg"></a>
+  <a href="START-HERE.md"><img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-162942"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-075f5a"></a>
 </p>
 <p align="center">
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases">Downloads</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="START-HERE.md">Desktop guide</a> ·
   <a href="docs/API.md">Python API</a> ·
