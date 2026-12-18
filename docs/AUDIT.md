@@ -24,13 +24,13 @@ The output checks assume a trusted private directory. They cannot protect an app
 
 The file format and cryptographic algorithms remain unchanged. The custom split construction, simulated phase encoding, hybrid composition and key recovery policy still require an independent specialist review. No additional secrecy claim rests on simulation. Public-key encryption alone cannot identify a sender. Verify a detached signature and pin the signer independently.
 
-Bandit identified the subprocess import and the ssh-add call in the SSH adapter. Both remain visible in the report. This adapter resolves the executable in system directories, passes an argument list without a shell, validates the lifetime and suppresses subprocess output. The caller must trust the selected agent socket. A local policy prevented this host from starting a temporary Unix-domain agent. Remote login and actual agent expiry remain unverified.
+Bandit identified the subprocess import and the ssh-add call in the SSH adapter. Both remain visible in the report. This adapter resolves the executable in system directories, passes an argument list without a shell, validates the lifetime and suppresses subprocess output. The caller must trust the selected agent socket. The [Linux integration job](https://github.com/s-i-a-r-r/xsiar/actions/runs/50274303023/job/155064263809) confirmed a signature and expiry with a temporary SSH agent. Remote SSH login remains unverified.
 
 The runtime advisory scan covers the seven pinned Python dependencies and uv. Its scope excludes the host OS, transitive native libraries bundled inside wheels, firmware, the browser and any build dependencies installed while compiling from source. A clean advisory scan only describes the databases and versions checked at the time.
 
 ## Release gates
 
-1. Run the submitted CI matrix and check desktop startup and recovery on each target device. Exercise real passkey providers, lost-device recovery and Windows file permissions. Confirm SSH-agent expiry on an authorized POSIX host.
+1. The CI matrix and six native offscreen checks passed. Exercise interactive startup, physical passkey providers, lost-device recovery and Windows file permissions on the devices intended for deployment.
 2. Sign the release artifacts with a verified publisher identity. Apply platform signing and notarization where applicable. Publish checksums independently. A checksum inside an archive alone cannot authenticate its publisher.
 3. Obtain independent cryptographic and implementation review. Address findings and rerun regressions. Agree on backup custody, incident response, recovery exercises and deployment-specific permission controls.
 4. Test actual storage capacity, interrupted writes and recovery on the intended volume. Retain separate verified backups. Full 1 TiB disk persistence has not been tested.

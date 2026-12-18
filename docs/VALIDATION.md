@@ -1,6 +1,14 @@
 # Validation record for XSIAR 0.4.0rc2
 
-The release bundle contains machine-readable logs in `release/evidence`. All local executions used Linux x86-64. The build scripts cross-compile native launchers. A binary that compiles still needs an execution test on its target operating system.
+[GitHub Actions run 50274303023](https://github.com/s-i-a-r-r/xsiar/actions/runs/50274303023) verified the [published release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.4.0rc2). The run completed 25 jobs successfully. The scheduled preview job was outside this run.
+
+| Platform | Python 3.11 through 3.15 | Native launchers |
+| --- | --- | --- |
+| Ubuntu | 73 tests on each version | x64 and ARM64 |
+| macOS | 73 tests on each version | Apple silicon and Intel |
+| Windows | 70 tests on each version, three POSIX checks skipped | x64 and ARM64 |
+
+Each native job checked download integrity, installation, Qt startup offscreen, cached launch and recovery. The Linux distribution job confirmed a live SSH agent signature and key expiry. Physical passkey devices, native file dialogs and remote SSH login remain untested. Local Linux tests also recovered an encrypted OpenSSH key across all 36 writer, reader, cipher and unlock combinations for 0.4.0a1, 0.4.0rc1 and 0.4.0rc2.
 
 ## Checks
 

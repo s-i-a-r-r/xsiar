@@ -11,7 +11,7 @@ Extract the entire archive. Open the matching program in `release/desktop`. On L
 | Mac with Apple silicon | XSIAR-macOS-arm64 | macOS 14+ |
 | Intel Mac | XSIAR-macOS-x64 | macOS 14+, Xcode command line tools, Rust, pkg-config and OpenSSL development files |
 
-The applications are unsigned. Only the Linux x64 launcher has run here. The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. That path needs a native build test. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
+The applications are unsigned. All six launchers passed [automated startup and recovery tests](https://github.com/s-i-a-r-r/xsiar/actions/runs/50274303023) on native GitHub runners with Qt in offscreen mode. The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
 
 ## First launch
 
