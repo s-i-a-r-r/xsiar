@@ -49,9 +49,23 @@ def main():
     for _ in range(5):  # Allow Qt to lay out new rows and update the scrollbar.
         app.processEvents()
     assert win.compact and win.scroll.horizontalScrollBar().maximum() == 0
-    assert win.scroll.verticalScrollBar().maximum() > 0
-    win.scroll.ensureWidgetVisible(win.controls[-1][1])
-    assert win.scroll.verticalScrollBar().value() > 0
+    # Force real overflow on every platform, including compact Windows fonts.
+    previous_height = win.scroll.maximumHeight()
+    win.scroll.setMaximumHeight(180)
+    for _ in range(5):
+        app.processEvents()
+    bar = win.scroll.verticalScrollBar()
+    assert bar.maximum() > 0
+    bar.setValue(0)
+    last = win.controls[-1][1]
+    viewport = win.scroll.viewport()
+    assert last.mapTo(viewport, last.rect().bottomLeft()).y() >= viewport.height()
+    win.scroll.ensureWidgetVisible(last)
+    app.processEvents()
+    assert bar.value() > 0
+    assert viewport.rect().contains(last.mapTo(viewport, last.rect().topLeft()))
+    assert viewport.rect().contains(last.mapTo(viewport, last.rect().bottomRight()))
+    win.scroll.setMaximumHeight(previous_height)
     win.resize(1000, 705)
     with (
         TemporaryDirectory() as tmp,

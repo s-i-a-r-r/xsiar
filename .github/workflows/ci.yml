@@ -128,7 +128,7 @@ jobs:
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository == 's-i-a-r-r/xsiar' &&
-      github.event.before == 'beab0831d9d9ed872c2fb717a1db265f560a6cb3' &&
+      github.event.before == 'bf2355e0ceeab95fca80840e9881941a18b08430' &&
       github.event.head_commit.message == 'Publish XSIAR 0.6.0 on GitHub'
     needs: [test, dependencies, distribution, native]
     runs-on: ubuntu-latest
