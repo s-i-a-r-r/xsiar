@@ -1,0 +1,51 @@
+# Change history
+
+## 0.4.0rc2 · Desktop identity and release checks
+
+- Show the same icon in Windows executables, the desktop sidebar, app window and documentation.
+- Validate the packaged icon during desktop tests.
+- Verify each native launcher against the release wheel before the package registry upload.
+
+## 0.4.0rc1 · Desktop distribution
+
+- Build launchers for Windows, macOS and Linux. Include the Python wheel, runtime pins and setup checks.
+- Reject changing input files, invalid passkey output and attempts to rotate a record to the same private identity.
+- Stage vault creation and backup before publishing an output. Extend relock to ML-DSA signing keys.
+- Preserve the existing file formats and recovery vectors. See docs/AUDIT.md for the scope of validation.
+
+
+## 0.4.0a1 · Armour and migration
+
+- Add chunked files with X-Wing HPKE or Argon2id and a separate ML-DSA-87 signing identity.
+- Add a local Qt application and shared CLI commands for verification, conversion, SQLite archives, utilities and offline challenge kits.
+- Add the Scuttle v0 field adapter, explicit authentication policy and multi-generation reader.
+- Add gradual SQLite conversion, authenticated import profiles, a trusted export path and independent upstream vector checks.
+- Retain the older BOX, split file, SSH and protected key formats. The new binary hybrid public key is separate from an existing ML-KEM public PEM.
+
+## 0.3.0a1 · Messages and OpenSSH
+
+- Added one-envelope encryption for bytes, files and pipes, with ChaCha20-Poly1305 or AES-256-GCM. Use a shared secret, passphrase or single ML-KEM recipient.
+- Added protected OpenSSH Ed25519 identities with passkeys, phrases, temporary local agent loading and an optional password-encrypted OpenSSH export.
+- Added an SSH extra for encrypted key interchange, an OpenSSH interoperability check and dedicated message and key tests.
+- Preserved both earlier split-file formats and the existing ML-KEM key format.
+
+## 0.2.0a2 · Recovery and maintenance
+
+- Added `repair` and `verify` to the CLI and library. Packet version 2 is unchanged.
+- `relock` now requires an explicit `--protect` mode. Previously omitting it could remove passkey protection.
+- Added archived v1/v2 public samples, recovery tests and distribution consistency checks.
+- Added a monthly compatibility run, dependency advisory scan and a staged release with TestPyPI checksum checks.
+- Aligned package metadata and project links with s-i-a-r-r/xsiar.
+
+## 0.2.0a1 · Research alpha
+
+- Standalone Python package, `xsiar` console entry point and importable bytes API.
+- New private key protection with Argon2id, WebAuthn PRF or both. Added `relock` and public-key fingerprint inspection.
+- Version 2 authenticates the phase table with each wrap before decoding it. Readers accept version 1 packets and original encrypted PEM private keys.
+- Output creation uses restricted temporary files, no-overwrite linking and rollback on routine publication errors.
+- Added cross-platform CI, opt-in publishing, examples, tests and format documentation.
+- Earlier v0.1 tools cannot read new packets or new protected keys. Retain known-good originals.
+
+## 0.1 · Initial experiment
+
+Three ML-KEM recipients, any-pair root recovery, a simulated phase table, authenticated payload and three file parts with XOR parity.

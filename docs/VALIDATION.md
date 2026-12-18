@@ -1,0 +1,22 @@
+# Validation record for XSIAR 0.4.0rc2
+
+The release bundle contains machine-readable logs in `release/evidence`. All local executions used Linux x86-64. The build scripts cross-compile native launchers. A binary that compiles still needs an execution test on its target operating system.
+
+## Checks
+
+- Run `python -m unittest discover -s tests -v` from an installed wheel. The suite includes archived recovery vectors, all nine key and part combinations, envelope limits, migration checks and file-publication failure paths.
+- Run `python tools/desktop_check.py` and `python tools/desktop_flows.py` in a Qt environment. The second script exercises all 34 actions using generated inputs, simulated prompts and a substitute for the SSH-agent transport. It checks round trips, incorrect context, invalid signatures and cancellation. Native file dialogs and actual biometrics remain untested.
+- `tools/browser_check.py` exercised registration, unlock, unsupported PRF and cancellation with a virtual authenticator on Chromium 160.0.8195.19. The OpenSSH format check verified import and export in both directions. The separate live agent test requires Unix sockets.
+- `tools/armour_check.py` recovered 134,217,733 bytes and rejected one changed bit at each of 1,298 byte offsets in a small packet. This finite test does not establish cryptographic strength.
+- `tools/stress/disk.py` passed the public file API with 5 GiB plus one byte and ChaCha20-Poly1305. SHA-256 and all restored bytes matched. The oversized input and header, damaged last tag and truncation checks left no published or temporary output.
+- The numerical simulator checked 625 mask choices, three loss positions and five basis inputs, plus five Fourier symbols per mask. It checks the ideal model. The actual file format uses XOR parity.
+
+## Historical 1 TiB test
+
+The 0.4.0a1 build processed 1,048,576 indexed chunks in one AES-256-GCM stream with an X-Wing recipient. The sender and receiver passed real ciphertext through a bounded memory queue. All recovered bytes and both SHA-256 digests matched in 986.52 seconds. Peak process RSS was 45.31 MiB. The transfer loop is unchanged in this candidate. The historical record is a stream check, separate from a full-size physical disk test.
+
+For a repeat, install the wheel on Linux and run `python tools/stress/stream.py`. A number after the script selects a smaller MiB count. The separate capacity script uses 64 MiB by default. Its optional full test needs an isolated volume with more than 3 TiB plus working space.
+
+## Limits
+
+Prior Scuttle v0 compatibility testing matched eight upstream examples. The local capture example checks application behavior without a live Go service. Platform and audit gaps are listed in [the review](AUDIT.md).

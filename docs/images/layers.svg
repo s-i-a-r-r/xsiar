@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300" viewBox="0 0 1100 300">
+<title>XSIAR outer file and signature verification</title>
+<rect width="1100" height="300" rx="20" fill="#0f273a"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="38" y="41" fill="#85f2da" font-size="15" font-weight="bold" letter-spacing="3">XSIAR    /    FILE PROTECTION</text>
+<rect x="38" y="71" width="235" height="159" rx="12" fill="#1b4054"/>
+<rect x="331" y="71" width="426" height="159" rx="12" stroke="#70ebd0" stroke-width="2" fill="#123d49"/>
+<rect x="353" y="126" width="382" height="76" rx="8" fill="#e0f6ef"/>
+<rect x="815" y="71" width="247" height="159" rx="12" fill="#1b4054"/>
+<g font-size="21" font-weight="bold" fill="#fff">
+<text x="59" y="108">Original file</text><text x="354" y="108">Armour  ·  .xsa</text><text x="836" y="108">Verified copy</text>
+</g>
+<g font-size="16" fill="#d2e4ec">
+<text x="59" y="152">Plain bytes or an</text><text x="59" y="177">encrypted export</text>
+<text x="836" y="152">Check every chunk</text><text x="836" y="177">Compare with original</text>
+</g>
+<g font-size="16" fill="#0f3944" font-weight="bold"><text x="374" y="155">Wrapped root + encrypted chunks</text><text x="374" y="181">Inner format stays intact</text></g>
+<path d="M284 149h33l-9 -9m9 9l-9 9 M769 149h33l-9 -9m9 9l-9 9" stroke="#85f2da" stroke-width="3" fill="none"/>
+<text x="38" y="270" font-size="16" fill="#aee8df">Optional origin check    /    Verify the detached signature with a trusted ML-DSA-87 public key.</text>
+</g></svg>
