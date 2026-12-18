@@ -6,10 +6,11 @@
 <p align="center">
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml"><img alt="Checks" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml/badge.svg"></a>
   <a href="START-HERE.md"><img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-162942"></a>
+  <a href="https://pypi.org/project/xsiar/0.4.0rc2/"><img alt="PyPI release 0.4.0rc2" src="https://img.shields.io/badge/PyPI-0.4.0rc2-176c8e"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-075f5a"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases">Downloads</a> ·
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/XSIAR-0.4.0rc2.zip">Download ZIP</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="START-HERE.md">Desktop guide</a> ·
   <a href="docs/API.md">Python API</a> ·
@@ -24,6 +25,19 @@ XSIAR wraps a file in an authenticated layer called **Armour**. The file can be 
 ![XSIAR desktop showing Add Armour and the file controls](docs/images/desktop.png)
 
 ## Quick start
+
+Install [XSIAR from PyPI](https://pypi.org/project/xsiar/0.4.0rc2/) in an activated Python 3.11–3.15 virtual environment. The version pin selects the tested release candidate. The demo uses disposable data.
+
+```sh
+python -m pip install "xsiar[gui,ssh,capture]==0.4.0rc2"
+xsiar demo
+xsiar gui
+```
+
+For just the library and core CLI, run `python -m pip install xsiar==0.4.0rc2`. For the desktop launchers, download the [full ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/XSIAR-0.4.0rc2.zip) and read [the startup guide](START-HERE.md). Check the download against the [published SHA-256 values](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/SHA256SUMS.txt).
+
+<details>
+<summary>Install from source on Linux, macOS or Windows</summary>
 
 Clone the repository, enter its directory and install in a virtual environment. The demo checks recovery with disposable data and leaves your files alone.
 
@@ -51,7 +65,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m xsiar gui
 ```
 
-For a terminal-only installation, use `python -m pip install .` in your environment. If you have the full desktop ZIP, [open the matching launcher](START-HERE.md). GitHub's source archive contains source only.
+</details>
 
 ### Protect your first archive
 

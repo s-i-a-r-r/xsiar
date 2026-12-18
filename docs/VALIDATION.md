@@ -10,6 +10,12 @@
 
 Each native job checked download integrity, installation, Qt startup offscreen, cached launch and recovery. The Linux distribution job confirmed a live SSH agent signature and key expiry. Physical passkey devices, native file dialogs and remote SSH login remain untested. Local Linux tests also recovered an encrypted OpenSSH key across all 36 writer, reader, cipher and unlock combinations for 0.4.0a1, 0.4.0rc1 and 0.4.0rc2.
 
+## PyPI installation
+
+[Publication run 50324369946](https://github.com/s-i-a-r-r/xsiar/actions/runs/50324369946) published the [wheel and source distribution](https://pypi.org/project/xsiar/0.4.0rc2/#files). Both downloads matched the GitHub files byte for byte. PyPI lists the GitHub workflow `s-i-a-r-r/xsiar/.github/workflows/release.yml` and environment `pypi` for both artifacts. See [release hashes](RELEASE.md).
+
+A fresh Linux x64 installation from the public index with the GUI, SSH and capture extras passed `pip check`, 73 tests, all 34 offscreen desktop operations and all nine demo recoveries. Credential prompts and agent transport were simulated in the desktop test. The separate integration job used a real temporary OpenSSH agent.
+
 ## Checks
 
 - Run `python -m unittest discover -s tests -v` from an installed wheel. The suite includes archived recovery vectors, all nine key and part combinations, envelope limits, migration checks and file-publication failure paths.
