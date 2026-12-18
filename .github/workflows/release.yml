@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Registry for the reviewed candidate
+        description: Registry for the verified release
         type: choice
         options: [testpypi, pypi]
         required: true
@@ -14,39 +14,39 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: registry-xsiar-0.4.0rc2
+  group: registry-xsiar-0.4.0
   cancel-in-progress: false
 
 jobs:
   verify:
-    # Bootstrap publication is bound to the previously reviewed public commit.
+    # Publication is bound to the previously reviewed public commit.
     # All later releases require an explicit dispatch and reviewed pins.
     if: >-
       github.repository == 's-i-a-r-r/xsiar' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event.before == 'f0f8e60e99c48831345620e77933b830183f4944' &&
-        github.event.head_commit.message == 'Publish verified XSIAR 0.4.0rc2 packages to PyPI'))
+       (github.event.before == '164024e8896c89311151eed4ed9de8605c882aaa' &&
+        github.event.head_commit.message == 'Publish verified XSIAR 0.4.0 packages to PyPI'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: f0f8e60e99c48831345620e77933b830183f4944
+          ref: 164024e8896c89311151eed4ed9de8605c882aaa
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Download only the two files verified in Actions run 50274303023
+      - name: Download only the two files verified in Actions run 50331627795
         run: |
           mkdir dist
           cd dist
-          base=https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2
-          for file in xsiar-0.4.0rc2-py3-none-any.whl xsiar-0.4.0rc2.tar.gz; do
+          base=https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0
+          for file in xsiar-0.4.0-py3-none-any.whl xsiar-0.4.0.tar.gz; do
             curl --fail --silent --show-error --location --proto '=https' --retry 3 "$base/$file" -o "$file"
           done
           sha256sum --check --strict <<'HASHES'
-          a8feb7b5f2234c82f896e4f487a1183357c3837147186cc531c3ced798f7128c  xsiar-0.4.0rc2-py3-none-any.whl
-          06eaacd305f81393850824920d68d50ffb1addd63ea505bc93a91566471ef840  xsiar-0.4.0rc2.tar.gz
+          79632b5dfbfb81a1675a5d913bf91ec9a6c993d0c79f1ead4d58a8afc2af17c8  xsiar-0.4.0-py3-none-any.whl
+          dee0532547a3d6b8c721b790424739f286b6a5e9a22ca993b7b3cedcac1efccd  xsiar-0.4.0.tar.gz
           HASHES
       - name: Check package contents, metadata and installed wheel
         run: |
@@ -97,7 +97,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, json, os, pathlib, time, urllib.request, urllib.error
           local = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path("dist").iterdir()}
-          url = "https://" + os.environ["REGISTRY"] + "/pypi/xsiar/0.4.0rc2/json"
+          url = "https://" + os.environ["REGISTRY"] + "/pypi/xsiar/0.4.0/json"
           for attempt in range(18):
               try:
                   with urllib.request.urlopen(url, timeout=15) as response:
@@ -114,7 +114,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/verify"
           source "$RUNNER_TEMP/verify/bin/activate"
           python -m pip install 'cryptography>=51.0.1'
-          echo 'xsiar==0.4.0rc2 --hash=sha256:a8feb7b5f2234c82f896e4f487a1183357c3837147186cc531c3ced798f7128c' > package.txt
+          echo 'xsiar==0.4.0 --hash=sha256:79632b5dfbfb81a1675a5d913bf91ec9a6c993d0c79f1ead4d58a8afc2af17c8' > package.txt
           python -m pip install --no-cache-dir --only-binary=:all: --index-url "https://$REGISTRY/simple/" --no-deps --require-hashes -r package.txt
           python -m pip check
+          xsiar --version | grep -Fx 'xsiar 0.4.0'
           xsiar demo
