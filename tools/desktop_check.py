@@ -5,8 +5,9 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+from PySide6.QtCore import QMimeData, QUrl
 from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog
 
 from xsiar.desktop import PAGES, Window
@@ -47,6 +48,7 @@ def main():
     win.resize(900, 610)
     for _ in range(5):  # Allow Qt to lay out new rows and update the scrollbar.
         app.processEvents()
+    assert win.compact and win.scroll.horizontalScrollBar().maximum() == 0
     assert win.scroll.verticalScrollBar().maximum() > 0
     win.scroll.ensureWidgetVisible(win.controls[-1][1])
     assert win.scroll.verticalScrollBar().value() > 0
@@ -69,6 +71,23 @@ def main():
         fields = dict(win.controls)
         with patch.object(QFileDialog, "getOpenFileName", return_value=(str(src), "")):
             win.pick(fields["Input file"], "open")
+        field = fields["Input file"]
+        event = Mock()
+        mime = QMimeData()
+        event.mimeData.return_value = mime
+        for urls in [
+            [QUrl("https://example.org")],
+            [QUrl.fromLocalFile(tmp)],
+            [QUrl.fromLocalFile(str(src))] * 2,
+        ]:
+            mime.setUrls(urls)
+            field.dropEvent(event)
+            assert field.text() == str(src)
+        field.clear()
+        mime.setUrls([QUrl.fromLocalFile(str(src))])
+        field.dragEnterEvent(event)
+        field.dropEvent(event)
+        assert Path(field.text()) == src
         output = fields["New output"]
         assert output.text() == str(packet)
         assert not packet.exists()

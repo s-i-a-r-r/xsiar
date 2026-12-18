@@ -222,7 +222,7 @@ QComboBox::drop-down {width:28px; border:0px}
 QComboBox QAbstractItemView {background:white;selection-background-color:#dcf3f1;selection-color:#075d59}
 QPushButton {border:1px solid #c6d6e1;border-radius:8px;padding:10px 16px;background:#fff;color:#234761;font-weight:600}
 QPushButton:hover {background:#e6f6f3;border-color:#0b897c;color:#00675d}
-QPushButton#nav {text-align:left;font-weight:500;padding:10px 12px;color:#c5d6e9;border:0;background:transparent}
+QPushButton#nav {text-align:left;font-weight:500;padding:7px 12px;color:#c5d6e9;border:0;background:transparent}
 QPushButton#nav:hover {background:#183951}
 QPushButton#nav:checked {background:#1e4657;color:#86f0d6;font-weight:bold}
 QPushButton#start {background:#007a6d;color:white;padding:13px 25px;border:0}
@@ -393,6 +393,40 @@ class Choice(QComboBox):
         painter.end()
 
 
+class FileInput(QLineEdit):
+    """Take one local path only. Dropping a file never starts a task."""
+
+    @staticmethod
+    def dropped_path(event):
+        urls = event.mimeData().urls()
+        if len(urls) != 1 or not urls[0].isLocalFile() or urls[0].host():
+            return ""
+        path = urls[0].toLocalFile()
+        if path.startswith(("//", "\\\\")):
+            return ""
+        return str(Path(path)) if Path(path).is_file() else ""
+
+    def dragEnterEvent(self, event):
+        if self.dropped_path(event):
+            event.setDropAction(Qt.CopyAction)
+            event.accept()
+        else:
+            event.ignore()
+
+    def dragMoveEvent(self, event):
+        self.dragEnterEvent(event)
+
+    def dropEvent(self, event):
+        path = self.dropped_path(event)
+        if path:
+            self.setText(path)
+            self.editingFinished.emit()
+            event.setDropAction(Qt.CopyAction)
+            event.accept()
+        else:
+            event.ignore()
+
+
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -499,7 +533,39 @@ class Window(QMainWindow):
         self.start = QPushButton(objectName="start")
         self.start.clicked.connect(self.begin)
         buttons.addWidget(self.start)
+        self.body, self.inside, self.side = body, inside, side
+        self.compact = None
         self.show_page("Armour")
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if not hasattr(self, "body"):
+            return
+        compact = event.size().height() < 705
+        if self.compact == compact:
+            return
+        self.compact = compact
+        self.body.setContentsMargins(*((21, 13, 21, 12) if compact else (32, 26, 32, 24)))
+        self.body.setSpacing(8 if compact else 14)
+        self.inside.setContentsMargins(*((14, 11, 14, 10) if compact else (20, 18, 20, 16)))
+        self.inside.setSpacing(7 if compact else 12)
+        self.side.setSpacing(2 if compact else 4)
+        self.setStyleSheet(
+            STYLE
+            + (
+                """
+        QPushButton#nav {padding:6px 12px}
+        QLineEdit,QComboBox,QSpinBox,QPushButton {padding:7px 10px}
+        QComboBox#action {padding:9px}
+        QLabel#result, QLabel#note {padding:8px}
+        QLabel#title {font-size:24px}
+        QPushButton#start {padding:10px 20px}
+        """
+                if compact
+                else ""
+            )
+        )
+        self.fields.setSpacing(7 if compact else 8 if self.command == "migrate" else 12)
 
     def show_page(self, name, action=None):
         self.back = None
@@ -512,6 +578,7 @@ class Window(QMainWindow):
         self.action.clear()
         for cmd, description, _ in self.ops:
             self.action.addItem(description, cmd)
+            self.action.setItemData(self.action.count() - 1, description, Qt.ToolTipRole)
         if action:
             self.action.setCurrentIndex(self.action.findData(action))
         self.action.blockSignals(False)
@@ -525,10 +592,13 @@ class Window(QMainWindow):
         self.sheet = QWidget(objectName="sheet")
         self.fields = QVBoxLayout(self.sheet)
         self.fields.setContentsMargins(2, 3, 6, 3)
-        self.fields.setSpacing(8 if self.action.currentData() == "migrate" else 12)
+        self.fields.setSpacing(
+            7 if self.compact else 8 if self.action.currentData() == "migrate" else 12
+        )
         self.fields.setAlignment(Qt.AlignTop)
         self.command, title, fields = self.ops[self.action.currentIndex()]
         cmd = self.command
+        self.action.setToolTip(title)
         self.start.setText(
             {
                 "hybrid-keygen": "Create file keys",
@@ -595,9 +665,9 @@ class Window(QMainWindow):
                 v.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
                 v.currentIndexChanged.connect(self.edited)
             else:
-                v = QLineEdit()
+                v = FileInput() if kind == "open" else QLineEdit()
                 prompt = {
-                    IN[0]: "Choose a file or paste its path",
+                    IN[0]: "Drop a file here or browse",
                     OUT[0]: "Choose a new file to save",
                     PRE[0]: "Choose a folder and base name, e.g. family",
                     "--context": "Optional   ·   You will need the same text to open the file",
@@ -797,7 +867,7 @@ class Window(QMainWindow):
         elif cmd == "encrypt":
             ready = all(fields["Public key " + k].text() for k in "ABC")
             self.show_step(0 if not fields[IN[0]].text() else 2 if ready else 1)
-            text = "Simulated phase and carrier math   ·   ML-KEM-1024 post-quantum key protection   ·   ChaCha20-Poly1305"
+            text = "Simulated phases   ·   Post-quantum ML-KEM-1024   ·   ChaCha20-Poly1305"
         elif cmd in ("verify", "decrypt", "recovery-keygen", "keygen"):
             text = "ML-KEM-1024   ·   Post-quantum key protection. Share only .pub files. Keep each holder’s .key separate."
         elif cmd == "hybrid-keygen":
@@ -887,7 +957,7 @@ class Window(QMainWindow):
         self.result.setText(
             "Select the matching private .xhkey file, then verify."
             if fields.get("--to")
-            else "Click Verify without saving and enter your passphrase again."
+            else "Click Verify file and enter your passphrase again."
         )
 
     def suggest(self):
