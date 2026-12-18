@@ -35,7 +35,7 @@ class Bridge(unittest.TestCase):
                 b"test",
                 bytes(32),
                 opener=lambda u: urls.put(u) or True,
-                timeout=5,
+                timeout=15,
             )
             url = urlsplit(urls.get(timeout=2))
 
@@ -64,6 +64,12 @@ class Bridge(unittest.TestCase):
                 {"Content-Type": "text/plain"},
             ]:
                 self.assertEqual(request("/request", **overrides)[0], 403)
+            # A rejected request must still yield an HTTP error when its body
+            # spans several TCP segments. In particular, do not reset on Windows.
+            for size in (1, 4096, 5000):
+                self.assertEqual(
+                    request("/request", b"x" * size, Origin="https://example.org")[0], 403
+                )
             self.assertEqual(request("/request", b"?" * 5000)[0], 400)
             self.assertEqual(request("/result", b"not JSON")[0], 400)
             self.assertEqual(request("/wrong")[0], 404)

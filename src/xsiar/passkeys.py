@@ -3,6 +3,7 @@
 import base64
 import json
 import secrets
+import socket
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -43,9 +44,27 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _reject(self, code):
+        # Closing with unread request bytes can reset the socket on Windows.
+        # Send the error first, then discard a bounded amount without parsing it.
+        self.close_connection = True
+        self._reply(code)
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            stop = time.monotonic() + 0.2
+            remaining = 8192
+            while remaining and (budget := stop - time.monotonic()) > 0:
+                self.connection.settimeout(budget)
+                chunk = self.rfile.read1(remaining)
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+        except OSError:
+            pass
+
     def do_GET(self):
         if self.headers.get("Host") != self.server.host or self.path != "/":
-            return self._reply(404)
+            return self._reject(404)
         html = files("xsiar").joinpath("passkey.html").read_bytes()
         self._reply(
             200,
@@ -64,16 +83,16 @@ class _Handler(BaseHTTPRequestHandler):
                 self.headers.get("X-Xsiar", "").encode(), srv.token.encode()
             )
         ):
-            return self._reply(403)
+            return self._reject(403)
         try:
             if any(
                 len(self.headers.get_all(k, [])) != 1
                 for k in ("Host", "Origin", "Content-Type", "X-Xsiar", "Content-Length")
             ):
-                return self._reply(400)
+                return self._reject(400)
             n = int(self.headers.get("Content-Length", "-1"))
             if not 0 < n <= 4096:
-                return self._reply(400)
+                return self._reject(400)
             raw = self.rfile.read(n)
             if len(raw) != n:
                 return self._reply(400)

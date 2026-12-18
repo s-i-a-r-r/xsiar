@@ -4,6 +4,7 @@
 
 - Show the same icon in Windows executables, the desktop sidebar, app window and documentation.
 - Bind the passkey helper to loopback without waiting for reverse DNS.
+- Return the expected HTTP error on Windows when rejecting a passkey request with unread data.
 - Validate the packaged icon during desktop tests.
 - Verify each native launcher against the release wheel before the package registry upload.
 
