@@ -8,7 +8,7 @@ from struct import Struct
 
 from cryptography.exceptions import InvalidTag
 
-from . import core
+from . import xcqe as core
 from ._files import stable_input
 from .errors import XsiarError
 

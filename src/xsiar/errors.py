@@ -1,2 +1,1 @@
-class XsiarError(ValueError):
-    """Invalid input, unsupported key policy or failed integrity check."""
+from .xcqe import XsiarError as XsiarError

@@ -32,8 +32,8 @@ from . import (
     unlock,
 )
 from ._files import stable_input
-from .core import LIMIT, OVERHEAD, PART_HEADER
 from .keys import MAX_KEY, policy
+from .xcqe import LIMIT, OVERHEAD, PART_HEADER
 
 PART_LIMIT = PART_HEADER + (LIMIT + OVERHEAD + 1) // 2
 

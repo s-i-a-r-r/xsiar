@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xsiar"
-version = "0.5.0"
-description = "Hybrid file encryption, signed archives, verified migration and write-only log capture"
+version = "0.6.0"
+description = "XCQE file and database encryption, shared recovery and verified key export migration"
 authors = [{name = "s-i-a-r-r"}]
 readme = "PYPI.md"
 requires-python = ">=3.11"
@@ -52,7 +52,7 @@ xsiar-gui = "xsiar.gui:main"
 xsiar = ["*.html", "icon.png"]
 
 [tool.xsiar]
-published-version = "0.5.0"
+published-version = "0.6.0"
 
 [tool.ruff]
 line-length = 96

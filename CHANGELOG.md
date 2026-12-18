@@ -1,5 +1,11 @@
 # Change history
 
+## 0.6.0 · XCQE for applications
+
+- Publish XSIAR Core Quantum Encryption as one reusable Python file shared by desktop recovery and application code.
+- Bind database ciphertext to a trusted record context. Include a SQLite example, private-pipe adapter and Node.js integration.
+- Add visible steps for file selection, keys, encryption and verification. Existing split and Armour formats remain readable.
+
 ## 0.5.0 · File protection and key migration
 
 - Start with the XSIAR three-key construction in Files or Migration. Create all three key pairs together and verify two parts against the original.

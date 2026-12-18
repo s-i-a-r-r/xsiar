@@ -16,8 +16,8 @@ from cryptography.hazmat.primitives.ciphers.aead import (
 )
 
 from . import box
-from .core import LIMIT
 from .errors import XsiarError
+from .xcqe import LIMIT
 
 AEAD = {
     "aes-gcm": AESGCM,

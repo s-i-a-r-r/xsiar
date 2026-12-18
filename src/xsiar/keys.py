@@ -13,19 +13,15 @@ from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from .core import fingerprint as _fp
 from .errors import XsiarError
+from .xcqe import fingerprint as _fp
+from .xcqe import generate_key as generate_key
 
 # A trusted local provider receives the stored credential ID or None to enroll.
 Provider = Callable[[bytes | None, bytes], tuple[bytes, bytes]]
 MAGIC = b"XS-KEY02"
 LEGACY = b"-----BEGIN ENCRYPTED PRIVATE KEY-----"
 MAX_KEY = 16384
-
-
-def generate_key() -> Private:
-    """Generate a fresh ML-KEM-1024 private key in memory."""
-    return Private.generate()
 
 
 def public_pem(key: Public) -> bytes:

@@ -48,6 +48,10 @@ Each large part begins with `XS-FILE1`, followed by part records in sequence. Ev
 
 The reader checks part indices, identifier, length, order, full non-final blocks, exact final size and simultaneous end of input. It stages output until authentication completes. A keyless repair only checks public consistency. Verify with keys and the original before relying on a repair. Older readers cannot open framed files.
 
+## Database records
+
+The [XCQE record profile](XCQE.md#record-wire-format) adds a distinct header and authenticates caller-supplied context. The generic file reader rejects this profile.
+
 ## Private-key envelope
 
 The 55-byte fixed header contains `XS-KEY02`, a policy byte (1 phrase, 2 passkey, 3 both), 32 salt bytes, 12 nonce bytes and a two-byte credential ID length. Append the credential ID (0 for phrase only, otherwise 1–1023 bytes). Authenticate the complete header as associated data. The remaining 80 bytes are a 64-byte ML-KEM seed encrypted with ChaCha20-Poly1305 and its tag.

@@ -77,6 +77,9 @@ def main():
             "ABOUT.md",
             "docs/COOKBOOK.md",
             "PYPI.md",
+            "examples/xcqe_node.mjs",
+            "examples/xcqe_sqlite.py",
+            "docs/XCQE.md",
         ):
             require(
                 t.extractfile(prefix + relative).read() == (root / relative).read_bytes(),

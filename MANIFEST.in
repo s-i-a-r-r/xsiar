@@ -2,6 +2,6 @@ include ABOUT.md START-HERE.md README.md PYPI.md CHANGELOG.md SECURITY.md CONTRI
 recursive-include docs *.md *.png *.svg
 recursive-include tests *.py *.json
 recursive-include tools *.py
-recursive-include examples *.py
+recursive-include examples *.py *.mjs
 
 recursive-include launcher *.ico *.lock *.go *.json go.mod GO-LICENSE GO-PATENTS

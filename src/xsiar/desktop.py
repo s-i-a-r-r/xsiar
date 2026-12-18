@@ -46,7 +46,7 @@ PAGES = {
         "File protection",
         "Keep the original format inside an authenticated outer layer.",
         [
-            ("encrypt", "XSIAR   ·   Three-formula encryption", SPLIT_FIELDS),
+            ("encrypt", "XCQE   ·   Three-formula encryption", SPLIT_FIELDS),
             (
                 "armour",
                 "Armour   ·   One encrypted file",
@@ -74,7 +74,7 @@ PAGES = {
         "Migrate existing data",
         "Select the exact source format. XSIAR verifies each replacement in memory.",
         [
-            ("encrypt", "XSIAR   ·   Protect any exported key or token", SPLIT_FIELDS),
+            ("encrypt", "XCQE   ·   Protect any exported key or token", SPLIT_FIELDS),
             (
                 "backup",
                 "Migrate any key or token file",
@@ -668,6 +668,16 @@ class Window(QMainWindow):
             note.setWordWrap(True)
             self.fields.addSpacing(4)
             self.fields.addWidget(note)
+        self.steps = []
+        if cmd == "encrypt":
+            track = QHBoxLayout()
+            track.setSpacing(8)
+            for caption in ("1    Choose file", "2    Add keys", "3    Encrypt", "4    Verify"):
+                step = label(caption, "step")
+                step.setAlignment(Qt.AlignCenter)
+                self.steps.append(step)
+                track.addWidget(step, 1)
+            self.fields.insertLayout(0, track)
         self.scroll.setWidget(self.sheet)
         self.edited()
 
@@ -718,6 +728,15 @@ class Window(QMainWindow):
             field.currentIndexChanged.connect(self.edited)
         for field in [self.words, self.length]:
             field.valueChanged.connect(self.edited)
+
+    def show_step(self, active):
+        for i, step in enumerate(self.steps):
+            bg, fg = [("#eef3f8", "#49647b"), ("#d7f5ed", "#006453"), ("#0a6e68", "#ffffff")][
+                2 if i == active else int(i < active)
+            ]
+            step.setStyleSheet(
+                f"background:{bg}; color:{fg}; padding:8px 2px; border-radius:6px; font-weight:600; font-size:12px"
+            )
 
     def edited(self, *_):
         if self.command in ("hash", "vault list") and self.extra.isReadOnly():
@@ -776,6 +795,8 @@ class Window(QMainWindow):
             )
             text = "Creates a verified .xsb message up to 16 MiB. For large files use Migrate any key or token file."
         elif cmd == "encrypt":
+            ready = all(fields["Public key " + k].text() for k in "ABC")
+            self.show_step(0 if not fields[IN[0]].text() else 2 if ready else 1)
             text = "Simulated phase and carrier math   ·   ML-KEM-1024 post-quantum key protection   ·   ChaCha20-Poly1305"
         elif cmd in ("verify", "decrypt", "recovery-keygen", "keygen"):
             text = "ML-KEM-1024   ·   Post-quantum key protection. Share only .pub files. Keep each holder’s .key separate."
@@ -1027,6 +1048,8 @@ class Window(QMainWindow):
                 }.get(cmd, "Set up verification")
             )
             self.compare.show()
+            if cmd == "encrypt":
+                self.show_step(3)
             if cmd in ("armour", "backup"):
                 text = (
                     text.split(". ", 1)[0] + ". Compare the encrypted copy with your original."

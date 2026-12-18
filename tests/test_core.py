@@ -4,7 +4,7 @@ from random import Random
 from unittest.mock import patch
 
 import xsiar as x
-from xsiar import core
+from xsiar import xcqe as core
 
 
 class Packet(unittest.TestCase):

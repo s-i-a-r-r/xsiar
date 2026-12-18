@@ -4,7 +4,7 @@ from itertools import product
 
 import numpy as np
 
-from xsiar import core as xs
+from xsiar import xcqe as xs
 
 w = np.exp(2j * np.pi / 5)
 ident = np.eye(5)

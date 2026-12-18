@@ -1,6 +1,6 @@
-# XSIAR 0.5.0
+# XSIAR 0.6.0
 
-Extract the [desktop ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.5.0/XSIAR-0.5.0.zip) and open the matching program in the XSIAR folder. On Linux or macOS, start it in a terminal if your file manager does not launch executables. For example, run `./XSIAR-Linux-x64` from this directory.
+Extract the [desktop ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.6.0/XSIAR-0.6.0.zip) and open the matching program in the XSIAR folder. On Linux or macOS, start it in a terminal if your file manager does not launch executables. For example, run `./XSIAR-Linux-x64` from this directory.
 
 | System | Launcher | Requirements |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Extract the [desktop ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v
 | Mac with Apple silicon | XSIAR-macOS-arm64 | macOS 14+ |
 | Intel Mac | XSIAR-macOS-x64 | macOS 14+, Xcode command line tools, Rust, pkg-config and OpenSSL development files |
 
-The applications are unsigned. See the [test record](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/docs/VALIDATION.md). The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
+The applications are unsigned. See the [test record](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/docs/VALIDATION.md). The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
 
 ## First launch
 
@@ -23,7 +23,7 @@ Use a private account directory. Linux and macOS store the runtime under `~/.xsi
 
 Start with a disposable sample. XSIAR uses a simulated phase and carrier model, post-quantum ML-KEM-1024 for keys and ChaCha20-Poly1305 for the file.
 
-1. Choose **Files** for a document or **Migration** for an existing key export. Keep the first XSIAR option. Choose your input and review the suggested output name.
+1. Choose **Files** for a document or **Migration** for an existing key export. Keep the first XCQE option. Choose your input and review the suggested output name.
 2. Click **Create recovery set**. Choose a private folder and a name such as `team`. Set a separate long passphrase for each of the three holders. Click **Use these three keys** to fill A, B and C automatically.
 3. Click **Encrypt and split** and then **Verify two parts**. Check the paths and click **Verify two parts** again. Enter the two matching passphrases. Look for confirmation that the contents match the original.
 4. Try **Recovery → Recover a file** to a fresh filename. Any two different numbered parts and any two distinct private keys from the same set work. For example, parts 1 and 3 work with keys A and B.
@@ -44,9 +44,9 @@ Keep a separate backup. Lost credentials can make recovery impossible. Independe
 Pass `demo`, `--help` or an XSIAR command to the launcher. For a separate Python installation, use Python 3.11 through 3.15 in an activated virtual environment.
 
 ```sh
-python -m pip install "xsiar[gui,ssh,capture]==0.5.0"
+python -m pip install "xsiar[gui,ssh,capture]==0.6.0"
 python -m xsiar demo
 python -m xsiar gui
 ```
 
-[More examples](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/docs/COOKBOOK.md) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/SECURITY.md)
+[More examples](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/docs/COOKBOOK.md) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/SECURITY.md)

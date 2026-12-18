@@ -70,6 +70,7 @@ jobs:
       - run: QT_QPA_PLATFORM=offscreen python tools/desktop_check.py
       - run: QT_QPA_PLATFORM=offscreen python tools/desktop_flows.py
       - run: python examples/gradual.py
+      - run: python examples/xcqe_sqlite.py
       - run: python examples/capture.py
       - run: python tools/armour_check.py
       - run: python tools/stress/disk.py
@@ -127,8 +128,8 @@ jobs:
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository == 's-i-a-r-r/xsiar' &&
-      github.event.before == '825da9e2ec31d4d1ec058b05b72a122148748f3b' &&
-      github.event.head_commit.message == 'Publish XSIAR 0.5.0 on GitHub'
+      github.event.before == 'b4044a5f5313330770d2f326e3e083ae40e6ef88' &&
+      github.event.head_commit.message == 'Publish XSIAR 0.6.0 on GitHub'
     needs: [test, dependencies, distribution, native]
     runs-on: ubuntu-latest
     permissions:
@@ -148,7 +149,7 @@ jobs:
       - name: Assemble and verify the public download
         run: |
           python3 tools/check_release.py
-          test -f dist/xsiar-0.5.0-py3-none-any.whl
+          test -f dist/xsiar-0.6.0-py3-none-any.whl
           (cd release/desktop && sha256sum -c SHA256SUMS.txt)
           chmod +x release/desktop/XSIAR-*
           mkdir -p "$RUNNER_TEMP/XSIAR/Licenses"
@@ -163,8 +164,8 @@ jobs:
           guide = guide.replace("**", "").replace("`", "")
           (Path(os.environ["RUNNER_TEMP"]) / "XSIAR/START-HERE.txt").write_text(guide)
           PYTHON
-          (cd "$RUNNER_TEMP" && zip -qr XSIAR-0.5.0.zip XSIAR && unzip -tq XSIAR-0.5.0.zip)
-          cp "$RUNNER_TEMP/XSIAR-0.5.0.zip" release/desktop/XSIAR-* dist/
+          (cd "$RUNNER_TEMP" && zip -qr XSIAR-0.6.0.zip XSIAR && unzip -tq XSIAR-0.6.0.zip)
+          cp "$RUNNER_TEMP/XSIAR-0.6.0.zip" release/desktop/XSIAR-* dist/
           (cd dist && sha256sum *.whl *.tar.gz XSIAR-* | tee SHA256SUMS.txt)
       - name: Publish and verify the desktop release
         env:
@@ -172,22 +173,22 @@ jobs:
         run: |
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **[Download XSIAR 0.5.0 for desktop](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.5.0/XSIAR-0.5.0.zip)**
+          **[Download XSIAR 0.6.0 for desktop](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.6.0/XSIAR-0.6.0.zip)**
 
-          Extract the ZIP and open START-HERE.txt. Choose your Windows, macOS or Linux launcher. The first launch needs internet access. [Requirements and setup](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/START-HERE.md)
+          Extract the ZIP and open START-HERE.txt. Choose your Windows, macOS or Linux launcher. The first launch needs internet access. [Requirements and setup](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/START-HERE.md)
 
-          Files and Migration now open with three-key XSIAR protection. Create a recovery set, encrypt a file or any exported key, then compare two parts with the original. Large split files now stream in blocks and require XSIAR 0.5.0 or later.
+          [XCQE](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/docs/XCQE.md) is now a standalone Python module for applications and database fields. Files and Migration open with three-key XCQE protection. Create a recovery set, encrypt a file or any exported key, then compare two parts with the original. Large split files now stream in blocks and require XSIAR 0.6.0 or later.
 
           The desktop also includes a configurable passphrase generator, clearer key selection, one-file Armour backups and verified export migration. Post-quantum key protection uses ML-KEM. The phase and carrier model runs as a classical simulation.
 
           Compare the download with SHA256SUMS.txt. Launchers are unsigned. Keep a separate backup and test recovery. Independent cryptographic review and physical passkey testing remain open.
 
-          [Automated checks](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/SECURITY.md)
+          [Automated checks](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/SECURITY.md)
           EOF
-          gh release create v0.5.0 dist/* --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --latest --title "XSIAR 0.5.0" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create v0.6.0 dist/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --title "XSIAR 0.6.0" --notes-file "$RUNNER_TEMP/notes.md"
           mkdir "$RUNNER_TEMP/download"
-          gh release download v0.5.0 --dir "$RUNNER_TEMP/download" --repo "$GITHUB_REPOSITORY"
+          gh release download v0.6.0 --dir "$RUNNER_TEMP/download" --repo "$GITHUB_REPOSITORY"
           cmp dist/SHA256SUMS.txt "$RUNNER_TEMP/download/SHA256SUMS.txt"
           (cd "$RUNNER_TEMP/download" && sha256sum --strict -c SHA256SUMS.txt)
-          test "$(gh release view v0.5.0 --json isPrerelease,isDraft --jq '.isPrerelease or .isDraft')" = false
+          test "$(gh release view v0.6.0 --json isPrerelease,isDraft --jq '.isPrerelease or .isDraft')" = false

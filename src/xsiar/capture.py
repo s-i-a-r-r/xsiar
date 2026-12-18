@@ -9,8 +9,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF, HKDFExpand
 
 from . import hybrid
-from .core import LIMIT
 from .errors import XsiarError
+from .xcqe import LIMIT
 
 FIELDS = (
     "request_body",

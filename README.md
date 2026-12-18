@@ -6,12 +6,12 @@
 <p align="center">
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml"><img alt="Checks" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml/badge.svg"></a>
   <a href="START-HERE.md"><img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-162942"></a>
-  <a href="https://pypi.org/project/xsiar/0.5.0/"><img alt="PyPI release 0.5.0" src="https://img.shields.io/badge/PyPI-0.5.0-176c8e"></a>
+  <a href="https://pypi.org/project/xsiar/0.6.0/"><img alt="PyPI release 0.6.0" src="https://img.shields.io/badge/PyPI-0.6.0-176c8e"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-075f5a"></a>
 </p>
 <p align="center">
   <a href="ABOUT.md">About XSIAR</a> ·
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.5.0/XSIAR-0.5.0.zip"><strong>Download desktop ZIP</strong></a> ·
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.6.0/XSIAR-0.6.0.zip"><strong>Download desktop ZIP</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/COOKBOOK.md">Cookbook</a> ·
   <a href="docs/API.md">Python API</a> ·
@@ -22,22 +22,24 @@ XSIAR encrypts files locally on **Windows, macOS and Linux**. You can protect a 
 
 ![XSIAR desktop showing the three-key setup and recovery guide](docs/images/desktop.png)
 
-**XSIAR 0.5.0** opens with three-key protection for files and key exports. For a single encrypted copy with one password or one recipient, choose **Files → Armour**.
+**XSIAR 0.6.0** opens with three-key protection for files and key exports. For a single encrypted copy with one password or one recipient, choose **Files → Armour**.
+
+**Build with XCQE** · [Core encryption file](src/xsiar/xcqe.py) · [Integration guide](docs/XCQE.md) · [SQLite](examples/xcqe_sqlite.py) · [Node.js](examples/xcqe_node.mjs)
 
 XSIAR combines three ideas in one [file format](docs/FORMAT.md). The cubic phase calculation and three-carrier model produce an authenticated table. The recovered symbols enter the file key derivation. Pairwise ML-KEM-1024 secrets let two holders unlock that key. ChaCha20-Poly1305 encrypts the data. The first two calculations run as a classical simulation. The post-quantum component is ML-KEM. The custom combination has no independent security proof.
 
 ## Quick start
 
-**Desktop** · [Check the ZIP checksum](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.5.0/SHA256SUMS.txt), extract the whole ZIP and open the [launcher for your computer](START-HERE.md). The launchers are unsigned and need internet access on first use.
+**Desktop** · [Check the ZIP checksum](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.6.0/SHA256SUMS.txt), extract the whole ZIP and open the [launcher for your computer](START-HERE.md). The launchers are unsigned and need internet access on first use.
 
 **Terminal** · In a Python 3.11–3.15 virtual environment, try recovery with disposable data. No key files or account required.
 
 ```sh
-python -m pip install "xsiar==0.5.0"
+python -m pip install "xsiar==0.6.0"
 xsiar demo
 ```
 
-For the desktop, SSH and capture extras, install `python -m pip install "xsiar[gui,ssh,capture]==0.5.0"` and run `xsiar gui`.
+For the desktop, SSH and capture extras, install `python -m pip install "xsiar[gui,ssh,capture]==0.6.0"` and run `xsiar gui`.
 
 <details>
 <summary>Install from source on Linux, macOS or Windows</summary>
@@ -72,7 +74,7 @@ py -m venv .venv
 
 ## Protect your first file
 
-1. Choose **Files** for a document or **Migration** for an existing key export. Keep the first XSIAR option. Choose your input and review the suggested output name.
+1. Choose **Files** for a document or **Migration** for an existing key export. Keep the first XCQE option. Choose your input and review the suggested output name.
 2. Click **Create recovery set**. Choose a private folder and a name such as `team`. Set a separate long passphrase for each of the three holders. Click **Use these three keys** to fill A, B and C automatically.
 3. Click **Encrypt and split** and then **Verify two parts**. Check the paths and click **Verify two parts** again. Enter the two matching passphrases. Look for confirmation that the contents match the original.
 4. Try **Recovery → Recover a file** to a fresh filename. Any two different numbered parts and any two distinct private keys from the same set work. For example, parts 1 and 3 work with keys A and B.

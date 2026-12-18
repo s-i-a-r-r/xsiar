@@ -11,9 +11,9 @@ from cryptography.hazmat.primitives.asymmetric.mlkem import (
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from .core import LIMIT
 from .errors import XsiarError
 from .keys import _phrase
+from .xcqe import LIMIT
 
 MAGIC = b"XS-BOX01"
 CIPHERS = {"chacha20": (1, ChaCha20Poly1305), "aes256": (2, AESGCM)}

@@ -5,8 +5,10 @@
   <a href="README.md#quick-start">Try XSIAR</a> ·
   <a href="START-HERE.md">Desktop guide</a> ·
   <a href="docs/COOKBOOK.md">Command examples</a> ·
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.5.0">Release 0.5.0</a>
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.6.0">Release 0.6.0</a>
 </p>
+
+**Build with XCQE** · [Core encryption file](src/xsiar/xcqe.py) · [Integration guide](docs/XCQE.md) · [SQLite](examples/xcqe_sqlite.py) · [Node.js](examples/xcqe_node.mjs)
 
 XSIAR combines three ideas in one [file format](docs/FORMAT.md). The cubic phase calculation and three-carrier model produce an authenticated table. The recovered symbols enter the file key derivation. Pairwise ML-KEM-1024 secrets let two holders unlock that key. ChaCha20-Poly1305 encrypts the data. The first two calculations run as a classical simulation. The post-quantum component is ML-KEM. The custom combination has no independent security proof.
 

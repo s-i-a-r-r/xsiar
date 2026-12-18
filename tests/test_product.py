@@ -14,12 +14,12 @@ from xsiar import (
     armour,
     cli,
     commands,
-    core,
     generate_key,
     generator,
     open_sealed,
     recovery,
 )
+from xsiar import xcqe as core
 
 
 class Product(unittest.TestCase):

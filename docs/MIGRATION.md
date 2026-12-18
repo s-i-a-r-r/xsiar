@@ -2,7 +2,7 @@
 
 ## Back up any exported key file
 
-In **Migration**, keep the first XSIAR action. Use your existing key as **Input file**. The A, B and C fields take new XSIAR recovery keys. Click **Create recovery set** to make them together. Follow [the recovery steps](RECOVERY.md). Public and private exports can each be protected separately. A public key alone cannot restore a private key.
+In **Migration**, keep the first XCQE action. Use your existing key as **Input file**. The A, B and C fields take new XSIAR recovery keys. Click **Create recovery set** to make them together. Follow [the recovery steps](RECOVERY.md). Public and private exports can each be protected separately. A public key alone cannot restore a private key.
 
 | What you already use | What to choose | What stays the same |
 | --- | --- | --- |
