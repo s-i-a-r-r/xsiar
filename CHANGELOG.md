@@ -1,5 +1,13 @@
 # Change history
 
+## 0.5.0 · File protection and key migration
+
+- Start with the XSIAR three-key construction in Files or Migration. Create all three key pairs together and verify two parts against the original.
+- Stream large split files with authenticated framing. Keep reading earlier packets and expand the Armour size range.
+- Protect arbitrary exported keys or tokens, verify one-file migrations and support RSA-OAEP-SHA256 import with a PEM or OpenSSH private key.
+- Generate passphrases with configurable words, separators or character sets. Distinguish signing, encryption and recovery keys in the desktop app.
+- Keep previous readers for old backups. New framed split files require 0.5.0 or later. Launchers remain unsigned.
+
 ## 0.4.0 · Desktop release
 
 - Ship a desktop ZIP with the launchers, user guide, checksums and licenses. The Python packages remain available separately.

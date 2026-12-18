@@ -3,11 +3,10 @@
 import hashlib
 import os
 import platform
-import secrets
 import sqlite3
 from pathlib import Path
 
-from . import armour, box, challenge, hybrid, migration, signatures, vault
+from . import armour, box, challenge, generator, hybrid, migration, signatures, vault
 from ._files import stable_input
 from .errors import XsiarError
 from .keys import MAX_KEY
@@ -22,8 +21,56 @@ def digest(path, name="sha256"):
         return hashlib.file_digest(f, name).hexdigest()
 
 
-def password():
-    return secrets.token_urlsafe(32)
+def password(**options):
+    return generator.generate(**options)
+
+
+def _recipient(path):
+    from .cli import _read
+
+    if Path(path).suffix.lower() == ".xspub":
+        raise XsiarError(
+            "A .xspub verifies signatures. Choose an encryption .xhpub from Keys, or leave the recipient blank for a passphrase."
+        )
+    try:
+        data = _read(path, hybrid.PUBLIC_SIZE)
+        hybrid.parse(data)
+    except XsiarError as exc:
+        raise XsiarError(
+            "Recipient key must be a valid X-Wing .xhpub. Create a file key pair in Keys and select its public file."
+        ) from exc
+    return data
+
+
+def _rsa_key(path):
+    from cryptography.exceptions import UnsupportedAlgorithm
+    from cryptography.hazmat.primitives import serialization as ser
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    from .cli import _ask, _read
+
+    if not path:
+        raise XsiarError(
+            "Select the original RSA private key (PEM or OpenSSH). A public key cannot decrypt."
+        )
+    raw = _read(path, MAX_KEY)
+    if b"PRIVATE KEY-----" not in raw:
+        raise XsiarError("Use the RSA private key, not the public key or a certificate.")
+    password = (
+        _ask("RSA key passphrase (leave empty for an unencrypted key): ").encode() or None
+    )
+    loader = (
+        ser.load_ssh_private_key
+        if raw.startswith(b"-----BEGIN OPENSSH PRIVATE KEY")
+        else ser.load_pem_private_key
+    )
+    try:
+        key = loader(raw, password)
+        if isinstance(key, rsa.RSAPrivateKey):
+            return key
+    except (TypeError, ValueError, UnsupportedAlgorithm) as exc:
+        raise XsiarError("Check the RSA private key format and its passphrase.") from exc
+    raise XsiarError("This conversion requires an RSA private key.")
 
 
 def system():
@@ -44,7 +91,14 @@ def register(sub):
         cmd.add_argument("signature")
     sub.add_parser("gui", help="launch the optional desktop interface")
     sub.add_parser("system", help="show local platform information")
-    sub.add_parser("password", help="generate a local random secret on a private terminal")
+    gen = sub.add_parser("password", help="generate a local passphrase or password")
+    count = gen.add_mutually_exclusive_group()
+    count.add_argument("--length", type=int, default=48, help="15 to 1024 characters")
+    count.add_argument("--words", type=int, help="8 to 64 independent random words")
+    gen.add_argument("--separator", choices=generator.SEPARATORS, default="hyphen")
+    gen.add_argument(
+        "--groups", choices=generator.GROUPS, nargs="+", default=list(generator.GROUPS)
+    )
     h = sub.add_parser("hash", help="compute a file digest")
     h.add_argument("input")
     h.add_argument("--algorithm", choices=HASHES, default="sha256")
@@ -63,16 +117,28 @@ def register(sub):
         else:
             p.add_argument("--original", help="compare against this file in memory")
         if name == "armour":
+            p.add_argument("--digest-file", help="trusted plaintext SHA-256 file")
             p.add_argument("--to", help="X-Wing .xhpub file, otherwise prompt for phrase")
             p.add_argument("--cipher", choices=tuple(box.CIPHERS), default="chacha20")
         else:
             p.add_argument("--identity", help="protected .xhkey file")
         p.add_argument("--context", default="")
+    f = sub.add_parser(
+        "migrate-file", help="protect and verify any exported key, token or binary file"
+    )
+    f.add_argument("input")
+    f.add_argument("output")
+    f.add_argument("--identity", help="destination X-Wing .xhkey for round-trip verification")
+    f.add_argument("--digest-file", help="optional trusted SHA-256 of the export")
+    f.add_argument("--context", default="")
+    f.add_argument("--cipher", choices=tuple(box.CIPHERS), default="chacha20")
     m = sub.add_parser("migrate", help="convert a known source into a verified .xsb file")
     m.add_argument("input")
     m.add_argument("output")
     m.add_argument("--from", dest="source", required=True, choices=migration.SOURCES)
-    m.add_argument("--old-identity", help="XSIAR .key for an xsb source")
+    m.add_argument(
+        "--old-identity", help="XSIAR .key for XSB or private PEM/OpenSSH key for RSA"
+    )
     m.add_argument("--new-identity", help="XSIAR .key for verified destination")
     m.add_argument("--digest-file", help="trusted 64 hex digit plaintext SHA-256 file")
     m.add_argument("--source-context", default="")
@@ -109,6 +175,7 @@ COMMANDS = {
     "unarmour",
     "check",
     "migrate",
+    "migrate-file",
     "challenge",
     "judge",
     "vault",
@@ -119,19 +186,29 @@ def _load(path):
     from .cli import _factors, _read
 
     blob = _read(path, MAX_KEY)
-    return hybrid.unlock(blob, **_factors(hybrid.policy(blob), path))
+    try:
+        mode = hybrid.policy(blob)
+    except XsiarError as exc:
+        raise XsiarError(
+            "Select the matching private .xhkey created with your .xhpub recipient key."
+        ) from exc
+    return hybrid.unlock(blob, **_factors(mode, path))
 
 
 def _migrate(a):
     from .cli import _ask, _factors, _load, _publish, _read
 
-    if a.old_identity and a.source != "xsb":
-        raise XsiarError("Old identity applies only to XSB.")
+    if a.old_identity and a.source not in ("xsb", "rsa-oaep-sha256"):
+        raise XsiarError("Select an old private key only for RSA or XSB.")
     if os.path.lexists(a.output):
         raise XsiarError("Output exists.")
     expected = None
     if a.digest_file:
         expected = bytes.fromhex(_read(a.digest_file, 68).decode("ascii").strip())
+        if len(expected) != 32:
+            raise XsiarError(
+                "Choose a text file with exactly 64 hexadecimal SHA-256 characters."
+            )
     elif a.source == "verified-export":
         raise XsiarError("A trusted --digest-file is required for exported plaintext.")
     data = _read(a.input, migration.MAX_INPUT)
@@ -140,6 +217,8 @@ def _migrate(a):
         old = bytes.fromhex(_ask("Original raw key (hex): "))
     elif a.source == "fernet":
         old = _ask("Fernet key (URL-safe base64): ").encode()
+    elif a.source == "rsa-oaep-sha256":
+        old = _rsa_key(a.old_identity)
     elif a.source == "xsb":
         old = _load(a.old_identity) if a.old_identity else _ask("Old XSIAR passphrase: ")
     new = (
@@ -164,11 +243,11 @@ def _migrate(a):
 def run(a):
     from .cli import _ask, _factors, _publish, _read
 
-    if a.cmd in ("armour", "unarmour", "check"):
+    if a.cmd in ("armour", "migrate-file", "unarmour", "check"):
         armour._preflight(
             a.input,
             getattr(a, "output", None),
-            writing=a.cmd == "armour",
+            writing=a.cmd in ("armour", "migrate-file"),
             identity=bool(getattr(a, "identity", None)),
         )
     if a.cmd == "gui":
@@ -199,22 +278,53 @@ def run(a):
 
         if not sys.stdout.isatty():
             raise XsiarError("Use a private terminal.")
-        print(password())
+        print(password(length=a.length, words=a.words, separator=a.separator, groups=a.groups))
     elif a.cmd == "hybrid-keygen":
         seed = hybrid.generate_seed()
         pub = hybrid.public(seed)
         mode = {"phrase": 1, "passkey": 2, "both": 3}[a.protect]
         blob = hybrid.protect(seed, **_factors(mode, a.prefix, True))
         _publish([(a.prefix + ".xhkey", blob), (a.prefix + ".xhpub", pub)])
-        print("Public SHA-256", hybrid.fingerprint(pub))
-    elif a.cmd == "armour":
-        opts = (
-            {"recipient": _read(a.to, hybrid.PUBLIC_SIZE)}
-            if a.to
-            else _factors(1, "Armour", True)
+        print(
+            f"Created {a.prefix}.xhpub for encryption and {a.prefix}.xhkey for recovery. Keep the private file secret. SHA-256 {hybrid.fingerprint(pub)}"
         )
+    elif a.cmd in ("armour", "migrate-file"):
+        expected = None
+        if a.digest_file:
+            try:
+                expected = bytes.fromhex(_read(a.digest_file, 68).decode("ascii").strip())
+                if len(expected) != 32:
+                    raise ValueError
+            except ValueError as exc:
+                raise XsiarError(
+                    "Choose a trusted text file with 64 SHA-256 hex digits."
+                ) from exc
+        if a.cmd == "migrate-file":
+            factors = (
+                {"seed": _load(a.identity)}
+                if a.identity
+                else _factors(1, "new key backup", True)
+            )
+            n = armour.migrate_file(
+                a.input,
+                a.output,
+                context=a.context.encode(),
+                cipher=a.cipher,
+                expected_sha256=expected,
+                **factors,
+            )
+            print(
+                f"Verified {n:,} bytes against the original export. Restore through Files with the same protection."
+            )
+            return
+        opts = {"recipient": _recipient(a.to)} if a.to else _factors(1, "Armour", True)
         n = armour.protect(
-            a.input, a.output, context=a.context.encode(), cipher=a.cipher, **opts
+            a.input,
+            a.output,
+            context=a.context.encode(),
+            cipher=a.cipher,
+            expected_sha256=expected,
+            **opts,
         )
         print(f"Protected {n} bytes. Keep the original and run xsiar check.")
     elif a.cmd in ("unarmour", "check"):

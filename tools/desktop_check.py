@@ -16,6 +16,7 @@ def main():
     app = QApplication([])
     app.setStyle("Fusion")
     win = Window()
+    win.resize(1070, 760)
     win.show()
     assert not win.windowIcon().pixmap(32, 32).isNull()
     assert not app.windowIcon().isNull()
@@ -41,6 +42,8 @@ def main():
             assert win.command == PAGES[name][2][j][0]
             total += 1
     win.group.button(2).click()
+    win.action.setCurrentIndex(win.action.findData("migrate"))
+    dict(win.controls)["--from"].setCurrentIndex(dict(win.controls)["--from"].findData("xsb"))
     win.resize(900, 610)
     for _ in range(5):  # Allow Qt to lay out new rows and update the scrollbar.
         app.processEvents()
@@ -55,6 +58,8 @@ def main():
         ),
     ):
         win.group.button(0).click()
+        assert win.command == "encrypt"
+        win.show_page("Armour", "armour")
         src = Path(tmp) / "demo"
         first = src.with_suffix(".xsa")
         first.write_bytes(b"previous copy")
@@ -90,7 +95,7 @@ def main():
         wait()
         assert "Verified 1200000 bytes" in win.result.text(), win.result.text()
         assert "match the original" in win.result.text()
-        win.action.setCurrentIndex(2)
+        win.action.setCurrentIndex(win.action.findData("unarmour"))
         fields = dict(win.controls)
         fields["Input file"].setText(str(packet))
         assert not fields["New output"].text()
@@ -107,6 +112,45 @@ def main():
         dict(win.controls)["Input file"].clear()
         win.start.click()
         assert not win.extra.toPlainText() and not win.extra.isVisible()
+        win.show_page("Passphrases")
+        win.mode.setCurrentIndex(1)
+        win.length.setValue(29)
+        win.checks["symbols"].setChecked(False)
+        win.start.click()
+        wait()
+        assert len(win.extra.toPlainText()) == 29 and win.extra.toPlainText().isalnum()
+        win.mode.setCurrentIndex(0)
+        assert not win.extra.toPlainText()
+        win.words.setValue(10)
+        win.sep.setCurrentIndex(2)
+        win.start.click()
+        wait()
+        assert len(win.extra.toPlainText().split(".")) == 10
+        for page in ["Armour", "Migration", "Recovery"]:
+            win.show_page(page)
+            assert win.command == "encrypt"
+            dict(win.controls)["Input file"].setText(str(src))
+            win.suggest()
+            win.helper.click()
+            fields = dict(win.controls)
+            fields["New prefix"].setText(str(src) + page)
+            win.start.click()
+            wait()
+            assert win.last_ok, win.result.text()
+            win.compare.click()
+            assert win.page == page
+            assert dict(win.controls)["Input file"].text() == str(src)
+            win.start.click()
+            wait()
+            assert win.last_ok, win.result.text()
+            win.compare.click()
+            fields = dict(win.controls)
+            assert fields["Private key A"].text() == str(src) + page + "-A.key"
+            for name, holder in zip("AB", "CB", strict=True):
+                fields["Private key " + name].setText(str(src) + page + "-" + holder + ".key")
+            win.start.click()
+            wait()
+            assert "match the original" in win.result.text(), win.result.text()
         win.group.button(1).click()
         win.extra.setPlainText("Test message")
         win.start.click()

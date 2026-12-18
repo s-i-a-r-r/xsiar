@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from .errors import XsiarError
 
 MAGIC = b"XSIAR02!"
+FRAMED = b"XSIARF1!"
 LEGACY = b"XSIAR01!"
 PART = b"XS-PART1"
 PAIRS = tuple(combinations(range(3), 2))
@@ -89,13 +90,17 @@ def decode(q, keys):
     return bytes(token)
 
 
-def seal(msg, public_keys):
+def seal(msg, public_keys, *, framed=False):
     require(len(msg) <= LIMIT and len(public_keys) == 3)
     ids = [fingerprint(p) for p in public_keys]
     require(len(set(ids)) == 3)
     encaps = [p.encapsulate() for p in public_keys]
     nonce = token_bytes(12)
-    h = MAGIC + nonce + b"".join(ids[i] + encaps[i][1] for i in range(3))
+    h = (
+        (FRAMED if framed else MAGIC)
+        + nonce
+        + b"".join(ids[i] + encaps[i][1] for i in range(3))
+    )
     require(len(h) == H_LEN)
     root = token_bytes(32)
     token = bytes(randbelow(5) for _ in range(ND))
@@ -110,9 +115,9 @@ def seal(msg, public_keys):
     return aad + AEAD(payload_key).encrypt(nonce, msg, aad)
 
 
-def unseal(packet, private_keys):
+def unseal(packet, private_keys, *, framed=False):
     require(OVERHEAD <= len(packet) <= LIMIT + OVERHEAD)
-    require(packet.startswith((MAGIC, LEGACY)) and len(private_keys) == 2)
+    require(packet.startswith(FRAMED if framed else (MAGIC, LEGACY)) and len(private_keys) == 2)
     h = packet[:H_LEN]
     nonce = h[8:20]
     records = [h[k : k + 1600] for k in range(20, H_LEN, 1600)]
@@ -133,7 +138,7 @@ def unseal(packet, private_keys):
     end = H_LEN + W_LEN + Q_LEN
     q = packet[H_LEN + W_LEN : end]
     # Bind the phase table to each wrap before interpreting it in v2.
-    aad = h + pair + (q if h.startswith(MAGIC) else b"")
+    aad = h + pair + (b"" if h.startswith(LEGACY) else q)
     root = AEAD(wk).decrypt(nonce, packet[start : start + 48], aad)
     digits = masks(root, h)
     token = decode(q, digits)
@@ -155,7 +160,7 @@ def split(packet):
     )
 
 
-def combine(parts):
+def combine(parts, *, framed=False):
     require(len(parts) == 2 and all(isinstance(p, bytes) for p in parts))
     chunks = {}
     for block in parts:
@@ -175,7 +180,7 @@ def combine(parts):
     require(raw[n:] == bytes(n % 2))
     packet = raw[:n]
     require(sha256(packet).digest() == parts[0][9:41])
-    require(packet.startswith((MAGIC, LEGACY)))
+    require(packet.startswith(FRAMED if framed else (MAGIC, LEGACY)))
     return packet
 
 

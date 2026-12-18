@@ -1,6 +1,6 @@
-# XSIAR 0.4.0
+# XSIAR 0.5.0
 
-Extract the [desktop ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0/XSIAR-0.4.0.zip) and open the matching program in the XSIAR folder. On Linux or macOS, start it in a terminal if your file manager does not launch executables. For example, run `./XSIAR-Linux-x64` from this directory.
+Extract the [desktop ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.5.0/XSIAR-0.5.0.zip) and open the matching program in the XSIAR folder. On Linux or macOS, start it in a terminal if your file manager does not launch executables. For example, run `./XSIAR-Linux-x64` from this directory.
 
 | System | Launcher | Requirements |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Extract the [desktop ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v
 | Mac with Apple silicon | XSIAR-macOS-arm64 | macOS 14+ |
 | Intel Mac | XSIAR-macOS-x64 | macOS 14+, Xcode command line tools, Rust, pkg-config and OpenSSL development files |
 
-The applications are unsigned. See the [test record](https://github.com/s-i-a-r-r/xsiar/blob/v0.4.0/docs/VALIDATION.md). The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
+The applications are unsigned. See the [test record](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/docs/VALIDATION.md). The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
 
 ## First launch
 
@@ -19,12 +19,23 @@ The launcher contains XSIAR. It downloads a checksum-pinned copy of uv from PyPI
 
 Use a private account directory. Linux and macOS store the runtime under `~/.xsiar-desktop`. Windows uses `%LOCALAPPDATA%\.xsiar-desktop`. Keep your files and keys outside that directory. If installation was interrupted, first close all launcher processes, then rename only the affected version directory and relaunch. Never delete a directory containing personal keys or data.
 
-## Verify a file
+## Protect and recover your first file
 
-1. Open **Armour** and select a small file you can replace.
-2. Review the suggested `.xsa` filename. Pick a neutral name if the original filename is sensitive. Leave **Recipient key** empty to use a unique passphrase of at least 15 characters. Keep the passphrase and any optional context text separately.
-3. Click **Add Armour**, then **Set up verification**. Check both paths. For a recipient, select the matching private `.xhkey` file. Click **Verify without saving** and complete the prompt. Check that the contents match.
-4. Select **Remove Armour**, choose your encrypted file and restore to a fresh filename in a private folder. Use the same context. Open the result in its usual app. If the input was already encrypted, its original credentials still apply.
+Start with a disposable sample. XSIAR uses a simulated phase and carrier model, post-quantum ML-KEM-1024 for keys and ChaCha20-Poly1305 for the file.
+
+1. Choose **Files** for a document or **Migration** for an existing key export. Keep the first XSIAR option. Choose your input and review the suggested output name.
+2. Click **Create recovery set**. Choose a private folder and a name such as `team`. Set a separate long passphrase for each of the three holders. Click **Use these three keys** to fill A, B and C automatically.
+3. Click **Encrypt and split** and then **Verify two parts**. Check the paths and click **Verify two parts** again. Enter the two matching passphrases. Look for confirmation that the contents match the original.
+4. Try **Recovery → Recover a file** to a fresh filename. Any two different numbered parts and any two distinct private keys from the same set work. For example, parts 1 and 3 work with keys A and B.
+5. Keep each private `.key` with its own holder and store the parts separately. The quick setup initially creates all six key files together. For independent custody, each holder can use **Keys → Single recovery pair** on their own device and share only their verified public `.pub`.
+
+## Choose a different option
+
+- For one encrypted file, use **Files → Armour → One encrypted file**. Leave Public key empty for a passphrase or choose the recipient’s verified `.xhpub`. A signing `.xspub` only verifies signatures. Select **Encrypt file**, **Set up verification**, then **Verify file**. Use the matching private `.xhkey` for recipient files. Keep any context text for restoration.
+- For a new password, open **Passphrases** first. Choose 8–64 words and a separator or 15–1,024 characters and character groups. Store it privately before leaving the screen.
+- For SSH, RSA, PGP, tokens or other exports, use **Migration**. Your existing file is the input. XSIAR preserves the bytes, including inner encryption. Keep the old reader and password. Replace live tokens or non-exportable hardware credentials through their provider.
+
+XSIAR streams split files above 16 MiB in 4 MiB blocks. Armour streams 1 MiB chunks. Both file formats encode lengths up to 2⁶⁴ − 1 bytes. Free space, OS and filesystem limits apply. Messages, XSB conversion and the in-memory split API retain a 16 MiB plaintext limit.
 
 Keep a separate backup. Lost credentials can make recovery impossible. Independent cryptographic review is pending.
 
@@ -33,9 +44,9 @@ Keep a separate backup. Lost credentials can make recovery impossible. Independe
 Pass `demo`, `--help` or an XSIAR command to the launcher. For a separate Python installation, use Python 3.11 through 3.15 in an activated virtual environment.
 
 ```sh
-python -m pip install "xsiar[gui,ssh,capture]==0.4.0"
+python -m pip install "xsiar[gui,ssh,capture]==0.5.0"
 python -m xsiar demo
 python -m xsiar gui
 ```
 
-[More examples](https://github.com/s-i-a-r-r/xsiar/blob/v0.4.0/docs/COOKBOOK.md) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/v0.4.0/SECURITY.md)
+[More examples](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/docs/COOKBOOK.md) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/SECURITY.md)

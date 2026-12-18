@@ -30,7 +30,7 @@ def require(cond):
 C = a.CHUNK
 count = int(sys.argv[1]) if len(sys.argv) > 1 else 2**20
 size = count * C
-require(0 < size <= a.MAX_SIZE and C == 1048576 and a.MAX_SIZE == 2**40)
+require(0 < size <= a.MAX_SIZE and C == 1048576 and a.MAX_SIZE >= 2**40)
 header = a.HEADER.size + hybrid.WRAP_SIZE
 total = size + 16 * count + header
 

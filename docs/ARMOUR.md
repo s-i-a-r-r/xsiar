@@ -1,5 +1,7 @@
 # Armour • file format and assurance argument
 
+For three-key XSIAR protection see [the split format](FORMAT.md). Armour is the separate single-file option and does not use a phase table.
+
 ## Goal
 
 Preserve the exact byte sequence of a regular file inside an authenticated outer container. Giving an application the public hybrid key lets it create new containers without reading earlier ones. For local experiments a passphrase is also available. Keep inner passwords independent of all outer credentials.
@@ -23,7 +25,7 @@ Integers use unsigned big-endian representation. All values below are in bytes.
 | 0 | 8 | XS-ARM01 |
 | 8 | 1 | 1 for a phrase or 2 for X-Wing |
 | 9 | 1 | 1 for ChaCha20-Poly1305 or 2 for AES-256-GCM |
-| 10 | 8 | Original length L, at most 2^40 |
+| 10 | 8 | Original length L, at most 2^64 − 1. Older readers enforce a 1 TiB limit |
 | 18 | 32 | Fresh random salt S |
 | 50 | 0 or 1,168 | Hybrid key wrap only |
 | 50 or 1,218 | variable | Authenticated chunks in order |

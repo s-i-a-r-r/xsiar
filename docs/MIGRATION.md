@@ -1,5 +1,35 @@
 # Gradual migration and compatibility
 
+## Back up any exported key file
+
+In **Migration**, keep the first XSIAR action. Use your existing key as **Input file**. The A, B and C fields take new XSIAR recovery keys. Click **Create recovery set** to make them together. Follow [the recovery steps](RECOVERY.md). Public and private exports can each be protected separately. A public key alone cannot restore a private key.
+
+| What you already use | What to choose | What stays the same |
+| --- | --- | --- |
+| OpenSSH RSA, Ed25519 or ECDSA | Choose the private file such as `id_rsa`. Back up `id_rsa.pub` separately if needed. | Original key password and server authorization |
+| PEM, DER, PGP, PKCS#12, JWK, HMAC, proprietary binaries | Select the export as saved by its own application. No algorithm selection is needed. | Original format, keys, passwords and reader |
+| API or OAuth token | Select a private file from an approved export. Never paste a secret into a path, argument or screenshot. | Expiration and provider controls. Rotate or revoke at the issuer. |
+| TPM, smart card, hardware passkey or cloud KMS | Use provider recovery, register a replacement or rotate inside the service. Protect an approved backup blob if available. | Non-exportable keys stay on the device or service. |
+
+For a disposable SSH key in a private directory, run these commands. Use separate passphrases and store each private key independently after verification.
+
+```sh
+xsiar recovery-keygen team
+xsiar encrypt id_ed25519 archive team-A.pub team-B.pub team-C.pub
+xsiar verify archive.1.xsiar archive.3.xsiar team-A.key team-B.key --original id_ed25519
+xsiar decrypt restored archive.1.xsiar archive.3.xsiar team-A.key team-B.key
+```
+
+For one encrypted copy, select **Migrate any key or token file**. Use a new passphrase or a destination private `.xhkey` to allow verification before saving. An optional independently trusted SHA-256 file verifies the source too.
+
+```sh
+xsiar migrate-file export.p12 copy.xsa
+xsiar check copy.xsa --original export.p12
+xsiar unarmour copy.xsa restored.p12
+```
+
+Test the restored file with its original application. This preserves file contents only. Permissions, external certificates, metadata and service registrations need separate handling. To actually change a live credential, authorize a replacement, test access and retire the old credential using the provider’s process.
+
 ## Decide what to preserve
 
 | Situation | How to proceed | What you need later |
@@ -19,17 +49,18 @@ An outer layer cannot invalidate a leaked inner copy. Treat old versions, replic
 | aes-gcm, aes-ccm, aes-gcm-siv, chacha20-poly1305 | Raw 12-byte nonce, ciphertext, 16-byte tag. Enter the original key as hex at the private CLI prompt. Python takes raw bytes. The original authenticated data must match exactly. |
 | fernet | One canonical URL-safe Base64 token without surrounding whitespace. Provide its original URL-safe Fernet key. For archival data only. No expiry enforcement or identity verification. |
 | xsb | A previous XS-BOX01 packet. CLI accepts its original phrase or --old-identity. Python also accepts the raw shared secret. |
-| rsa-oaep-sha256 | Python only. One raw RSA ciphertext, SHA-256, MGF1-SHA256 and empty label. Supply the unlocked private key object as old_secret. A valid ciphertext alone does not establish the sender. |
+| rsa-oaep-sha256 | One raw RSA ciphertext, SHA-256, MGF1-SHA256 and empty label. Choose the PEM or OpenSSH private file with --old-identity or pass the unlocked private key as old_secret in Python. A valid ciphertext alone does not establish the sender. |
 | verified-export | Plain bytes from a separate trusted export. Supply the independently trusted original SHA-256 as 32 bytes in Python or a file containing 64 hex digits on the CLI. |
 | Scuttle v0 | Use the [field adapter](CAPTURE.md) with the original binding and reader credentials. Re-seal a verified field through the application in memory. |
 | OpenSSH Ed25519 | Use [ssh-import](SSH.md). The old key remains valid. |
 
-The migration destination uses XS-BOX01. Its plaintext limit is 16 MiB. Select a new phrase or --new-identity, which takes a protected ML-KEM-1024 private key so the new packet can be opened and compared before publication. In Python a separate random key is also available. Default output context inherits the input context. Use --context to set a new nonempty public binding. Do not put secrets in command arguments. A public key recipient does not provide sender verification. Sign sensitive test outputs separately.
+The **Migrate to XSB** destination uses XS-BOX01. Its plaintext limit is 16 MiB. Select a new phrase or --new-identity, which takes a protected ML-KEM-1024 private key so the new packet can be opened and compared before publication. In Python a separate random key is also available. Default output context inherits the input context. Use --context to set a new nonempty public binding. Do not put secrets in command arguments. A public key recipient does not provide sender verification. Sign sensitive test outputs separately.
 
 ```bash
 xsiar keygen next --protect both
 xsiar migrate legacy.bin next.xsb --from aes-gcm --new-identity next.key --source-context row-7
 xsiar unseal next.xsb recovered.bin --identity next.key --context row-7
+xsiar migrate legacy.rsa new-rsa.xsb --from rsa-oaep-sha256 --old-identity id_rsa
 xsiar migrate old.token new.xsb --from fernet
 xsiar migrate export.bin checked.xsb --from verified-export --digest-file trusted.sha256
 ```

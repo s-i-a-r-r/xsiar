@@ -1,6 +1,6 @@
 # XSIAR packet format
 
-Release 0.2.0a2 preserves the original version 2 writer format from 0.2.0a1. This is an implementation description for interoperability experiments. The command-line tool writes version 2 packets. It accepts the original version 1 packets and encrypted PKCS#8 keys for recovery. Earlier readers cannot open version 2.
+Release 0.2.0a2 preserves the original version 2 writer format from 0.2.0a1. This is an implementation description for interoperability experiments. For files up to 16 MiB the command-line tool writes version 2 packets. Larger files use the framed extension below. It accepts the original version 1 packets and encrypted PKCS#8 keys for recovery. Earlier readers cannot open version 2.
 
 ## Pair access
 
@@ -39,6 +39,14 @@ All concatenations use fixed field lengths unless specified. Text constants are 
 | Payload | 16 + message length | ChaCha20-Poly1305 with D(R, "payload" ‖ S, 32), nonce N, and associated data H ‖ W ‖ Q |
 
 The packet is H ‖ W ‖ Q ‖ payload, with 7,780 bytes of overhead. Append a zero byte for odd packet lengths, split into equal halves and compute the bytewise XOR for part 3. Each part begins with `XS-PART1`, one index byte (0–2), SHA-256 of the unpadded packet and the 8-byte unpadded length. Verify zero padding and the digest after reconstruction. The digest alone cannot authenticate the packet.
+
+## Streaming split files in 0.5.0
+
+XSIAR streams split files above 16 MiB in 4 MiB blocks. Armour streams 1 MiB chunks. Both file formats encode lengths up to 2⁶⁴ − 1 bytes. Free space, OS and filesystem limits apply. Messages, XSB conversion and the in-memory split API retain a 16 MiB plaintext limit.
+
+Each large part begins with `XS-FILE1`, followed by part records in sequence. Every block uses fresh encapsulations, root, nonce and phase symbols. Inside each reconstructed packet, `XSIARF1!` replaces `XSIAR02!` as the authenticated header and KDF domain. A standalone packet reader must reject this value. Pair wrapping authenticates Q as in version 2. The plaintext is `XS-FILE1` followed by a random 32-byte file identifier shared by all blocks, the eight-byte total source length, the eight-byte zero-based index and up to 4 MiB of source bytes.
+
+The reader checks part indices, identifier, length, order, full non-final blocks, exact final size and simultaneous end of input. It stages output until authentication completes. A keyless repair only checks public consistency. Verify with keys and the original before relying on a repair. Older readers cannot open framed files.
 
 ## Private-key envelope
 

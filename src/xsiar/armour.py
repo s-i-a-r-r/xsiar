@@ -18,7 +18,7 @@ from .errors import XsiarError
 MAGIC = b"XS-ARM01"
 HEADER = Struct(">8sBBQ32s")
 CHUNK = 1 << 20
-MAX_SIZE = 1 << 40
+MAX_SIZE = (1 << 64) - 1
 FAIL = "Invalid Armour file, credentials or context."
 
 
@@ -54,7 +54,7 @@ def _preflight(source, output, *, writing, identity=False):
     with stable_input(source) as src:
         if writing:
             if os.fstat(src.fileno()).st_size > MAX_SIZE:
-                raise XsiarError("File exceeds the 1 TiB format limit.")
+                raise XsiarError("File length cannot be represented in the 64-bit header.")
             return
         _, mode, *_ = _header(src)
         if mode == 2 and not identity:
@@ -89,7 +89,7 @@ def _transfer(
             )
         size = os.fstat(src.fileno()).st_size
         if not 0 <= size <= MAX_SIZE:
-            raise XsiarError("File exceeds the 1 TiB format limit.")
+            raise XsiarError("File length cannot be represented in the 64-bit header.")
         suite, algorithm = box.CIPHERS[cipher]
         mode = 1 if recipient is None else 2
         salt = token_bytes(32)
@@ -136,7 +136,7 @@ def _transfer(
     return size, digest.digest()
 
 
-def _process(source, output, writing, **opts):
+def _process(source, output, writing, expected_sha256=None, verify_with=None, **opts):
     if output is not None and os.path.lexists(output):
         raise XsiarError("Output exists. Choose a fresh filename.")
     if output is None:
@@ -147,15 +147,35 @@ def _process(source, output, writing, **opts):
     try:
         with handle, stable_input(source) as src:
             result = _transfer(src, handle, writing=writing, **opts)
+            if expected_sha256 is not None and not compare_digest(result[1], expected_sha256):
+                raise XsiarError(
+                    "The file does not match the trusted SHA-256. No copy was saved."
+                )
             handle.flush()
             os.fsync(handle.fileno())
+            if verify_with is not None:
+                handle.seek(0)
+                restored = _transfer(
+                    handle, None, writing=False, context=opts["context"], **verify_with
+                )
+                if restored != result:
+                    raise XsiarError("Migration comparison failed. No output saved.")
         os.link(handle.name, out)
         return result
     finally:
         Path(handle.name).unlink(missing_ok=True)
 
 
-def protect(source, output, *, recipient=None, passphrase=None, context=b"", cipher="chacha20"):
+def protect(
+    source,
+    output,
+    *,
+    recipient=None,
+    passphrase=None,
+    context=b"",
+    cipher="chacha20",
+    expected_sha256=None,
+):
     """Protect any regular file, including a previous encrypted export."""
     if output is None:
         raise XsiarError("Choose an output file.")
@@ -164,6 +184,7 @@ def protect(source, output, *, recipient=None, passphrase=None, context=b"", cip
         output,
         True,
         recipient=recipient,
+        expected_sha256=expected_sha256,
         passphrase=passphrase,
         context=context,
         cipher=cipher,
@@ -193,3 +214,30 @@ def check(source, *, seed=None, passphrase=None, context=b"", original=None):
         if not compare_digest(digest, other.digest()):
             raise XsiarError("Original differs.")
     return size
+
+
+def migrate_file(
+    source,
+    output,
+    *,
+    seed=None,
+    passphrase=None,
+    context=b"",
+    cipher="chacha20",
+    expected_sha256=None,
+):
+    """Wrap any exported file. Authenticate the staged copy and compare before publishing."""
+    if output is None or (seed is None) == (passphrase is None):
+        raise XsiarError("Choose an output and one destination passphrase or file identity.")
+    writer = {"passphrase": passphrase} if seed is None else {"recipient": hybrid.public(seed)}
+    reader = {"passphrase": passphrase} if seed is None else {"seed": seed}
+    return _process(
+        source,
+        output,
+        True,
+        expected_sha256=expected_sha256,
+        verify_with=reader,
+        context=context,
+        cipher=cipher,
+        **writer,
+    )[0]

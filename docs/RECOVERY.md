@@ -2,6 +2,14 @@
 
 Keep the original intact. Record which release created your files, the public fingerprints and where the three independent holders keep their keys. Keep that inventory separate from the keys. Never record secrets or browser verification links in the inventory.
 
+## First use
+
+1. Choose **Files** for a document or **Migration** for an existing key export. Keep the first XSIAR option. Choose your input and review the suggested output name.
+2. Click **Create recovery set**. Choose a private folder and a name such as `team`. Set a separate long passphrase for each of the three holders. Click **Use these three keys** to fill A, B and C automatically.
+3. Click **Encrypt and split** and then **Verify two parts**. Check the paths and click **Verify two parts** again. Enter the two matching passphrases. Look for confirmation that the contents match the original.
+4. Try **Recovery → Recover a file** to a fresh filename. Any two different numbered parts and any two distinct private keys from the same set work. For example, parts 1 and 3 work with keys A and B.
+5. Keep each private `.key` with its own holder and store the parts separately. The quick setup initially creates all six key files together. For independent custody, each holder can use **Keys → Single recovery pair** on their own device and share only their verified public `.pub`.
+
 ## After creating a backup
 
 1. Keep each encrypted part in a separate location. Protect at least two keys with device verification if every pair should require it. Avoid a single synced passkey account controlling all three.

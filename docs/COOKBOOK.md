@@ -19,6 +19,10 @@ Use disposable files in a private working directory. Examples that read `README.
 
 Keep an independent backup and test recovery. The custom formats still need independent cryptographic review. See [the review record](AUDIT.md) for scope and open items.
 
+## Generate a secret locally
+
+In **Passphrases**, choose word count and separator or character count and groups. At a private terminal, try `xsiar password --words 12 --separator hyphen` or `xsiar password --length 48 --groups lower upper digits symbols`. Save the result in a password manager. Avoid screen sharing and terminal recording.
+
 ## Armour in four commands
 
 This example is runnable inside the repository. It only creates new files. To wrap an existing encrypted archive, substitute its path for README.md in both places.
@@ -234,7 +238,7 @@ flowchart TD
 | `xsiar --help` | List commands |
 | `xsiar --version` | Check the installed release |
 
-Armour processes **1 MiB chunks** with a **1 TiB format ceiling**. The 0.4.0a1 streaming test reached 1 TiB. The disk test covered 5 GiB plus one byte. Single messages, verified migration and split recovery use a **16 MiB plaintext limit** and buffer data. The vault accepts packets up to 16 MiB plus 1,638 bytes. The CLI needs a local filesystem supporting hard links for safe output creation. The Python bytes API has no filesystem requirement. Both unlocked private keys enter the same process during decryption. There is no distributed approval service.
+XSIAR streams split files above 16 MiB in 4 MiB blocks. Armour streams 1 MiB chunks. Both file formats encode lengths up to 2⁶⁴ − 1 bytes. Free space, OS and filesystem limits apply. Messages, XSB conversion and the in-memory split API retain a 16 MiB plaintext limit. The 0.4.0a1 streaming test reached 1 TiB. The disk test covered 5 GiB plus one byte. The vault accepts packets up to 16 MiB plus 1,638 bytes. The CLI needs a local filesystem supporting hard links for safe output creation. The Python bytes API has no filesystem requirement. Both unlocked private keys enter the same process during decryption. There is no distributed approval service.
 
 ## Explore the repository
 

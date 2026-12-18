@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import warnings
+from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 from itertools import combinations
 from pathlib import Path
@@ -26,13 +27,12 @@ from . import (
     load_public,
     lock,
     public_pem,
-    repair,
+    recovery,
     ssh,
     unlock,
-    verify,
 )
 from ._files import stable_input
-from .core import LIMIT, OVERHEAD, PART_HEADER, combine
+from .core import LIMIT, OVERHEAD, PART_HEADER
 from .keys import MAX_KEY, policy
 
 PART_LIMIT = PART_HEADER + (LIMIT + OVERHEAD + 1) // 2
@@ -45,24 +45,44 @@ def _read(name, limit):
     with stable_input(path) as f:
         data = f.read(limit + 1)
     if len(data) > limit:
-        raise XsiarError(f"File exceeds {limit} bytes.")
+        if limit in (LIMIT, box.MAX_PACKET, commands.migration.MAX_INPUT):
+            raise XsiarError(
+                "Single messages support up to 16 MiB of plaintext. Use File protection for larger files or a trusted export."
+            )
+        if limit == MAX_KEY:
+            raise XsiarError(
+                "This key file is too large. Check the key type and select the matching key file."
+            )
+        raise XsiarError(f"Selected input exceeds the {limit:,}-byte limit for this field.")
     return data
 
 
 def _publish(files):
+    files = list(files)
+    with _staged([name for name, _ in files]) as handles:
+        for handle, (_, data) in zip(handles, files, strict=True):
+            handle.write(data)
+
+
+@contextmanager
+def _staged(paths):
     """Stage files, then atomically link each one without clobbering a destination."""
     staged = []
     published = []
     try:
-        for dest, data in files:
-            dest = Path(dest)
-            if os.path.lexists(dest):
-                raise FileExistsError(f"Output exists: {dest!r}")
-            with tempfile.NamedTemporaryFile(
-                dir=dest.parent, prefix=".xsiar-", delete=False
-            ) as f:
+        with ExitStack() as stack:
+            handles = []
+            for dest in paths:
+                dest = Path(dest)
+                if os.path.lexists(dest):
+                    raise FileExistsError(f"Output exists. Choose a new name for {dest.name}.")
+                f = stack.enter_context(
+                    tempfile.NamedTemporaryFile(dir=dest.parent, prefix=".xsiar-", delete=False)
+                )
                 staged.append((Path(f.name), dest))
-                f.write(data)
+                handles.append(f)
+            yield handles
+            for f in handles:
                 f.flush()
                 os.fsync(f.fileno())
         for temp, dest in staged:
@@ -113,7 +133,13 @@ def _factors(mode, label, creating=False):
 
 def _load(name):
     data = _read(name, MAX_KEY)
-    return unlock(data, **_factors(policy(data), name))
+    try:
+        mode = policy(data)
+    except XsiarError as exc:
+        raise XsiarError(
+            "Choose a protected ML-KEM private .key file, not a public, SSH or signing key."
+        ) from exc
+    return unlock(data, **_factors(mode, name))
 
 
 def _demo():
@@ -164,6 +190,8 @@ def _parser():
             help="passkey allows device PIN or biometrics. both requires a passphrase too",
         )
     sub.add_parser("fingerprint", help="print a public key fingerprint").add_argument("public")
+    kit = sub.add_parser("recovery-keygen", help="create protected recovery pairs A, B and C")
+    kit.add_argument("prefix")
     e = sub.add_parser("encrypt", help="write PREFIX.1.xsiar through PREFIX.3.xsiar")
     e.add_argument("input")
     e.add_argument("prefix")
@@ -173,6 +201,7 @@ def _parser():
     d.add_argument("parts", nargs=2)
     d.add_argument("private", nargs=2)
     v = sub.add_parser("verify", help="test authenticated recovery in memory")
+    v.add_argument("--original", help="compare restored bytes against this file")
     v.add_argument("parts", nargs=2)
     v.add_argument("private", nargs=2)
     r = sub.add_parser("repair", help="recreate a missing encrypted part without keys")
@@ -334,29 +363,48 @@ def _run(a):
         print("Public key SHA-256:", fingerprint(sk.public_key()))
         if not fresh:
             print("Verify the new file. The old key remains valid.")
-    elif a.cmd == "encrypt":
-        pk = [load_public(_read(path, MAX_KEY)) for path in a.public]
-        parts = encrypt(_read(a.input, LIMIT), pk)
-        _publish([(f"{a.prefix}.{i}.xsiar", part) for i, part in enumerate(parts, 1)])
-        print("Created 3 parts. Keep the original and test recovery.")
-    else:
-        parts = [_read(path, PART_LIMIT) for path in a.parts]
-        if a.cmd == "repair":
-            rebuilt = repair(parts)
-            _publish([(a.output, rebuilt)])
-            print(
-                f"Rebuilt part {rebuilt[8] + 1}. Run verify with two keys before trusting these parts."
+    elif a.cmd == "recovery-keygen":
+        files = []
+        names = [f"{a.prefix}-{k}" for k in "ABC"]
+        if any(os.path.lexists(n + ext) for n in names for ext in [".key", ".pub"]):
+            raise XsiarError("A recovery key already exists. Choose a new set name.")
+        for name in names:
+            k = generate_key()
+            protected = lock(k, **_factors(1, name + ".key", True))
+            files.extend(
+                [(name + ".key", protected), (name + ".pub", public_pem(k.public_key()))]
             )
+        _publish(files)
+        print(
+            "Saved three .pub and three .key files. Move each protected private key to its own holder."
+        )
+    elif a.cmd == "encrypt":
+        try:
+            pk = [load_public(_read(path, MAX_KEY)) for path in a.public]
+        except XsiarError as exc:
+            raise XsiarError(
+                "Select three XSIAR recovery .pub files. SSH, signing and file keys cannot split a backup."
+            ) from exc
+        size = recovery.split_file(a.input, a.prefix, pk)
+        print(
+            f"Split {size:,} bytes into .1.xsiar, .2.xsiar and .3.xsiar. Verify two before moving the originals."
+        )
+    else:
+        if a.cmd == "repair":
+            missing = recovery.recover(a.parts, output=a.output)
+            print(f"Rebuilt part {missing}. Verify with two keys before trusting these parts.")
             return
-        combine(parts)  # Reject mismatched files before prompting for secrets.
+        recovery.preflight(a.parts)
+        if Path(a.private[0]).resolve() == Path(a.private[1]).resolve():
+            raise XsiarError(recovery.WRONG)
         keys = [_load(path) for path in a.private]
+        size = recovery.recover(
+            a.parts, keys, getattr(a, "output", None), getattr(a, "original", None)
+        )
         if a.cmd == "verify":
-            size = verify(parts, keys)
             print(f"Authenticated {size} bytes in memory. No plaintext written.")
-            return
-        msg = decrypt(parts, keys)
-        _publish([(a.output, msg)])
-        print(f"Authenticated and recovered {len(msg)} bytes.")
+        else:
+            print(f"Authenticated and recovered {size} bytes.")
 
 
 def main(argv=None):

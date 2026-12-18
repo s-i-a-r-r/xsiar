@@ -5,8 +5,12 @@
   <a href="README.md#quick-start">Try XSIAR</a> ·
   <a href="START-HERE.md">Desktop guide</a> ·
   <a href="docs/COOKBOOK.md">Command examples</a> ·
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.4.0">Release 0.4.0</a>
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.5.0">Release 0.5.0</a>
 </p>
+
+XSIAR combines three ideas in one [file format](docs/FORMAT.md). The cubic phase calculation and three-carrier model produce an authenticated table. The recovered symbols enter the file key derivation. Pairwise ML-KEM-1024 secrets let two holders unlock that key. ChaCha20-Poly1305 encrypts the data. The first two calculations run as a classical simulation. The post-quantum component is ML-KEM. The custom combination has no independent security proof.
+
+## The one-file option
 
 Imagine you have a password-protected archive from an older application. You want a second lock before you copy it to shared storage. You also need to know that your original application can still open it.
 
@@ -25,7 +29,7 @@ XSIAR calls that extra layer **Armour**. It treats the archive as a sequence of 
 
 ## Pick the right protection
 
-**For your own files**, leave the recipient field empty. A passphrase protects the copy. Use a password manager to keep a long, unique phrase. Losing it can mean losing the file.
+**For your own files**, choose Files → Armour and leave the Public key field empty. A passphrase protects the copy. Use a password manager to keep a long, unique phrase. Losing it can mean losing the file.
 
 **For a recipient**, use their verified `.xhpub` file. X-Wing combines ML-KEM-768 and X25519. Only the holder of the matching private key should be able to unlock the copy. That key can itself require a passphrase, a compatible passkey or both.
 

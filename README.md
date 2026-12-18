@@ -6,12 +6,12 @@
 <p align="center">
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml"><img alt="Checks" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml/badge.svg"></a>
   <a href="START-HERE.md"><img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-162942"></a>
-  <a href="https://pypi.org/project/xsiar/0.4.0/"><img alt="PyPI release 0.4.0" src="https://img.shields.io/badge/PyPI-0.4.0-176c8e"></a>
+  <a href="https://pypi.org/project/xsiar/0.5.0/"><img alt="PyPI release 0.5.0" src="https://img.shields.io/badge/PyPI-0.5.0-176c8e"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-075f5a"></a>
 </p>
 <p align="center">
   <a href="ABOUT.md">About XSIAR</a> ·
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0/XSIAR-0.4.0.zip"><strong>Download desktop ZIP</strong></a> ·
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.5.0/XSIAR-0.5.0.zip"><strong>Download desktop ZIP</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/COOKBOOK.md">Cookbook</a> ·
   <a href="docs/API.md">Python API</a> ·
@@ -20,22 +20,24 @@
 
 XSIAR encrypts files locally on **Windows, macOS and Linux**. You can protect a document, an SSH key backup or a password-protected archive. The encrypted copy has its own lock. Remove that layer and you get the exact bytes you started with, including any encryption already inside.
 
-![XSIAR desktop with the Add Armour controls and passphrase guidance](docs/images/desktop.png)
+![XSIAR desktop showing the three-key setup and recovery guide](docs/images/desktop.png)
 
-**XSIAR 0.4.0** suggests an unused filename when you choose a file. After encryption, select **Set up verification** to compare the copy with the original without saving another plaintext file.
+**XSIAR 0.5.0** opens with three-key protection for files and key exports. For a single encrypted copy with one password or one recipient, choose **Files → Armour**.
+
+XSIAR combines three ideas in one [file format](docs/FORMAT.md). The cubic phase calculation and three-carrier model produce an authenticated table. The recovered symbols enter the file key derivation. Pairwise ML-KEM-1024 secrets let two holders unlock that key. ChaCha20-Poly1305 encrypts the data. The first two calculations run as a classical simulation. The post-quantum component is ML-KEM. The custom combination has no independent security proof.
 
 ## Quick start
 
-**Desktop** · [Check the ZIP checksum](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0/SHA256SUMS.txt), extract the whole ZIP and open the [launcher for your computer](START-HERE.md). The launchers are unsigned and need internet access on first use.
+**Desktop** · [Check the ZIP checksum](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.5.0/SHA256SUMS.txt), extract the whole ZIP and open the [launcher for your computer](START-HERE.md). The launchers are unsigned and need internet access on first use.
 
 **Terminal** · In a Python 3.11–3.15 virtual environment, try recovery with disposable data. No key files or account required.
 
 ```sh
-python -m pip install "xsiar==0.4.0"
+python -m pip install "xsiar==0.5.0"
 xsiar demo
 ```
 
-For the desktop, SSH and capture extras, install `python -m pip install "xsiar[gui,ssh,capture]==0.4.0"` and run `xsiar gui`.
+For the desktop, SSH and capture extras, install `python -m pip install "xsiar[gui,ssh,capture]==0.5.0"` and run `xsiar gui`.
 
 <details>
 <summary>Install from source on Linux, macOS or Windows</summary>
@@ -70,13 +72,23 @@ py -m venv .venv
 
 ## Protect your first file
 
+1. Choose **Files** for a document or **Migration** for an existing key export. Keep the first XSIAR option. Choose your input and review the suggested output name.
+2. Click **Create recovery set**. Choose a private folder and a name such as `team`. Set a separate long passphrase for each of the three holders. Click **Use these three keys** to fill A, B and C automatically.
+3. Click **Encrypt and split** and then **Verify two parts**. Check the paths and click **Verify two parts** again. Enter the two matching passphrases. Look for confirmation that the contents match the original.
+4. Try **Recovery → Recover a file** to a fresh filename. Any two different numbered parts and any two distinct private keys from the same set work. For example, parts 1 and 3 work with keys A and B.
+5. Keep each private `.key` with its own holder and store the parts separately. The quick setup initially creates all six key files together. For independent custody, each holder can use **Keys → Single recovery pair** on their own device and share only their verified public `.pub`.
+
+For an SSH private key, choose the private file itself as the input, for example `id_ed25519`. For a public backup, choose its `.pub` separately. Keep the original password and reader. See [migration examples](docs/MIGRATION.md) for other key types and live accounts.
+
+## Make one Armour copy
+
 Start with a disposable file such as `notes.txt` in a private folder. Choose a fresh output name. The name and approximate size remain visible.
 
 | Step | Desktop | Terminal |
 | --- | --- | --- |
-| **1 · Protect** | Open **Armour → Add Armour**. Select the file, choose `copy.xsa` and leave Recipient key blank. | `xsiar armour notes.txt copy.xsa` |
-| **2 · Compare** | Select **Set up verification**, review the paths and click **Verify without saving**. | `xsiar check copy.xsa --original notes.txt` |
-| **3 · Restore** | Select **Remove Armour**. Save to a new file in a private folder. | `xsiar unarmour copy.xsa restored.txt` |
+| **1 · Protect** | Open **Files → Armour → One encrypted file**. Select the file, choose `copy.xsa` and leave Public key blank. | `xsiar armour notes.txt copy.xsa` |
+| **2 · Compare** | Select **Set up verification**, review the paths and click **Verify file**. | `xsiar check copy.xsa --original notes.txt` |
+| **3 · Restore** | Select **Armour → Restore an .xsa file**. Save to a new file in a private folder. | `xsiar unarmour copy.xsa restored.txt` |
 
 Use a unique, long passphrase of at least 15 characters. Enter it only at the private prompt. **Keep an independent backup** and test the restored file in its usual application. If your archive already required a password, you still need it.
 
@@ -93,9 +105,9 @@ Use a unique, long passphrase of at least 15 characters. Enter it only at the pr
 
 ## Before you rely on it
 
-Armour processes 1 MiB chunks and has a 1 TiB format limit. Split recovery and single messages have a 16 MiB plaintext limit. File output needs a filesystem that supports hard links. Independent cryptographic review is pending.
+XSIAR streams split files above 16 MiB in 4 MiB blocks. Armour streams 1 MiB chunks. Both file formats encode lengths up to 2⁶⁴ − 1 bytes. Free space, OS and filesystem limits apply. Messages, XSB conversion and the in-memory split API retain a 16 MiB plaintext limit. File output needs a filesystem that supports hard links. Independent cryptographic review is pending.
 
-[Format and equations](docs/ARMOUR.md) · [Implementation review](docs/AUDIT.md) · [Test evidence](docs/VALIDATION.md) · [Report a security concern privately](SECURITY.md#reporting-a-problem)
+[XSIAR equations](docs/FORMAT.md) · [Armour](docs/ARMOUR.md) · [Implementation review](docs/AUDIT.md) · [Test evidence](docs/VALIDATION.md) · [Report a security concern privately](SECURITY.md#reporting-a-problem)
 
 ---
 

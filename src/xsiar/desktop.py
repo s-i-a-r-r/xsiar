@@ -7,11 +7,12 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from queue import Queue
 
-from PySide6.QtCore import Qt, QThread, Signal, Slot
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import QSize, Qt, QThread, Signal, Slot
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QHBoxLayout,
@@ -20,13 +21,15 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMainWindow,
     QPlainTextEdit,
+    QProgressBar,
     QPushButton,
     QScrollArea,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from . import XsiarError, __version__, box, cli, commands
+from . import XsiarError, __version__, box, cli, commands, generator
 
 # Entries are internal command names, user-facing labels, and typed fields.
 IN = ("Input file", "open")
@@ -37,14 +40,24 @@ CIPHER = ("--cipher", ["chacha20", "aes256"])
 CTX = ("--context", "text")
 ID = ("--identity", "open")
 SRC = ("--source-context", "text")
+SPLIT_FIELDS = [IN, PRE] + [(f"Public key {i}", "open") for i in "ABC"]
 PAGES = {
     "Armour": (
-        "Protect a file",
+        "File protection",
         "Keep the original format inside an authenticated outer layer.",
         [
-            ("armour", "Add Armour", [IN, OUT, ("--to", "open"), CIPHER, CTX]),
-            ("check", "Verify without saving", [IN, ID, ("--original", "open"), CTX]),
-            ("unarmour", "Remove Armour", [IN, OUT, ID, CTX]),
+            ("encrypt", "XSIAR   ·   Three-formula encryption", SPLIT_FIELDS),
+            (
+                "armour",
+                "Armour   ·   One encrypted file",
+                [IN, OUT, ("--to", "open"), CIPHER, CTX],
+            ),
+            (
+                "check",
+                "Armour   ·   Verify an .xsa file",
+                [IN, ID, ("--original", "open"), CTX],
+            ),
+            ("unarmour", "Armour   ·   Restore an .xsa file", [IN, OUT, ID, CTX]),
         ],
     ),
     "Messages": (
@@ -58,16 +71,23 @@ PAGES = {
         ],
     ),
     "Migration": (
-        "Upgrade a copy",
+        "Migrate existing data",
         "Select the exact source format. XSIAR verifies each replacement in memory.",
         [
+            ("encrypt", "XSIAR   ·   Protect any exported key or token", SPLIT_FIELDS),
+            (
+                "backup",
+                "Migrate any key or token file",
+                [IN, OUT, ID, ("--digest-file", "open"), CIPHER, CTX],
+            ),
+            ("import-ssh", "Import an OpenSSH Ed25519 identity", [IN, PRE, MODE]),
             (
                 "migrate",
                 "Migrate to XSB",
                 [
+                    ("--from", list(commands.migration.SOURCES)),
                     IN,
                     OUT,
-                    ("--from", list(commands.migration.SOURCES)),
                     ("--digest-file", "open"),
                     ("--old-identity", "open"),
                     ("--new-identity", "open"),
@@ -75,39 +95,41 @@ PAGES = {
                     CTX,
                     CIPHER,
                 ],
-            )
+            ),
         ],
     ),
     "Keys": (
-        "Manage credentials",
+        "Key pairs",
         "Private keys stay local. Share only the public file after checking its fingerprint.",
         [
-            ("sign-keygen", "New signing key", [PRE, MODE]),
+            ("hybrid-keygen", "File encryption   ·   X-Wing", [PRE, MODE]),
+            ("recovery-keygen", "Three recovery pairs   ·   ML-KEM-1024", [PRE]),
+            ("sign-keygen", "Digital signatures   ·   ML-DSA-87", [PRE, MODE]),
             ("sign", "Sign a file", [IN, ("Private .xskey", "open"), OUT]),
             (
                 "verify-signature",
                 "Verify signature",
                 [IN, ("Trusted .xspub", "open"), ("Signature", "open")],
             ),
-            ("hybrid-keygen", "New hybrid key", [PRE, MODE]),
-            ("keygen", "New ML-KEM key", [PRE, MODE]),
+            ("keygen", "Single recovery pair   ·   ML-KEM-1024", [PRE, MODE]),
             ("relock", "Change key protection", [IN, OUT, MODE]),
             ("fingerprint", "ML-KEM fingerprint", [IN]),
         ],
     ),
     "Recovery": (
-        "Two of three",
+        "Split & recover",
         "Keep the three private keys and the three file parts separately.",
         [
             (
                 "encrypt",
                 "Split a file",
-                [IN, PRE] + [(f"Public key {i}", "open") for i in "ABC"],
+                SPLIT_FIELDS,
             ),
             (
                 "verify",
                 "Verify two parts",
-                [(f"{t} {i}", "open") for t in ("Part", "Private key") for i in "AB"],
+                [(f"{t} {i}", "open") for t in ("Part", "Private key") for i in "AB"]
+                + [("--original", "open")],
             ),
             (
                 "decrypt",
@@ -143,10 +165,14 @@ PAGES = {
         "Generated secrets are visible here. Clear the window when finished.",
         [
             ("hash", "File digest", [IN, ("--algorithm", list(commands.HASHES))]),
-            ("random", "Generate secret", []),
             ("system", "System details", []),
             ("demo", "Recovery demo", []),
         ],
+    ),
+    "Passphrases": (
+        "Passphrase generator",
+        "Choose a length, generate locally and store the result in your password manager.",
+        [("random", "Generate", [])],
     ),
     "Challenge": (
         "Treasure challenge",
@@ -159,12 +185,12 @@ PAGES = {
 }
 LABELS = {
     "--identity": "Private key",
-    "--to": "Recipient key",
+    "--to": "Recipient",
     "--original": "Original file",
     "--digest-file": "Trusted digest",
     "--old-identity": "Old .key",
     "--new-identity": "New .key",
-    "--from": "Input format",
+    "--from": "Source format",
     "--source-context": "Old context",
     "--context": "Context",
     "--protect": "Protection",
@@ -172,21 +198,107 @@ LABELS = {
     "--algorithm": "Algorithm",
 }
 STYLE = """
-QWidget{font-family:'Inter','Segoe UI','DejaVu Sans'; font-size:14px;color:#172d44;background:#f3f6fa}
-QWidget#rail,QWidget#rail *{background:#10263a;color:#c4d9e5}
-QLabel#logo{color:#63e2c9;font-size:26px;font-weight:800;letter-spacing:4px}
-QWidget#rail QLabel#tag{font-size:11px;letter-spacing:1px;color:#9fc4c6;font-weight:bold}
-QLabel#title{font-size:30px;font-weight:bold;color:#0f273a}
-QLabel#hint{color:#486277;font-size:13px}
-QLineEdit,QComboBox,QPlainTextEdit{background:white;border:1px solid #cbd8df;border-radius:6px;padding:9px;selection-background-color:#13786e}
-QPushButton{border:1px solid #b8cbd5;border-radius:6px;background:white;padding:10px 16px;font-weight:600}
-QPushButton:hover{border-color:#098273;color:#087168}
-QPushButton#nav{padding:12px;text-align:left;border:0px;font-weight:500}
-QWidget#rail QPushButton#nav:checked{background:#204657;color:#84f2dc;font-weight:bold}
-QPushButton#start{background:#04776d;color:white;border:none;padding:13px 24px}
-QPushButton#start:disabled{background:#647a87}
-QLabel#result{background:#e0f3ee;color:#06675f;border-radius:7px;padding:13px}
+QWidget {font-family:"Segoe UI","Inter","DejaVu Sans"; font-size:14px; color:#19304a}
+QWidget#panel {background:#f2f6fa}
+QWidget#rail {background:#10253a}
+QLabel#logo {color:#efffff; font-weight:800; font-size:24px; letter-spacing:3px}
+QLabel#section {color:#83a5bf; font-size:11px; font-weight:700; letter-spacing:1.7px;padding:8px 0 4px 12px}
+QLabel#version {color:#90b6c8;font-size:12px;padding:8px}
+QLabel#title {font-size:29px; font-weight:700; color:#10263d}
+QLabel#badge {background:#dcf4eb; color:#056555; padding:6px 12px;border-radius:12px;font-weight:600;font-size:12px}
+QLabel#hint {color:#425d74; font-size:14px}
+QLabel#note {background:#f1f7f7;color:#305e62; border-radius:8px; padding:14px; font-size:13px}
+QLabel#field {color:#354f65; font-weight:600; font-size:13px}
+QWidget#card {background:white;border:1px solid #dbe4ed; border-radius:14px}
+QScrollArea, QWidget#sheet {border:0; background:white}
+QScrollBar:vertical {width:10px;background:#eff4f8;border-radius:5px}
+QScrollBar::handle:vertical {background:#a2bac9;min-height:24px;border-radius:5px}
+QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0px}
+QLineEdit,QComboBox,QSpinBox,QPlainTextEdit {border:1px solid #c8d6e3; border-radius:7px; padding:10px;background:#fbfdff;selection-background-color:#05766a}
+QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QPlainTextEdit:focus {border-color:#008577;background:white}
+QComboBox#action {font-weight:600;color:#12375a;background:#edf5fb; border:1px solid #d5e5f1;padding:12px}
+
+QComboBox::drop-down {width:28px; border:0px}
+QComboBox QAbstractItemView {background:white;selection-background-color:#dcf3f1;selection-color:#075d59}
+QPushButton {border:1px solid #c6d6e1;border-radius:8px;padding:10px 16px;background:#fff;color:#234761;font-weight:600}
+QPushButton:hover {background:#e6f6f3;border-color:#0b897c;color:#00675d}
+QPushButton#nav {text-align:left;font-weight:500;padding:10px 12px;color:#c5d6e9;border:0;background:transparent}
+QPushButton#nav:hover {background:#183951}
+QPushButton#nav:checked {background:#1e4657;color:#86f0d6;font-weight:bold}
+QPushButton#start {background:#007a6d;color:white;padding:13px 25px;border:0}
+QPushButton#start:hover {background:#005f55}
+QPushButton#start:disabled {background:#658691}
+QPushButton#helper {color:#00685e;background:#e7f6f2;border:1px solid #c1e8de;padding:8px 12px}
+QLabel#result {color:#254f6a;background:#e2edf7;border-radius:9px;padding:12px;font-size:13px}
+QProgressBar {border:none;background:#e4ecf2;max-height:4px}
+QProgressBar::chunk {background:#008577}
 """
+NAV = {
+    "Armour": ("Files", "M5 3h9l5 5v13H5Z M14 3v6h5 M9 14h6 M9 17h4"),
+    "Messages": ("Messages", "M3 4h18v13H9l-6 4Z M7 9h10 M7 13h6"),
+    "Migration": ("Migration", "M4 7h16l-4-4 M20 17H4l4 4 M20 7l-4 4 M4 17l4-4"),
+    "Keys": ("Keys", "M14 14a6 6 0 1 0-4-4l-7 7v4h4v-3h3Z M16 8h.1"),
+    "Recovery": ("Recovery", "M12 3v6 M5 14V9h14v5 M2 15h6v6H2Z M16 15h6v6h-6Z M9 3h6v3H9Z"),
+    "SSH": ("SSH identities", "M3 4h18v16H3Z M7 9l3 3-3 3 M13 15h4"),
+    "Vault": ("Vault", "M3 3h18v18H3Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M18 9v6"),
+    "Utilities": ("Utilities", "M5 3v18 M12 3v18 M19 3v18 M2 8h6 M9 16h6 M16 6h6"),
+    "Passphrases": ("Passphrases", "M4 10h16v11H4Z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"),
+    "Challenge": ("Challenge", "M12 2l9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10"),
+}
+
+
+def nav_icon(key):
+    path = NAV[key][1]
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24"><path d="{path}" fill="none" stroke="#94ded7" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    pix = QPixmap()
+    pix.loadFromData(svg.encode(), "SVG")
+    return QIcon(pix)
+
+
+CHOICES = {
+    "chacha20": "ChaCha20-Poly1305   ·   symmetric",
+    "aes256": "AES-256-GCM   ·   symmetric",
+    "phrase": "Passphrase",
+    "both": "Passphrase + device passkey",
+    "passkey": "Device passkey",
+    "rsa-oaep-sha256": "RSA-OAEP   ·   SHA-256",
+    "verified-export": "Trusted plaintext export",
+    "fernet": "Fernet token",
+    "xsb": "XSIAR message (.xsb)",
+    "aes-gcm": "AES-GCM",
+    "aes-ccm": "AES-CCM",
+    "aes-gcm-siv": "AES-GCM-SIV",
+    "chacha20-poly1305": "ChaCha20-Poly1305",
+}
+GUIDE = {
+    "armour": "Encrypt a copy and keep your original. Choose a passphrase or a recipient’s public key.",
+    "check": "Check the complete encrypted file. Add the original to confirm an exact match.",
+    "unarmour": "Restore to a new file. Use the original passphrase or the matching private .xhkey.",
+    "backup": "Choose any exported key or token file. XSIAR preserves the exact bytes and verifies the encrypted copy before saving. No format selection needed.",
+    "import-ssh": "Choose your private id_ed25519 file. Enter its old password when asked, then protect the new .xssh. Compare the new .pub with your existing public key.",
+    "ssh-import": "Choose the private OpenSSH Ed25519 file, not the .pub. XSIAR saves a protected copy and the corresponding public key.",
+    "encrypt": "A, B and C are three key holders. Encrypt with their public keys. Restore with any two of the three parts and any two private keys from this set.",
+    "verify": "Choose any two distinct parts and two different private .key files from the same set. Their letters do not have to match the part numbers.",
+    "decrypt": "Pick two different numbered parts and any two private .key files from their set. Restore to a new filename.",
+    "repair": "Choose any two intact parts. Save the missing third part under a new name, then verify it with two keys.",
+    "hybrid-keygen": "Choose a folder and base name such as Alex. Share Alex.xhpub for encryption. Keep Alex.xhkey private for opening files.",
+    "recovery-keygen": "Choose one base name. Set a passphrase for each holder. Keep the A, B and C private keys separately and use the three public files to split.",
+    "keygen": "Create one ML-KEM-1024 pair for a recovery holder or small messages. For a complete set, choose Three recovery pairs.",
+    "sign-keygen": "Share the .xspub to verify signatures and keep the .xskey private. For encrypting a file, choose File encryption instead.",
+    "seal": "Encrypt up to 16 MiB as an XSB message. For larger files, choose Files.",
+    "random": "Choose a word count or character length. Generation happens on this device. Save the result before leaving this page.",
+}
+
+
+def label(text, style):
+    item = QLabel(text)
+    item.setObjectName(style)
+    item.setTextFormat(Qt.PlainText)
+    return item
+
+
+def field_text(v):
+    return v.currentData() if isinstance(v, QComboBox) else v.text()
 
 
 def _suggest_copy(source):
@@ -221,13 +333,15 @@ class Worker(QThread):
         try:
             name = self.argv[0]
             if name == "random":
-                output = commands.password()
+                output = commands.password(**self.content)
             elif name.startswith("text-"):
                 opts = dict(i.split("=", 1) for i in self.argv[1:])
                 context = opts.get("--context", "").encode()
                 if name == "text-seal":
                     if len(self.content) > box.LIMIT:
-                        raise XsiarError("Message too large. Use Armour for large files.")
+                        raise XsiarError(
+                            "Message too large. Use File protection for large files."
+                        )
                     output = base64.b64encode(
                         box.seal(
                             self.content.encode(),
@@ -238,7 +352,9 @@ class Worker(QThread):
                     ).decode()
                 else:
                     if len(self.content) > 4 * ((box.MAX_PACKET + 2) // 3):
-                        raise XsiarError("Message too large. Use Armour for large files.")
+                        raise XsiarError(
+                            "Message too large. Use File protection for large files."
+                        )
                     output = box.open_sealed(
                         base64.b64decode(self.content.strip(), validate=True),
                         context=context,
@@ -261,257 +377,622 @@ class Worker(QThread):
             self.content = ""
 
 
+class Choice(QComboBox):
+    """Keep a visible dropdown indicator on Qt styles that omit the default arrow."""
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        from PySide6.QtGui import QColor, QPainter, QPen
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(QPen(QColor("#40627b"), 1.7))
+        x, y = self.width() - 17, self.height() // 2
+        painter.drawLine(x - 4, y - 2, x, y + 2)
+        painter.drawLine(x, y + 2, x + 4, y - 2)
+        painter.end()
+
+
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("XSIAR")
         icon = QIcon(str(Path(__file__).with_name("icon.png")))
         self.setWindowIcon(icon)
         QApplication.setWindowIcon(icon)
-        self.resize(1000, 705)
+        screen = QApplication.primaryScreen().availableGeometry()
+        self.resize(min(1070, screen.width() - 32), min(760, screen.height() - 52))
         self.setStyleSheet(STYLE)
         self.worker = None
-        self.panel = QWidget()
+        self.back = None
+        self.panel = QWidget(objectName="panel")
         self.setCentralWidget(self.panel)
         layout = QHBoxLayout(self.panel)
         layout.setContentsMargins(0, 0, 0, 0)
-        rail = QWidget()
-        rail.setObjectName("rail")
-        rail.setFixedWidth(220)
+        layout.setSpacing(0)
+        rail = QWidget(objectName="rail")
+        rail.setFixedWidth(214)
         layout.addWidget(rail)
         side = QVBoxLayout(rail)
-        side.setContentsMargins(19, 28, 19, 22)
-        side.setSpacing(5)
-
-        def label(text, style):
-            x = QLabel(text)
-            x.setObjectName(style)
-            x.setTextFormat(Qt.PlainText)
-            return x
-
+        side.setContentsMargins(15, 22, 15, 15)
+        side.setSpacing(4)
         brand = QHBoxLayout()
+        brand.setContentsMargins(9, 0, 0, 12)
         mark = QLabel()
-        mark.setAccessibleName("XSIAR")
-        mark.setPixmap(icon.pixmap(42, 42))
+        mark.setPixmap(icon.pixmap(40, 40))
         brand.addWidget(mark)
+        brand.addSpacing(7)
         brand.addWidget(label("XSIAR", "logo"))
         brand.addStretch()
         side.addLayout(brand)
-        side.addSpacing(18)
         self.group = QButtonGroup(self)
-        for index, name in enumerate(PAGES):
-            button = QPushButton(f"{index + 1:02}     {name}")
-            button.setObjectName("nav")
-            button.setCheckable(True)
-            button.clicked.connect(lambda _, k=name: self.show_page(k))
-            side.addWidget(button)
-            self.group.addButton(button, index)
+        for section, items in [
+            ("PROTECT", ["Armour", "Messages", "Migration", "Recovery"]),
+            ("ACCESS", ["Keys", "Passphrases", "SSH"]),
+            ("MORE", ["Vault", "Utilities", "Challenge"]),
+        ]:
+            side.addWidget(label(section, "section"))
+            for name in items:
+                button = QPushButton(nav_icon(name), "  " + NAV[name][0], objectName="nav")
+                button.setIconSize(QSize(19, 19))
+                button.setCheckable(True)
+                button.clicked.connect(lambda _, n=name: self.show_page(n))
+                side.addWidget(button)
+                self.group.addButton(button, list(PAGES).index(name))
         side.addStretch()
-        side.addWidget(label("  LOCAL   /   " + __version__, "tag"))
-        self.group.button(0).setChecked(True)
+        side.addWidget(label("XSIAR   /   " + __version__, "version"))
         body = QVBoxLayout()
         layout.addLayout(body, 1)
-        body.setContentsMargins(36, 32, 36, 27)
-        body.setSpacing(12)
-        body.addWidget(label("FILE SECURITY", "tag"))
+        body.setContentsMargins(32, 26, 32, 24)
+        body.setSpacing(14)
+        head = QHBoxLayout()
         self.title = label("", "title")
+        head.addWidget(self.title)
+        head.addStretch()
+        head.addWidget(label("●   On this device", "badge"))
+        body.addLayout(head)
         self.hint = label("", "hint")
         self.hint.setWordWrap(True)
-        for w in [self.title, self.hint]:
-            body.addWidget(w)
-        self.action = QComboBox()
-        body.addWidget(self.action)
+        body.addWidget(self.hint)
+        card = QWidget(objectName="card")
+        body.addWidget(card, 1)
+        inside = QVBoxLayout(card)
+        inside.setContentsMargins(20, 18, 20, 16)
+        inside.setSpacing(12)
+        top = QHBoxLayout()
+        self.action = Choice(objectName="action")
+        self.action.setAccessibleName("Action")
+        self.action.setMinimumContentsLength(10)
+        self.action.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        top.addWidget(self.action, 1)
+        self.helper = QPushButton(objectName="helper")
+        self.helper.clicked.connect(self.create_keys)
+        top.addWidget(self.helper)
+        inside.addLayout(top)
         self.action.currentIndexChanged.connect(self.form)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QScrollArea.NoFrame)
-        form = QWidget()
-        self.fields = QVBoxLayout(form)
-        self.fields.setContentsMargins(0, 0, 0, 0)
-        self.fields.setAlignment(Qt.AlignTop)
-        self.scroll.setWidget(form)
-        body.addWidget(self.scroll, 1)
+        inside.addWidget(self.scroll, 1)
         self.extra = QPlainTextEdit()
         self.extra.setMaximumHeight(180)
+        self.extra.setMinimumHeight(74)
         self.extra.setUndoRedoEnabled(False)
-        body.addWidget(self.extra)
+        self.extra.setAccessibleName("Message or result")
+        inside.addWidget(self.extra)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        self.progress.hide()
+        body.addWidget(self.progress)
         self.result = label("", "result")
         self.result.setWordWrap(True)
+        self.result.setTextInteractionFlags(Qt.TextSelectableByMouse)
         body.addWidget(self.result)
-        actions = QHBoxLayout()
-        body.addLayout(actions)
-        reset = QPushButton("Clear")
-        reset.clicked.connect(self.form)
-        actions.addWidget(reset)
-        actions.addStretch()
+        buttons = QHBoxLayout()
+        body.addLayout(buttons)
+        clear = QPushButton("Clear")
+        clear.clicked.connect(self.form)
+        buttons.addWidget(clear)
+        buttons.addStretch()
         self.compare = QPushButton("Set up verification")
         self.compare.clicked.connect(self.prepare_check)
-        actions.addWidget(self.compare)
-        self.start = QPushButton()
-        self.start.setObjectName("start")
+        buttons.addWidget(self.compare)
+        self.start = QPushButton(objectName="start")
         self.start.clicked.connect(self.begin)
-        actions.addWidget(self.start)
+        buttons.addWidget(self.start)
         self.show_page("Armour")
 
-    def show_page(self, name):
-        title, hint, self.ops = PAGES[name]
-        self.setWindowTitle("XSIAR  ·  " + name)
+    def show_page(self, name, action=None):
+        self.back = None
+        self.page = name
+        self.group.button(list(PAGES).index(name)).setChecked(True)
+        title, self.tip, self.ops = PAGES[name]
+        self.setWindowTitle("XSIAR  ·  " + title)
         self.title.setText(title)
-        self.hint.setText(hint)
+        self.action.blockSignals(True)
         self.action.clear()
-        self.action.addItems([o[1] for o in self.ops])
+        for cmd, description, _ in self.ops:
+            self.action.addItem(description, cmd)
+        if action:
+            self.action.setCurrentIndex(self.action.findData(action))
+        self.action.blockSignals(False)
+        self.form()
 
     def form(self, *_):
-        if self.action.currentIndex() < 0:
-            return
-        while self.fields.count():
-            row = self.fields.takeAt(0).widget()
-            row.hide()
-            row.deleteLater()
-        self.scroll.verticalScrollBar().setValue(0)
-        self.extra.clear()
+        old = self.scroll.takeWidget()
+        if old:
+            old.hide()
+            old.deleteLater()
+        self.sheet = QWidget(objectName="sheet")
+        self.fields = QVBoxLayout(self.sheet)
+        self.fields.setContentsMargins(2, 3, 6, 3)
+        self.fields.setSpacing(8 if self.action.currentData() == "migrate" else 12)
+        self.fields.setAlignment(Qt.AlignTop)
         self.command, title, fields = self.ops[self.action.currentIndex()]
-        self.start.setText(title)
-        self.extra.setVisible(self.command.startswith("text-"))
+        cmd = self.command
+        self.start.setText(
+            {
+                "hybrid-keygen": "Create file keys",
+                "sign-keygen": "Create signing keys",
+                "keygen": "Create key pair",
+                "recovery-keygen": "Create three pairs",
+                "backup": "Migrate and verify",
+                "armour": "Encrypt file",
+                "unarmour": "Restore file",
+                "check": "Verify file",
+                "encrypt": "Encrypt and split",
+                "import-ssh": "Import identity",
+                "random": "Generate",
+            }.get(cmd, title)
+        )
+        self.kit = None
+        self.hint.setText(GUIDE.get(cmd, self.tip))
+        if cmd == "encrypt" and self.page == "Migration":
+            self.hint.setText(
+                "Select any exported file, including SSH, RSA, PGP, a keystore or a token. Keep its original password. Use new XSIAR keys below. Live credentials stay unchanged."
+            )
+        self.extra.clear()
         self.extra.setReadOnly(False)
-        self.extra.setPlaceholderText("Enter text or a Base64 XSIAR packet")
+        self.extra.setVisible(cmd.startswith("text-"))
+        self.extra.setPlaceholderText(
+            "Enter your message" if cmd == "text-seal" else "Paste the encrypted Base64 message"
+        )
         self.compare.hide()
-        self.suggestion = ""
         self.controls = []
-        for name, kind in fields:
-            row = QWidget()
-            layout = QHBoxLayout(row)
-            layout.setContentsMargins(0, 0, 0, 0)
-            label = QLabel(LABELS.get(name, name))
-            label.setFixedWidth(130)
-            layout.addWidget(label)
-            if isinstance(kind, list):
-                value = QComboBox()
-                value.addItems(kind)
-            else:
-                value = QLineEdit()
-                if name.startswith("--"):
-                    value.setPlaceholderText("Optional")
-                if name in ("--context", "--source-context"):
-                    value.setMaxLength(65536)
-                if name in ("--to", "--identity"):
-                    value.setPlaceholderText(
-                        (".xhpub" if name == "--to" else ".xhkey")
-                        if self.command in ("armour", "check", "unarmour")
-                        else (".pub" if name == "--to" else ".key")
-                    )
-                    value.setPlaceholderText(
-                        value.placeholderText() + "   ·   Leave empty for passphrase"
-                    )
-            label.setBuddy(value)
-            value.setAccessibleName(label.text())
-            if self.command == "armour":
-                if name == IN[0]:
-                    value.setPlaceholderText("Choose one file to protect")
-                    value.editingFinished.connect(self.suggest)
-                elif name == OUT[0]:
-                    value.setPlaceholderText("Suggested after you choose a file")
-                elif name == "--context":
-                    value.setPlaceholderText(
-                        "Optional  ·  Keep the same text to open this file"
-                    )
-                signal = (
-                    value.currentTextChanged
-                    if isinstance(value, QComboBox)
-                    else value.textChanged
-                )
-                signal.connect(self.compare.hide)
-            self.controls.append((name, value))
-            layout.addWidget(value, 1)
-            if kind in ("open", "save"):
-                pick = QPushButton("Browse")
-                pick.setAccessibleName("Browse for " + label.text())
-                pick.clicked.connect(lambda _, v=value, k=kind: self.pick(v, k))
-                layout.addWidget(pick)
-            self.fields.addWidget(row)
-        self.scroll.setVisible(bool(fields))
+        self.rows = {}
+        self.suggestion = ""
+        self.helper.setVisible(cmd in ("armour", "backup", "encrypt", "seal"))
+        self.helper.setText(
+            {
+                "armour": "+  Create file keys",
+                "backup": "+  Create file keys",
+                "encrypt": "+  Create recovery set",
+                "seal": "+  Create message keys",
+            }.get(cmd, "")
+        )
         self.result.setStyleSheet("")
-        if self.command in ("armour", "check", "unarmour"):
+        self.result.setText("Choose your inputs. Existing files are kept intact.")
+        self.action.setVisible(len(self.ops) > 1)
+        self.last_ok = None
+        if cmd == "random":
+            self.generator_form()
+        for name, kind in fields:
+            title = LABELS.get(name, name)
+            if name == PRE[0]:
+                title = "Save as"
+            if name == "--to":
+                title = "Public key"
+            if name == "--identity" and cmd == "backup":
+                title = "Destination key"
+            if name == "--old-identity":
+                title = "Old private key"
+            if name == "--new-identity":
+                title = "New private key"
+            if isinstance(kind, list):
+                v = Choice()
+                for option in kind:
+                    v.addItem(CHOICES.get(option, option), option)
+                v.setMinimumContentsLength(8)
+                v.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+                v.currentIndexChanged.connect(self.edited)
+            else:
+                v = QLineEdit()
+                prompt = {
+                    IN[0]: "Choose a file or paste its path",
+                    OUT[0]: "Choose a new file to save",
+                    PRE[0]: "Choose a folder and base name, e.g. family",
+                    "--context": "Optional   ·   You will need the same text to open the file",
+                    "--source-context": "Original authenticated data, if any",
+                    "--digest-file": "Optional   ·   SHA-256 of a trusted export",
+                    "--old-identity": "Optional   ·   original .key",
+                    "--new-identity": "Optional   ·   .key or leave blank for a new passphrase",
+                    "--original": "Optional   ·   compare the original bytes",
+                    "--to": "Optional   ·   .xhpub for hybrid encryption"
+                    if cmd == "armour"
+                    else "Optional   ·   ML-KEM .pub",
+                    "--identity": "Private .xhkey for a recipient file, otherwise leave empty"
+                    if cmd != "unseal"
+                    else "Optional   ·   private .key",
+                }.get(name, "")
+                if name.startswith("Public key "):
+                    prompt = "Holder " + name[-1] + "   ·   recovery .pub"
+                if name.startswith("Part "):
+                    prompt = "Choose a numbered .xsiar file"
+                if name.startswith("Private key "):
+                    prompt = (
+                        "Choose a different holder’s .key"
+                        if name.endswith("B")
+                        else "Choose one holder’s .key"
+                    )
+                v.setPlaceholderText(prompt)
+                if name in ("--context", "--source-context"):
+                    v.setMaxLength(65536)
+                if name == IN[0] and cmd in ("armour", "backup", "encrypt", "migrate", "seal"):
+                    v.editingFinished.connect(self.suggest)
+                v.textChanged.connect(self.edited)
+            v.setAccessibleName(title)
+            self.controls.append((name, v))
+            row = self.row(title, v)
+            self.rows[name] = row.parentWidget()
+            if kind in ("open", "save"):
+                b = QPushButton("Browse")
+                b.setAccessibleName("Browse for " + title)
+                b.clicked.connect(lambda _, field=v, k=kind: self.pick(field, k))
+                row.addWidget(b)
+        if cmd in (
+            "armour",
+            "encrypt",
+            "backup",
+            "check",
+            "unarmour",
+            "verify",
+            "decrypt",
+            "random",
+            "hybrid-keygen",
+            "recovery-keygen",
+        ):
+            note = label(
+                {
+                    "armour": "How to start     /     Choose a file, review the suggested output and click Encrypt file. Leave Public key blank to set a passphrase.",
+                    "backup": "SSH, RSA, EC, PGP, certificates, keystores and custom formats work as files. Original passwords still apply. Rotate live tokens at their provider.",
+                    "encrypt": "First time?   Create a recovery set, then choose Use these three keys. After encryption, verify two parts against your original.",
+                    "verify": "For example, parts 1 and 3 work with private keys A and B. No plaintext is saved.",
+                    "decrypt": "For example, parts 2 and 3 work with private keys A and C. The keys and parts must come from the original set.",
+                    "random": "Words are selected independently and can repeat. Use a password manager to store the result. Nothing is copied automatically.",
+                    "check": "Choose the same context text used during encryption. Leave it empty if none was used.",
+                    "unarmour": "Keep the encrypted copy until you have opened the restored file in its original application.",
+                    "hybrid-keygen": "Choose a private folder. Anyone with the public file can create an encrypted copy. Only the matching private file can unlock it.",
+                    "recovery-keygen": "Example     /     A base name of family creates family-A.pub, family-A.key and matching pairs for B and C. Move the three private files to separate locations.",
+                }[cmd],
+                "note",
+            )
+            note.setWordWrap(True)
+            self.fields.addSpacing(4)
+            self.fields.addWidget(note)
+        self.scroll.setWidget(self.sheet)
+        self.edited()
+
+    def row(self, title, value):
+        widget = QWidget()
+        row = QHBoxLayout(widget)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(10)
+        lab = label(title, "field")
+        lab.setFixedWidth(138)
+        lab.setBuddy(value)
+        row.addWidget(lab)
+        row.addWidget(value, 1)
+        self.fields.addWidget(widget)
+        return row
+
+    def generator_form(self):
+        self.mode = Choice()
+        self.mode.addItems(
+            ["Passphrase   ·   random words", "Password   ·   random characters"]
+        )
+        self.row("Type", self.mode)
+        self.words = QSpinBox()
+        self.words.setRange(8, 64)
+        self.words.setValue(12)
+        self.sep = Choice()
+        self.sep.addItems(["Hyphen   ( - )", "Space", "Dot   ( . )", "Underscore   ( _ )"])
+        self.length = QSpinBox()
+        self.length.setRange(15, 1024)
+        self.length.setValue(48)
+        self.options = [
+            self.row("Words", self.words).parentWidget(),
+            self.row("Separator", self.sep).parentWidget(),
+            self.row("Length", self.length).parentWidget(),
+        ]
+        checks = QWidget()
+        grid = QHBoxLayout(checks)
+        grid.setContentsMargins(0, 0, 0, 0)
+        self.checks = {}
+        for group, name in zip(generator.GROUPS, ["a–z", "A–Z", "0–9", "Symbols"], strict=True):
+            box_ = QCheckBox(name)
+            box_.setChecked(True)
+            grid.addWidget(box_)
+            self.checks[group] = box_
+            box_.toggled.connect(self.edited)
+        self.options.append(self.row("Include", checks).parentWidget())
+        for field in [self.mode, self.sep]:
+            field.currentIndexChanged.connect(self.edited)
+        for field in [self.words, self.length]:
+            field.valueChanged.connect(self.edited)
+
+    def edited(self, *_):
+        if self.command in ("hash", "vault list") and self.extra.isReadOnly():
+            self.extra.clear()
+            self.extra.hide()
+        self.compare.hide()
+        cmd = self.command
+        fields = dict(self.controls)
+        self.result.setStyleSheet("")
+        if cmd == "random":
+            self.extra.clear()
+            self.extra.hide()
+            for i, row in enumerate(self.options):
+                row.setVisible((i // 2) == self.mode.currentIndex())
+            text = "Use a unique secret for each key. Clear this page after saving your result."
+        elif cmd == "backup":
+            fields["--identity"].setPlaceholderText(
+                "Optional   ·   destination .xhkey or leave blank for passphrase"
+            )
+            text = "Choose a new passphrase or a destination X-Wing private file. Restore the .xsa in Files. No account credentials are changed."
+        elif cmd == "armour":
+            val = fields["--to"].text()
+            text = (
+                "Hybrid post-quantum key protection   ·   ML-KEM-768 + X25519. Verify the recipient fingerprint before sharing."
+                if val
+                else "Passphrase mode   ·   Use at least 15 characters. Choose a public .xhpub for hybrid post-quantum key protection."
+            )
+            if val.lower().endswith(".xspub"):
+                text = "This is a signing key. Choose a file encryption .xhpub or clear the field for passphrase mode."
+                self.result.setStyleSheet("background:#fff0e0;color:#8b4314")
+        elif cmd == "migrate":
+            source = fields["--from"].currentData()
+            self.rows["--old-identity"].setVisible(source in ("xsb", "rsa-oaep-sha256"))
+            self.rows["--source-context"].setVisible(
+                source in (*commands.migration.AEAD, "xsb")
+            )
+            fields["--old-identity"].setPlaceholderText(
+                "Required   ·   RSA private PEM or OpenSSH file"
+                if source == "rsa-oaep-sha256"
+                else "Optional   ·   original .key or leave empty for passphrase"
+            )
+            fields["--digest-file"].setPlaceholderText(
+                ("Required" if source == "verified-export" else "Optional")
+                + "   ·   trusted SHA-256 text file"
+            )
             self.hint.setText(
                 {
-                    "armour": "Choose a file, then review the suggested name. You can change the folder or filename.",
-                    "check": "Authenticate the entire copy in memory. Choose the original file to compare its contents.",
-                    "unarmour": "Choose a new destination in a private folder. The restored file may contain sensitive data.",
-                }[self.command]
+                    "fernet": "Choose a Fernet token file. Enter its original Base64 key in the private prompt. An API token belongs in Migrate any key or token file.",
+                    "rsa-oaep-sha256": "Choose one raw RSA-OAEP ciphertext and its private PEM or OpenSSH key. SHA-256, MGF1-SHA256 and an empty label are required.",
+                    "xsb": "Unlock a previous .xsb with its old .key or passphrase. Use fresh protection for the replacement.",
+                    "verified-export": "Export plaintext in the original app. Choose a trusted text file containing its 64-character SHA-256 digest.",
+                }.get(
+                    source,
+                    "Choose a binary record with a 12-byte nonce, ciphertext and 16-byte tag. Enter the original key as hex in the private prompt.",
+                )
             )
-        self.result.setText(
-            "Leave Recipient key empty to use a passphrase of at least 15 characters."
-            if self.command == "armour"
-            else "Ready."
-        )
+            text = "Creates a verified .xsb message up to 16 MiB. For large files use Migrate any key or token file."
+        elif cmd == "encrypt":
+            text = "Simulated phase and carrier math   ·   ML-KEM-1024 post-quantum key protection   ·   ChaCha20-Poly1305"
+        elif cmd in ("verify", "decrypt", "recovery-keygen", "keygen"):
+            text = "ML-KEM-1024   ·   Post-quantum key protection. Share only .pub files. Keep each holder’s .key separate."
+        elif cmd == "hybrid-keygen":
+            text = "X-Wing   ·   Hybrid post-quantum protection with ML-KEM-768 and X25519."
+        elif cmd in ("import-ssh", "ssh-import"):
+            text = "Import keeps the same server identity. For RSA key backups use Migration → Migrate any key or token file."
+        else:
+            text = "Keep an independent backup and test recovery before relying on the copy."
+        self.result.setText(text)
 
-    def suggest(self):
-        if self.command != "armour":
-            return
-        fields = dict(self.controls)
-        target = fields[OUT[0]]
-        if target.text() and target.text() != self.suggestion:
-            return
-        self.suggestion = _suggest_copy(fields[IN[0]].text())
-        target.setText(self.suggestion)
+    def create_keys(self):
+        cmd = self.command
+        page = self.page
+        old = {k: field_text(v) for k, v in self.controls}
+        self.show_page(
+            "Keys",
+            {
+                "armour": "hybrid-keygen",
+                "backup": "hybrid-keygen",
+                "encrypt": "recovery-keygen",
+                "seal": "keygen",
+            }[cmd],
+        )
+        self.back = (cmd, old, self.command, page)
 
     def prepare_check(self):
-        fields = dict(self.controls)
-        copy = fields[OUT[0]].text()
-        original = fields[IN[0]].text()
-        context = fields["--context"].text()
-        hybrid = bool(fields["--to"].text())
-        self.action.setCurrentIndex(
-            next(i for i, op in enumerate(self.ops) if op[0] == "check")
-        )
-        fields = dict(self.controls)
-        fields[IN[0]].setText(copy)
-        fields["--original"].setText(original)
-        fields["--context"].setText(context)
+        fields = {k: field_text(v) for k, v in self.controls}
+        if self.command == "encrypt":
+            prefix = fields[PRE[0]]
+            kit = self.kit
+            self.show_page("Recovery", "verify")
+            target = dict(self.controls)
+            for i, letter in enumerate("AB", 1):
+                target["Part " + letter].setText(f"{prefix}.{i}.xsiar")
+            target["--original"].setText(fields[IN[0]])
+            if kit and all(fields["Public key " + c] == f"{kit}-{c}.pub" for c in "ABC"):
+                for c in "AB":
+                    target["Private key " + c].setText(f"{kit}-{c}.key")
+                self.result.setText(
+                    "Keys A and B from your new set are selected. Verify now, then store each private key separately."
+                )
+                return
+            self.result.setText(
+                "Select any two private .key files from this set, then verify against the original."
+            )
+            return
+        if self.command in ("hybrid-keygen", "keygen", "recovery-keygen"):
+            prefix = fields[PRE[0]]
+            cmd = {"hybrid-keygen": "armour", "keygen": "seal", "recovery-keygen": "encrypt"}[
+                self.command
+            ]
+            old = self.back[1] if self.back and self.back[2] == self.command else {}
+            if old:
+                cmd = self.back[0]
+            self.show_page(
+                self.back[3]
+                if old
+                else {
+                    "armour": "Armour",
+                    "backup": "Migration",
+                    "seal": "Messages",
+                    "encrypt": "Recovery",
+                }[cmd],
+                cmd,
+            )
+            target = dict(self.controls)
+            for name, val in old.items():
+                v = target[name]
+                if isinstance(v, QComboBox):
+                    v.setCurrentIndex(v.findData(val))
+                else:
+                    v.setText(val)
+            if cmd == "backup":
+                target["--identity"].setText(prefix + ".xhkey")
+            elif cmd == "encrypt":
+                self.kit = prefix
+                for letter in "ABC":
+                    target["Public key " + letter].setText(f"{prefix}-{letter}.pub")
+            else:
+                target["--to"].setText(prefix + (".pub" if cmd == "seal" else ".xhpub"))
+            return
+        self.show_page("Armour", "check")
+        target = dict(self.controls)
+        target[IN[0]].setText(fields[OUT[0]])
+        target["--original"].setText(fields[IN[0]])
+        target["--context"].setText(fields["--context"])
         self.result.setText(
             "Select the matching private .xhkey file, then verify."
-            if hybrid
+            if fields.get("--to")
             else "Click Verify without saving and enter your passphrase again."
         )
 
+    def suggest(self):
+        fields = dict(self.controls)
+        if IN[0] not in fields or self.command not in (
+            "armour",
+            "backup",
+            "encrypt",
+            "migrate",
+            "seal",
+        ):
+            return
+        source = fields[IN[0]].text()
+        target = fields.get(OUT[0], fields.get(PRE[0]))
+        if target.text() and target.text() != self.suggestion:
+            return
+        try:
+            self.suggestion = _suggest_copy(source)
+            if self.suggestion and self.command in ("encrypt", "migrate", "seal"):
+                extension = ".split" if self.command == "encrypt" else ".xsb"
+                self.suggestion = next(
+                    (
+                        source + extension + (f".{i}" if i else "")
+                        for i in range(100)
+                        if not any(
+                            os.path.lexists(
+                                source + extension + (f".{i}" if i else "") + suffix
+                            )
+                            for suffix in (
+                                [".1.xsiar", ".2.xsiar", ".3.xsiar"]
+                                if self.command == "encrypt"
+                                else [""]
+                            )
+                        )
+                    ),
+                    "",
+                )
+        except (ValueError, OSError):
+            self.suggestion = ""
+        target.setText(self.suggestion)
+
     def pick(self, value, kind):
-        path, _ = (
-            QFileDialog.getOpenFileName if kind == "open" else QFileDialog.getSaveFileName
-        )(self)
+        name = next(k for k, v in self.controls if v is value)
+        ext = {
+            "--to": "xhpub" if self.command == "armour" else "pub",
+            "--identity": "key" if self.command == "unseal" else "xhkey",
+            "--new-identity": "key",
+            "Private .xskey": "xskey",
+            "Trusted .xspub": "xspub",
+            "Private .xhkey": "xhkey",
+        }.get(name)
+        if name.startswith("Public key "):
+            ext = "pub"
+        if name.startswith("Private key "):
+            ext = "key"
+        if name.startswith("Part "):
+            ext = "xsiar"
+        if name == IN[0] and self.command in ("check", "unarmour"):
+            ext = "xsa"
+        if name == "--old-identity" and dict(self.controls)["--from"].currentData() == "xsb":
+            ext = "key"
+        if kind == "open":
+            pattern = f"XSIAR (*.{ext});;All files (*)" if ext else "All files (*)"
+            path, _ = QFileDialog.getOpenFileName(
+                self, "Choose " + value.accessibleName(), "", pattern
+            )
+        else:
+            prefix = name == PRE[0]
+            path, _ = QFileDialog.getSaveFileName(
+                self,
+                "Choose a base name without extensions" if prefix else "Choose a new file",
+                value.text(),
+            )
         if path:
             value.setText(path)
-            if self.command == "armour" and value is self.controls[0][1]:
+            if name == IN[0]:
                 self.suggest()
 
     def begin(self):
         if self.worker and self.worker.isRunning():
             return
+        self.last_ok = None
         self.compare.hide()
         if self.extra.isReadOnly():
             self.extra.clear()
             self.extra.hide()
-        args = self.command.split()
+        args = {"backup": "migrate-file", "import-ssh": "ssh-import"}.get(
+            self.command, self.command
+        ).split()
         for name, v in self.controls:
-            data = v.currentText() if isinstance(v, QComboBox) else v.text()
+            if self.rows[name].isHidden():
+                continue
+            data = field_text(v)
             if name.startswith("--"):
                 if data:
                     args.append(name + "=" + data)
             elif not data or data.startswith("-"):
-                self.done(False, "Use a complete path or entry number for " + name + ".")
+                self.done(False, "Choose a value for " + v.accessibleName() + ".")
                 return
             else:
                 args.append(data)
-        self.worker = Worker(args, self.extra.toPlainText())
+        content = self.extra.toPlainText()
+        if self.command == "random":
+            if self.mode.currentIndex() == 0:
+                content = {
+                    "words": self.words.value(),
+                    "separator": list(generator.SEPARATORS)[self.sep.currentIndex()],
+                }
+            else:
+                content = {
+                    "length": self.length.value(),
+                    "groups": [k for k, v in self.checks.items() if v.isChecked()],
+                }
+        self.worker = Worker(args, content)
         self.worker.asked.connect(self.prompt)
         self.worker.result.connect(self.done)
         self.worker.finished.connect(self.ready)
         self.panel.setEnabled(False)
         self.result.setStyleSheet("")
         self.result.setText("Working locally. Complete any verification prompts.")
+        self.progress.show()
         self.worker.start()
 
     @Slot()
     def ready(self):
+        self.progress.hide()
         self.panel.setEnabled(True)
 
     @Slot(str)
@@ -521,19 +1002,40 @@ class Window(QMainWindow):
 
     @Slot(bool, str)
     def done(self, ok, text):
-        if ok and (
-            self.command.startswith("text-") or self.command in ("random", "vault list", "hash")
-        ):
+        self.last_ok = ok
+        cmd = self.command
+        if ok and (cmd.startswith("text-") or cmd in ("random", "vault list", "hash")):
             self.extra.show()
             self.extra.setPlainText(text)
-            self.extra.setReadOnly(self.command in ("random", "vault list", "hash"))
+            self.extra.setReadOnly(cmd in ("random", "vault list", "hash"))
             text = "Completed. Clear this view when finished."
-        if ok and self.command == "armour":
+        if ok and cmd in (
+            "armour",
+            "hybrid-keygen",
+            "keygen",
+            "recovery-keygen",
+            "encrypt",
+        ):
+            self.compare.setText(
+                {
+                    "keygen": "Use for a message",
+                    "recovery-keygen": "Use these three keys",
+                    "hybrid-keygen": "Use for migration"
+                    if self.back and self.back[0] == "backup"
+                    else "Use public key",
+                    "encrypt": "Verify two parts",
+                }.get(cmd, "Set up verification")
+            )
             self.compare.show()
-            text = text.split(". ", 1)[0] + ". Compare the encrypted copy with your original."
-        if ok and self.command == "check" and dict(self.controls)["--original"].text():
+            if cmd in ("armour", "backup"):
+                text = (
+                    text.split(". ", 1)[0] + ". Compare the encrypted copy with your original."
+                )
+        if ok and cmd in ("verify", "check") and dict(self.controls)["--original"].text():
             text += " The contents match the original."
-        self.result.setStyleSheet("" if ok else "background:#ffe9db;color:#86340a")
+        self.result.setStyleSheet(
+            "background:#dcf4eb;color:#085d4c" if ok else "background:#fff0e0;color:#8b4314"
+        )
         self.result.setText(text[:600])
 
     def closeEvent(self, event):

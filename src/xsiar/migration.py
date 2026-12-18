@@ -25,7 +25,7 @@ AEAD = {
     "aes-gcm-siv": AESGCMSIV,
     "chacha20-poly1305": ChaCha20Poly1305,
 }
-SOURCES = (*AEAD, "fernet", "xsb", "verified-export")
+SOURCES = (*AEAD, "fernet", "xsb", "rsa-oaep-sha256", "verified-export")
 MAX_INPUT = 4 * ((LIMIT + 75) // 3)
 FAIL = "Source could not be verified. Check the format, key, context and data."
 

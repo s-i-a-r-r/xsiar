@@ -61,21 +61,17 @@ if shutil.disk_usage(".").free < 3 * n + (1 << 30) + (1 << 20):
 with tempfile.TemporaryDirectory(dir=".") as root:
     p = Path(root)
     plain, enc, out = (p / x for x in ["source", "test.xsa", "result"])
-    with plain.open("wb") as f:
-        f.truncate(a.MAX_SIZE + 1)
-    expect_failure("input 1 TiB + 1 byte", lambda: a.protect(plain, enc, recipient=pub), enc)
-    with enc.open("wb") as f:
-        f.write(a.HEADER.pack(a.MAGIC, 2, 1, a.MAX_SIZE + 1, os.urandom(32)))
-        f.truncate(
-            a.HEADER.size
-            + hybrid.WRAP_SIZE
-            + a.MAX_SIZE
-            + 1
-            + 16 * ((a.MAX_SIZE // a.CHUNK) + 1)
+    from unittest.mock import patch
+
+    with patch.object(a, "MAX_SIZE", 1024):
+        plain.write_bytes(bytes(1025))
+        expect_failure(
+            "input exceeds simulated limit", lambda: a.protect(plain, enc, recipient=pub), enc
         )
-    expect_failure(
-        "header declares 1 TiB + 1 byte", lambda: a.restore(enc, out, seed=seed), out
-    )
+        enc.write_bytes(a.HEADER.pack(a.MAGIC, 2, 1, 1025, os.urandom(32)))
+        expect_failure(
+            "header over simulated limit", lambda: a.restore(enc, out, seed=seed), out
+        )
     enc.unlink()
     with plain.open("wb") as f:
         block = bytearray(hashlib.shake_256(b"XSIAR disk test v1").digest(a.CHUNK))

@@ -35,8 +35,8 @@ def main():
             w.extra.setPlainText(text)
         for (_, field), value in zip(w.controls, values, strict=True):
             if isinstance(field, QComboBox):
-                field.setCurrentText(value)
-                assert field.currentText() == value
+                field.setCurrentIndex(field.findData(value))
+                assert field.currentData() == value
             else:
                 field.setText(value)
         w.start.click()
@@ -47,7 +47,7 @@ def main():
                 raise TimeoutError(cmd)
             sleep(0.005)
         app.processEvents()
-        assert (not w.result.styleSheet()) == expect, (cmd, w.result.text())
+        assert w.last_ok is expect, (cmd, w.result.text())
         if expect:
             covered.add(cmd)
         return w.extra.toPlainText()
@@ -72,6 +72,8 @@ def main():
         run("unarmour", "archive", "copy", "owner.xhkey", "id")
         assert Path("copy").read_bytes() == sample
         run("sign-keygen", "author", "phrase")
+        run("armour", "data", "bad.xsa", "author.xspub", "aes256", "", expect=False)
+        assert ".xhpub" in w.result.text() and not Path("bad.xsa").exists()
         run("sign", "archive", "author.xskey", "sig")
         run("verify-signature", "archive", "author.xspub", "sig")
         run("verify-signature", "data", "author.xspub", "sig", expect=False)
@@ -79,11 +81,17 @@ def main():
             run("keygen", k, "phrase")
         run("fingerprint", "a.pub")
         run("relock", "b.key", "d.key", "phrase")
+        run("recovery-keygen", "holders")
+        w.compare.click()
+        for letter in "ABC":
+            assert dict(w.controls)["Public key " + letter].text() == f"holders-{letter}.pub"
         run("encrypt", "data", "part", "a.pub", "b.pub", "c.pub")
         pair = ["part.1.xsiar", "part.2.xsiar"]
         run("repair", "repaired", *pair)
         assert Path("repaired").read_bytes() == Path("part.3.xsiar").read_bytes()
-        run("verify", *pair, "a.key", "d.key")
+        run("verify", *pair, "a.key", "d.key", "data")
+        assert "match the original" in w.result.text()
+        run("verify", *pair, "a.key", "d.key", "sig", expect=False)
         run("decrypt", "recover", *pair, "a.key", "d.key")
         assert Path("recover").read_bytes() == sample
         msg = "é त 中文"
@@ -95,9 +103,9 @@ def main():
         Path("digest").write_text(sha256(sample).hexdigest())
         run(
             "migrate",
+            "verified-export",
             "data",
             "converted",
-            "verified-export",
             "digest",
             "",
             "a.key",
@@ -115,13 +123,17 @@ def main():
         assert Path("message").read_bytes() == Path("export").read_bytes()
         run("ssh-keygen", "login", "phrase")
         run("ssh-export", "login.xssh", "export.openssh")
+        run("import-ssh", "export.openssh", "migrated", "phrase")
+        assert Path("login.pub").read_bytes() == Path("migrated.pub").read_bytes()
+        run("backup", "login.xssh", "backup.xsa", "", "", "chacha20", "")
+        assert armour.check("backup.xsa", passphrase=phrase, original="login.xssh")
         run("ssh-import", "export.openssh", "other", "phrase")
         assert Path("login.pub").read_bytes() == Path("other.pub").read_bytes()
         with patch("xsiar.ssh.add_identity") as agent:
             run("ssh-add", "login.xssh")
             agent.assert_called_once()
         assert run("hash", "data", "sha256") == sha256(sample).hexdigest()
-        assert len(run("random")) >= 40
+        assert len(run("random").split("-")) == 12
         run("system")
         run("demo")
         run("challenge", "owner.xhkey", "kit")

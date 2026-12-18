@@ -4,20 +4,22 @@
 
 [Maintained by s-i-a-r-r](https://github.com/s-i-a-r-r) · [Repository](https://github.com/s-i-a-r-r/xsiar)
 
-**Armour for existing files, verified migration, write-only log capture and signed copies.**
+**Protect files and key exports with two-of-three recovery or a single Armour copy.**
+
+XSIAR combines three ideas in one [file format](https://github.com/s-i-a-r-r/xsiar/blob/v0.5.0/docs/FORMAT.md). The cubic phase calculation and three-carrier model produce an authenticated table. The recovered symbols enter the file key derivation. Pairwise ML-KEM-1024 secrets let two holders unlock that key. ChaCha20-Poly1305 encrypts the data. The first two calculations run as a classical simulation. The post-quantum component is ML-KEM. The custom combination has no independent security proof.
 
 XSIAR runs locally with Python 3.11 or later and cryptography 51.0.1 or later. It includes a terminal program and an optional Qt desktop interface.
 
-Install the desktop extra with `python -m pip install "xsiar[gui,ssh,capture]==0.4.0"` and start it with `xsiar gui`.
+Install the desktop extra with `python -m pip install "xsiar[gui,ssh,capture]==0.5.0"` and start it with `xsiar gui`.
 
-[Download XSIAR 0.4.0 for Windows, macOS or Linux](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.4.0). The unsigned launchers download the runtime on first use.
+[Download XSIAR 0.5.0 for Windows, macOS or Linux](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.5.0). The unsigned launchers download the runtime on first use.
 
 Keep independent backups and verify recovery. Independent cryptographic review is still pending.
 
 ## Try it without creating files
 
 ```bash
-python -m pip install "xsiar[ssh]==0.4.0"
+python -m pip install "xsiar[ssh]==0.5.0"
 xsiar demo
 ```
 
@@ -38,7 +40,7 @@ xsiar check sample.xsa --identity owner.xhkey --original sample.bin
 xsiar unarmour sample.xsa recovered.bin --identity owner.xhkey
 ```
 
-The outer container uses X-Wing hybrid HPKE and authenticated 1 MiB chunks. Keep the original reader and passwords for the inner file. Use a separate signature to verify origin. Armour has a 1 TiB format ceiling. The prior release processed a 1 TiB stream. On-disk testing covers 5 GiB plus one byte.
+The outer container uses X-Wing hybrid HPKE and authenticated 1 MiB chunks. Keep the original reader and passwords for the inner file. Use a separate signature to verify origin. An earlier version processed a 1 TiB stream. On-disk testing covers 5 GiB plus one byte.
 
 Optional extras are gui for the Qt desktop, capture for Scuttle v0 field records and ssh for encrypted OpenSSH key import and export. With the GUI extra installed, run `xsiar gui`. Run `xsiar migrate --help` for exact import options. See the [guide](https://github.com/s-i-a-r-r/xsiar/tree/main/docs) for verification, conversion, signed challenges and the full security model.
 
@@ -76,7 +78,7 @@ xsiar encrypt note.txt sample alice.pub bob.pub carol.pub
 xsiar decrypt restored.txt sample.1.xsiar sample.3.xsiar alice.key bob.key
 ```
 
-Message and split input limit is 16 MiB. Outputs require a local filesystem supporting hard links.
+XSIAR streams split files above 16 MiB in 4 MiB blocks. Armour streams 1 MiB chunks. Both file formats encode lengths up to 2⁶⁴ − 1 bytes. Free space, OS and filesystem limits apply. Messages, XSB conversion and the in-memory split API retain a 16 MiB plaintext limit. Outputs require a local filesystem supporting hard links.
 Keys and parts need independent custody. Both unlocked private keys enter one process.
 Anyone holding the three public keys can create a new packet. Sender identity is outside the format.
 
