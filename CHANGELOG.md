@@ -1,6 +1,9 @@
 # Change history
 
-## 0.4.0rc3.dev0 · Unreleased
+## 0.4.0 · Desktop release
+
+- Ship a desktop ZIP with the launchers, user guide, checksums and licenses. The Python packages remain available separately.
+- Keep long forms accessible on smaller screens, clear stale results on retry and confirm when a copy matches the original.
 
 - Suggest an unused .xsa name on the desktop and offer to compare the new copy with the original. Keep the context and file paths for verification. Ask again for credentials.
 - Check file structure, credential type and output conflicts before prompting in Armour. Authentication and exclusive output creation still run separately.

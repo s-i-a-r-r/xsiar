@@ -1,10 +1,10 @@
-# XSIAR 0.4.0rc2 implementation review
+# XSIAR 0.4.0 implementation review
 
 18 December 2026
 
 ## Release decision
 
-Suitable for controlled evaluation. Production approval remains open. This review covers the implementation and its packaging. The authoring environment also performed the review, so it cannot supply independent assurance.
+Version 0.4.0 is a software release. Deployment approval and independent review remain open. This review covers the implementation and its packaging. The authoring environment also performed the review, so it cannot supply independent assurance.
 
 ## Changes checked
 
@@ -28,9 +28,9 @@ Bandit identified the subprocess import and the ssh-add call in the SSH adapter.
 
 The runtime advisory scan covers the seven pinned Python dependencies and uv. Its scope excludes the host OS, transitive native libraries bundled inside wheels, firmware, the browser and any build dependencies installed while compiling from source. A clean advisory scan only describes the databases and versions checked at the time.
 
-## Release gates
+## Deployment checks
 
-1. The CI matrix and six native offscreen checks passed. Exercise interactive startup, physical passkey providers, lost-device recovery and Windows file permissions on the devices intended for deployment.
+1. Check the [CI matrix and six native offscreen results](VALIDATION.md). Exercise interactive startup, physical passkey providers, lost-device recovery and Windows file permissions on the devices intended for deployment.
 2. Sign the release artifacts with a verified publisher identity. Apply platform signing and notarization where applicable. Publish checksums independently. A checksum inside an archive alone cannot authenticate its publisher.
 3. Obtain independent cryptographic and implementation review. Address findings and rerun regressions. Agree on backup custody, incident response, recovery exercises and deployment-specific permission controls.
 4. Test actual storage capacity, interrupted writes and recovery on the intended volume. Retain separate verified backups. Full 1 TiB disk persistence has not been tested.

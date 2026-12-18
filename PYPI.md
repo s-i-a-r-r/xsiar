@@ -8,14 +8,16 @@
 
 XSIAR runs locally with Python 3.11 or later and cryptography 51.0.1 or later. It includes a terminal program and an optional Qt desktop interface.
 
-Install the desktop extra with `python -m pip install "xsiar[gui,ssh,capture]==0.4.0rc2"` and start it with `xsiar gui`. These commands require the release to be on the selected package index. Use the bundled wheel before publication.
+Install the desktop extra with `python -m pip install "xsiar[gui,ssh,capture]==0.4.0"` and start it with `xsiar gui`.
+
+[Download XSIAR 0.4.0 for Windows, macOS or Linux](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.4.0). The unsigned launchers download the runtime on first use.
 
 Keep independent backups and verify recovery. Independent cryptographic review is still pending.
 
 ## Try it without creating files
 
 ```bash
-python -m pip install "xsiar[ssh]==0.4.0rc2"
+python -m pip install "xsiar[ssh]==0.4.0"
 xsiar demo
 ```
 

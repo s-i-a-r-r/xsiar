@@ -5,7 +5,7 @@
   <a href="README.md#quick-start">Try XSIAR</a> ·
   <a href="START-HERE.md">Desktop guide</a> ·
   <a href="docs/COOKBOOK.md">Command examples</a> ·
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.4.0rc2">Release 0.4.0rc2</a>
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.4.0">Release 0.4.0</a>
 </p>
 
 Imagine you have a password-protected archive from an older application. You want a second lock before you copy it to shared storage. You also need to know that your original application can still open it.

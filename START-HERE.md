@@ -1,6 +1,6 @@
-# XSIAR 0.4.0rc2
+# XSIAR 0.4.0
 
-Extract the entire archive. Open the matching program in `release/desktop`. On Linux or macOS, start it in a terminal if your file manager does not launch executables. For example, run `./release/desktop/XSIAR-Linux-x64` from this directory.
+Extract the [desktop ZIP](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0/XSIAR-0.4.0.zip) and open the matching program in the XSIAR folder. On Linux or macOS, start it in a terminal if your file manager does not launch executables. For example, run `./XSIAR-Linux-x64` from this directory.
 
 | System | Launcher | Requirements |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Extract the entire archive. Open the matching program in `release/desktop`. On L
 | Mac with Apple silicon | XSIAR-macOS-arm64 | macOS 14+ |
 | Intel Mac | XSIAR-macOS-x64 | macOS 14+, Xcode command line tools, Rust, pkg-config and OpenSSL development files |
 
-The applications are unsigned. All six launchers passed [automated startup and recovery tests](https://github.com/s-i-a-r-r/xsiar/actions/runs/50274303023) on native GitHub runners with Qt in offscreen mode. The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
+The applications are unsigned. See the [test record](https://github.com/s-i-a-r-r/xsiar/blob/v0.4.0/docs/VALIDATION.md). The Intel Mac launcher has to compile cryptography and bcrypt locally because their pinned versions have no Intel Mac wheels. Follow your operating system’s security policy. Do not disable protection to run an untrusted binary.
 
 ## First launch
 
@@ -22,22 +22,20 @@ Use a private account directory. Linux and macOS store the runtime under `~/.xsi
 ## Verify a file
 
 1. Open **Armour** and select a small file you can replace.
-2. Choose a new output filename ending in `.xsa`. Leave Recipient key blank to use a long, independent passphrase. Save that phrase separately.
-3. Click **Add Armour**. Choose **Verify without saving** and provide the .xsa and its original file for comparison.
-4. Choose **Remove Armour** to restore a new copy. Check the copy before depending on it. If the input was encrypted already, its original credentials still apply.
+2. Review the suggested `.xsa` filename. Pick a neutral name if the original filename is sensitive. Leave **Recipient key** empty to use a unique passphrase of at least 15 characters. Keep the passphrase and any optional context text separately.
+3. Click **Add Armour**, then **Set up verification**. Check both paths. For a recipient, select the matching private `.xhkey` file. Click **Verify without saving** and complete the prompt. Check that the contents match.
+4. Select **Remove Armour**, choose your encrypted file and restore to a fresh filename in a private folder. Use the same context. Open the result in its usual app. If the input was already encrypted, its original credentials still apply.
 
-### Using the development checkout
-
-In the source build, selecting a file suggests a new `.xsa` name. Choose a neutral name if the original filename is private. After **Add Armour**, click **Set up verification**. Check the two paths, supply the matching private key only if you encrypted for a recipient, then click **Verify without saving**. Your passphrase is requested again. Keep any optional context text for future recovery.
+Keep a separate backup. Lost credentials can make recovery impossible. Independent cryptographic review is pending.
 
 ## Terminal and Python
 
-Pass `demo`, `--help` or an XSIAR command to the same launcher. With Python 3.11 through 3.15, install the wheel from the extracted directory in an activated virtual environment.
+Pass `demo`, `--help` or an XSIAR command to the launcher. For a separate Python installation, use Python 3.11 through 3.15 in an activated virtual environment.
 
 ```sh
-python -m pip install "./dist/xsiar-0.4.0rc2-py3-none-any.whl[gui,ssh,capture]"
+python -m pip install "xsiar[gui,ssh,capture]==0.4.0"
 python -m xsiar demo
 python -m xsiar gui
 ```
 
-The GitHub source checkout omits built files. From source, install `".[gui,ssh,capture]"` instead. See [the README](README.md), [audit results](docs/AUDIT.md) and [release instructions](docs/RELEASE.md).
+[More examples](https://github.com/s-i-a-r-r/xsiar/blob/v0.4.0/docs/COOKBOOK.md) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/v0.4.0/SECURITY.md)

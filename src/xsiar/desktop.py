@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QPlainTextEdit,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -321,13 +322,19 @@ class Window(QMainWindow):
         self.action = QComboBox()
         body.addWidget(self.action)
         self.action.currentIndexChanged.connect(self.form)
-        self.fields = QVBoxLayout()
-        body.addLayout(self.fields)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.NoFrame)
+        form = QWidget()
+        self.fields = QVBoxLayout(form)
+        self.fields.setContentsMargins(0, 0, 0, 0)
+        self.fields.setAlignment(Qt.AlignTop)
+        self.scroll.setWidget(form)
+        body.addWidget(self.scroll, 1)
         self.extra = QPlainTextEdit()
         self.extra.setMaximumHeight(180)
         self.extra.setUndoRedoEnabled(False)
         body.addWidget(self.extra)
-        body.addStretch()
         self.result = label("", "result")
         self.result.setWordWrap(True)
         body.addWidget(self.result)
@@ -358,7 +365,10 @@ class Window(QMainWindow):
         if self.action.currentIndex() < 0:
             return
         while self.fields.count():
-            self.fields.takeAt(0).widget().deleteLater()
+            row = self.fields.takeAt(0).widget()
+            row.hide()
+            row.deleteLater()
+        self.scroll.verticalScrollBar().setValue(0)
         self.extra.clear()
         self.command, title, fields = self.ops[self.action.currentIndex()]
         self.start.setText(title)
@@ -419,6 +429,7 @@ class Window(QMainWindow):
                 pick.clicked.connect(lambda _, v=value, k=kind: self.pick(v, k))
                 layout.addWidget(pick)
             self.fields.addWidget(row)
+        self.scroll.setVisible(bool(fields))
         self.result.setStyleSheet("")
         if self.command in ("armour", "check", "unarmour"):
             self.hint.setText(
@@ -476,6 +487,9 @@ class Window(QMainWindow):
         if self.worker and self.worker.isRunning():
             return
         self.compare.hide()
+        if self.extra.isReadOnly():
+            self.extra.clear()
+            self.extra.hide()
         args = self.command.split()
         for name, v in self.controls:
             data = v.currentText() if isinstance(v, QComboBox) else v.text()
@@ -492,6 +506,7 @@ class Window(QMainWindow):
         self.worker.result.connect(self.done)
         self.worker.finished.connect(self.ready)
         self.panel.setEnabled(False)
+        self.result.setStyleSheet("")
         self.result.setText("Working locally. Complete any verification prompts.")
         self.worker.start()
 
@@ -516,6 +531,8 @@ class Window(QMainWindow):
         if ok and self.command == "armour":
             self.compare.show()
             text = text.split(". ", 1)[0] + ". Compare the encrypted copy with your original."
+        if ok and self.command == "check" and dict(self.controls)["--original"].text():
+            text += " The contents match the original."
         self.result.setStyleSheet("" if ok else "background:#ffe9db;color:#86340a")
         self.result.setText(text[:600])
 

@@ -6,12 +6,12 @@
 <p align="center">
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml"><img alt="Checks" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml/badge.svg"></a>
   <a href="START-HERE.md"><img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-162942"></a>
-  <a href="https://pypi.org/project/xsiar/0.4.0rc2/"><img alt="PyPI release 0.4.0rc2" src="https://img.shields.io/badge/PyPI-0.4.0rc2-176c8e"></a>
+  <a href="https://pypi.org/project/xsiar/0.4.0/"><img alt="PyPI release 0.4.0" src="https://img.shields.io/badge/PyPI-0.4.0-176c8e"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-075f5a"></a>
 </p>
 <p align="center">
   <a href="ABOUT.md">About XSIAR</a> ·
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/XSIAR-0.4.0rc2.zip"><strong>Download desktop ZIP</strong></a> ·
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0/XSIAR-0.4.0.zip"><strong>Download desktop ZIP</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/COOKBOOK.md">Cookbook</a> ·
   <a href="docs/API.md">Python API</a> ·
@@ -22,20 +22,20 @@ XSIAR encrypts files locally on **Windows, macOS and Linux**. You can protect a 
 
 ![XSIAR desktop with the Add Armour controls and passphrase guidance](docs/images/desktop.png)
 
-**Which version should I use?** The [desktop download](START-HERE.md) and [PyPI package](https://pypi.org/project/xsiar/0.4.0rc2/) are **0.4.0rc2**, a release candidate. The screenshot shows **0.4.0rc3.dev0** on `main`, with automatic filename suggestions and a verification shortcut. [See the changes](CHANGELOG.md).
+**XSIAR 0.4.0** suggests an unused filename when you choose a file. After encryption, select **Set up verification** to compare the copy with the original without saving another plaintext file.
 
 ## Quick start
 
-**Desktop** · [Check the ZIP checksum](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0rc2/SHA256SUMS.txt), extract the whole ZIP and open the [launcher for your computer](START-HERE.md). The launchers are unsigned and need internet access on first use.
+**Desktop** · [Check the ZIP checksum](https://github.com/s-i-a-r-r/xsiar/releases/download/v0.4.0/SHA256SUMS.txt), extract the whole ZIP and open the [launcher for your computer](START-HERE.md). The launchers are unsigned and need internet access on first use.
 
 **Terminal** · In a Python 3.11–3.15 virtual environment, try recovery with disposable data. No key files or account required.
 
 ```sh
-python -m pip install "xsiar==0.4.0rc2"
+python -m pip install "xsiar==0.4.0"
 xsiar demo
 ```
 
-For the desktop, SSH and capture extras, install `python -m pip install "xsiar[gui,ssh,capture]==0.4.0rc2"` and run `xsiar gui`.
+For the desktop, SSH and capture extras, install `python -m pip install "xsiar[gui,ssh,capture]==0.4.0"` and run `xsiar gui`.
 
 <details>
 <summary>Install from source on Linux, macOS or Windows</summary>
@@ -75,7 +75,7 @@ Start with a disposable file such as `notes.txt` in a private folder. Choose a f
 | Step | Desktop | Terminal |
 | --- | --- | --- |
 | **1 · Protect** | Open **Armour → Add Armour**. Select the file, choose `copy.xsa` and leave Recipient key blank. | `xsiar armour notes.txt copy.xsa` |
-| **2 · Compare** | Select **Verify without saving**. Choose `copy.xsa` and the original `notes.txt`. | `xsiar check copy.xsa --original notes.txt` |
+| **2 · Compare** | Select **Set up verification**, review the paths and click **Verify without saving**. | `xsiar check copy.xsa --original notes.txt` |
 | **3 · Restore** | Select **Remove Armour**. Save to a new file in a private folder. | `xsiar unarmour copy.xsa restored.txt` |
 
 Use a unique, long passphrase of at least 15 characters. Enter it only at the private prompt. **Keep an independent backup** and test the restored file in its usual application. If your archive already required a password, you still need it.
@@ -99,4 +99,4 @@ Armour processes 1 MiB chunks and has a 1 TiB format limit. Split recovery and s
 
 ---
 
-**Follow development** · Select **Watch → Custom → Releases** for new builds. Star the repository to bookmark it. If a step was confusing, [tell us where you got stuck](https://github.com/s-i-a-r-r/xsiar/issues/new?template=usability.yml) using a disposable example, or [make a first contribution](CONTRIBUTING.md).
+**Get updates** · Select **Watch → Custom → Releases** for new builds. If a step was confusing, [tell us where you got stuck](https://github.com/s-i-a-r-r/xsiar/issues/new?template=usability.yml) using a disposable example, or [make a first contribution](CONTRIBUTING.md).

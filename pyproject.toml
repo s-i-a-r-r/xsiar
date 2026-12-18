@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xsiar"
-version = "0.4.0rc3.dev0"
+version = "0.4.0"
 description = "Hybrid file encryption, signed archives, verified migration and write-only log capture"
 authors = [{name = "s-i-a-r-r"}]
 readme = "PYPI.md"
@@ -13,7 +13,8 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 keywords = ["ssh","aes-gcm","chacha20-poly1305","ml-kem", "webauthn", "file-encryption", "passkeys", "erasure-coding"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: End Users/Desktop",
   "Intended Audience :: Developers",
   "Topic :: Security :: Cryptography",
   "Programming Language :: Python :: 3",
@@ -51,7 +52,7 @@ xsiar-gui = "xsiar.gui:main"
 xsiar = ["*.html", "icon.png"]
 
 [tool.xsiar]
-published-version = "0.4.0rc2"
+published-version = "0.4.0"
 
 [tool.ruff]
 line-length = 96

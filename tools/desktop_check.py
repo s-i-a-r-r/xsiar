@@ -40,6 +40,14 @@ def main():
             app.processEvents()
             assert win.command == PAGES[name][2][j][0]
             total += 1
+    win.group.button(2).click()
+    win.resize(900, 610)
+    for _ in range(5):  # Allow Qt to lay out new rows and update the scrollbar.
+        app.processEvents()
+    assert win.scroll.verticalScrollBar().maximum() > 0
+    win.scroll.ensureWidgetVisible(win.controls[-1][1])
+    assert win.scroll.verticalScrollBar().value() > 0
+    win.resize(1000, 705)
     with (
         TemporaryDirectory() as tmp,
         patch.object(
@@ -81,6 +89,7 @@ def main():
         win.start.click()
         wait()
         assert "Verified 1200000 bytes" in win.result.text(), win.result.text()
+        assert "match the original" in win.result.text()
         win.action.setCurrentIndex(2)
         fields = dict(win.controls)
         fields["Input file"].setText(str(packet))
@@ -90,6 +99,14 @@ def main():
         win.start.click()
         wait()
         assert src.read_bytes() == dest.read_bytes()
+        win.group.button(list(PAGES).index("Utilities")).click()
+        dict(win.controls)["Input file"].setText(str(src))
+        win.start.click()
+        wait()
+        assert win.extra.toPlainText()
+        dict(win.controls)["Input file"].clear()
+        win.start.click()
+        assert not win.extra.toPlainText() and not win.extra.isVisible()
         win.group.button(1).click()
         win.extra.setPlainText("Test message")
         win.start.click()
