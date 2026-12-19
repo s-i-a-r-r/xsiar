@@ -6,6 +6,9 @@ import subprocess
 import sys
 from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import xsiar
 
 
 def main() -> None:
@@ -30,8 +33,12 @@ def main() -> None:
         str(base),
         "--name",
         "XSIAR",
-        "--collect-data",
-        "xsiar",
+        "--add-data",
+        str(Path(xsiar.__file__).with_name("icon.png")) + ":xsiar",
+        "--add-data",
+        str(Path(xsiar.__file__).with_name("passkey.html")) + ":xsiar",
+        "--hidden-import",
+        "xsiar._native",
         "--collect-submodules",
         "fido2",
         "--icon",
@@ -46,12 +53,20 @@ def main() -> None:
     if sys.platform == "darwin":
         root = release / "XSIAR.app"
         binary = root / "Contents/MacOS/XSIAR"
-    subprocess.run(
-        [str(binary.resolve()), "--smoke-test"],
-        check=True,
-        timeout=90,
-        env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
-    )
+    with TemporaryDirectory() as temp:
+        log = Path(temp, "smoke.txt")
+        try:
+            subprocess.run(
+                [str(binary.resolve()), "--smoke-test"],
+                check=True,
+                timeout=90,
+                env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "XSIAR_TEST_LOG": str(log)},
+            )
+            if log.read_text().strip() != "Exit 0":
+                raise RuntimeError("Incomplete smoke test.")
+        finally:
+            if log.exists():
+                print(log.read_text())
     name = Path("dist") / f"XSIAR-v3-evaluation-{sys.platform}"
     name.parent.mkdir(exist_ok=True)
     if sys.platform == "darwin":
