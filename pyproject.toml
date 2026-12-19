@@ -35,3 +35,6 @@ source=["xsiar"]
 [project.optional-dependencies]
 fido2 = ["fido2==2.3.0"]
 nfc = ["fido2==2.3.0", "pyscard==2.3.2"]
+
+[project.scripts]
+xsiar = "xsiar.cli:main"

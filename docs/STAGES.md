@@ -8,3 +8,6 @@ Checked 57-byte prefix, 23-byte KDF extension, 1632-byte entries and 3373-byte s
 
 ## M2
 32 tests passed with typed Python modules. Chromium 161 virtual CTAP2.1 tested enrollment, re-derivation, cancellation and missing PRF. Direct FIDO client tests use a simulated response. Physical tests remain open. A single trusted owner signs a revocation snapshot. Its freshness is a local responsibility. Expiry uses UTC seconds. No online service is contacted.
+
+## M3
+37 tests passed including CLI round trips, atomic no-clobber output, acknowledgement, generic private-key errors, passphrase streams, rotation, rekey and revocation, simulated device keys and historical imports. The CLI assumes owner.xsign by default. Batch processes use protected files. Named output publication uses a no-replace hard link after fsync in a private directory. Filesystems without hard links fail closed. Exit 0 indicates success, 1 an operational failure and 2 invalid syntax. Batch rekey retains the original extra factor. No old format is inferred.

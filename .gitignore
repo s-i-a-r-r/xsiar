@@ -46,3 +46,8 @@ id_ed25519
 *.xid
 *.xs3
 /target/
+
+*.xsign
+*.xverify
+*.xrv
+*.ctr
