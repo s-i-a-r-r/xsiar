@@ -38,3 +38,6 @@ The wheel build uses cibuildwheel 4.4.0 with a separate hash-locked Python 3.12 
 The first manylinux build requested formatter and linter components a second time during metadata generation. Rustup reported a conflict in cargo-fmt. Use the already installed, exact minimal release toolchain for wheel creation inside the containers. Formatting and Clippy remain mandatory in the separate check job.
 
 The Intel macOS linker recorded 10.12 while the original packaging target requested 10.9. Declare 10.12 for the Intel wheel to match the built library. Apple silicon keeps its native baseline. A deployment tag is not evidence of a full OS compatibility test.
+
+## M5e
+Created the [dependency register](../supply-chain/README.md) using the exact workspace lock and installed archives. All 133 checksums matched. Verified 66 published review records against five hashed upstream snapshots. Cargo Vet recognizes 18 packages after working through the review chains. The remaining 115 still block the release check. No project review has been fabricated or waived. Correctly rejected an incomplete release check locally. Digest checks and differential tests cannot establish cryptographic safety. The review must include the hybrid combiner, all-recipient schedule, wire format, signature composition, commitment, padding and signed bundles.

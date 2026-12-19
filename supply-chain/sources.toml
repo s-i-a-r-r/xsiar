@@ -1,0 +1,19 @@
+[mozilla]
+url = "https://raw.githubusercontent.com/mozilla/supply-chain/main/audits.toml"
+sha256 = "8387880f1b28b4b559556570ad6e2ee24502dd340dd2613bbf38ad5a7b674337"
+
+[google]
+url = "https://raw.githubusercontent.com/google/supply-chain/main/audits.toml"
+sha256 = "3d933832eb671c4c470ccead30df5ab4321a62f7848115206adf282a50ddb0ea"
+
+[bytecode-alliance]
+url = "https://raw.githubusercontent.com/bytecodealliance/wasmtime/main/supply-chain/audits.toml"
+sha256 = "25bcdfa9e6a41b7140d3a503a14f8530183f3affe677f7fb50fc3a19e1beaa49"
+
+[isrg]
+url = "https://raw.githubusercontent.com/divviup/libprio-rs/main/supply-chain/audits.toml"
+sha256 = "c57a1843c5b22c0a1ab12eb25944e3c2a4b5f98beecb529ed3c6fd3f0bd40fc9"
+
+[zcash]
+url = "https://raw.githubusercontent.com/zcash/rust-ecosystem/main/supply-chain/audits.toml"
+sha256 = "5bfd14f56029f30a8d4d8e0e9ea3c266eb75c4f805951562e0e66d238f0fe48f"
