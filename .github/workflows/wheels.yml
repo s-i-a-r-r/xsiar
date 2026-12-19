@@ -12,6 +12,7 @@ on:
       - 'Cargo.*'
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -39,3 +40,9 @@ jobs:
         run: python -m cibuildwheel --only ${{ matrix.target }} --output-dir wheelhouse
       - name: Require one compatible ABI wheel
         run: python -c "import pathlib,hashlib; w,=pathlib.Path('wheelhouse').glob('*-cp311-abi3-*.whl'); print(w.name,hashlib.sha256(w.read_bytes()).hexdigest())"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wheel-${{ matrix.target }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 14

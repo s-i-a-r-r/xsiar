@@ -7,10 +7,33 @@ name = "xsiar"
 version = "3.0.0.dev0"
 description = "Signed hybrid encryption requiring every recipient key"
 authors = [{name="s-i-a-r-r"}]
-readme = "README.md"
+readme = "PYPI.md"
+keywords = ["file-encryption","post-quantum","ml-kem","ml-dsa","passkeys","database-encryption"]
+classifiers = [
+ "Development Status :: 3 - Alpha",
+ "Intended Audience :: Developers",
+ "Intended Audience :: End Users/Desktop",
+ "Topic :: Security :: Cryptography",
+ "Programming Language :: Python :: 3 :: Only",
+ "Programming Language :: Rust",
+ "Programming Language :: Python :: 3.11",
+ "Programming Language :: Python :: 3.12",
+ "Programming Language :: Python :: 3.13",
+]
 requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = ["cryptography==51.0.1"]
+
+[project.urls]
+Homepage = "https://github.com/s-i-a-r-r/xsiar"
+Repository = "https://github.com/s-i-a-r-r/xsiar"
+Documentation = "https://github.com/s-i-a-r-r/xsiar/blob/main/START-HERE.md"
+Integration = "https://github.com/s-i-a-r-r/xsiar/blob/main/docs/XCQE.md"
+Issues = "https://github.com/s-i-a-r-r/xsiar/issues"
+Changelog = "https://github.com/s-i-a-r-r/xsiar/blob/main/CHANGELOG.md"
+
+[project.gui-scripts]
+xsiar-gui = "xsiar.gui:main"
 
 [tool.maturin]
 manifest-path = "rust/xsiar-py/Cargo.toml"
@@ -18,7 +41,7 @@ module-name = "xsiar._native"
 python-source = "src"
 bindings = "pyo3"
 locked = true
-include = [{path="tools/wheel-rust.sh", format="sdist"}, {path="wheels.lock", format="sdist"}, {path = "tests/*.py", format = "sdist"}, {path = "tests/vectors/*.json", format = "sdist"}, {path = "tests/vectors/README.md", format = "sdist"}, {path = "rust-toolchain.toml", format="sdist"}, {path = "docs/*.md", format = "sdist"}, {path = "tools/*.py", format = "sdist"}, {path = "requirements.lock", format = "sdist"}]
+include = [{path="examples/*", format="sdist"}, {path="START-HERE.md", format="sdist"}, {path="tools/wheel-rust.sh", format="sdist"}, {path="wheels.lock", format="sdist"}, {path = "tests/*.py", format = "sdist"}, {path = "tests/vectors/*.json", format = "sdist"}, {path = "tests/vectors/README.md", format = "sdist"}, {path = "rust-toolchain.toml", format="sdist"}, {path = "docs/*.md", format = "sdist"}, {path = "tools/*.py", format = "sdist"}, {path = "requirements.lock", format = "sdist"}]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -37,11 +60,14 @@ branch=true
 source=["xsiar"]
 
 [project.optional-dependencies]
+gui = ["PySide6-Essentials==6.12.1"]
+ssh = ["bcrypt==5.1.0"]
 fido2 = ["fido2==2.3.0"]
 nfc = ["fido2==2.3.0", "pyscard==2.3.2"]
 
 [project.scripts]
 xsiar = "xsiar.cli:main"
+xcqe = "xsiar.xcqe_bridge:main"
 
 [tool.cibuildwheel]
 build = "cp311-manylinux_x86_64 cp311-musllinux_x86_64 cp311-macosx_arm64 cp311-macosx_x86_64 cp311-win_amd64"

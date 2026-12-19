@@ -38,7 +38,10 @@ jobs:
           cargo clippy --workspace --all-targets --locked -- -D warnings
           ruff check src tests tools
           ruff format --check src tests tools
+          python -m pip install --require-hashes -r desktop.lock
           mypy --strict src
+          python examples/xcqe_sqlite.py
+          python tools/node_check.py
           bandit -r src -q
           pip-audit -r requirements.lock --no-deps --disable-pip
           python -m playwright install --with-deps --only-shell chromium

@@ -20,7 +20,9 @@ class _Touch(UserInteraction):
         """Request the authenticator PIN with echo disabled. Never a key passphrase."""
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
-            return getpass.getpass("Authenticator PIN: ")
+            from .cli import _dialog
+
+            return (_dialog.get() or getpass.getpass)("Authenticator PIN: ")
 
 
 def _invoke(client: Fido2Client, cid: bytes | None, salt: bytes) -> tuple[bytes, bytes, int]:

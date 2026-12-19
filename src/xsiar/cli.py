@@ -3,17 +3,23 @@
 import argparse
 import getpass
 import os
+import platform
 import sys
 import warnings
+from collections.abc import Callable
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from functools import partial
+from hashlib import new as new_hash
 from pathlib import Path
+from secrets import compare_digest
+from shutil import copyfileobj
 from tempfile import TemporaryFile
 from time import time
 from typing import BinaryIO, Never
 
 from . import api as core
-from . import generator, keystore, legacy, passkeys, stream
+from . import generator, keystore, legacy, migration, passkeys, stream, vault
 from .aead import LIMIT, padded_size
 from .contributions import combine_contributions, contribute
 from .errors import XsiarError, fail, require
@@ -27,6 +33,43 @@ from .suites import Suite
 NOTICE = "No recovery. Every recipient key and any extra passphrase are required. Losing one permanently loses the data."
 Arg = argparse.Namespace
 METHODS = ("browser", "browser-bound", "fido2", "fido2-bound", "nfc", "nfc-bound", "software")
+
+
+_dialog: ContextVar[Callable[[str], str] | None] = ContextVar("dialog", default=None)
+_report: ContextVar[Callable[[str], None] | None] = ContextVar("report", default=None)
+
+
+def _digest(src: BinaryIO, algorithm: str) -> bytes:
+    """Read bounded chunks from the current position. Does not establish trust."""
+    require(algorithm in ("sha256", "sha512", "sha3_256", "sha3_512"))
+    h = new_hash(algorithm)
+    while block := src.read(65536):
+        h.update(block)
+    return h.digest()
+
+
+def _say(*values: object, file: object = None) -> None:
+    """Route public status to the current UI. Never receive private keys."""
+    callback = _report.get()
+    if callback:
+        callback(" ".join(str(v) for v in values))
+    else:
+        if file is not None:
+            print(*values, file=sys.stderr)
+        else:
+            print(*values)
+
+
+def interact(argv: list[str], prompt: Callable[[str], str], report: Callable[[str], None]) -> None:
+    """Run a local desktop command with isolated prompts. Caller manages UI consent."""
+    a = parser().parse_args(argv)
+    token = _dialog.set(prompt)
+    sink = _report.set(report)
+    try:
+        _run(a)
+    finally:
+        _dialog.reset(token)
+        _report.reset(sink)
 
 
 class Parser(argparse.ArgumentParser):
@@ -82,7 +125,23 @@ def parser() -> Parser:
         help="Repeat METHOD@EXPIRY per holder. Default is three browser passkeys. Methods include "
         + ", ".join(METHODS),
     )
+    for name in ("gui", "demo", "system"):
+        add(name)
+    add("hash", "packet").add_argument(
+        "--algorithm", choices=["sha256", "sha512", "sha3_256", "sha3_512"], default="sha256"
+    )
+    g = add("sign", "packet", "out")
+    signer(g)
+    password(g)
+    g = add("verify-signature", "packet", "signature")
+    g.add_argument("--trust", type=Path, required=True)
+    g = add("vault", "action", "database")
+    g.add_argument("--file", type=Path)
+    g.add_argument("--index", type=int)
+    g.add_argument("--trust", type=Path, action="append")
+    g.add_argument("--context", default="")
     password(add("sign-keygen", "name"))
+    password(add("ssh-keygen", "name"))
     for name in ("keygen", "passkey-keygen", "rotate"):
         g = add(name, "name")
         signer(g)
@@ -109,13 +168,26 @@ def parser() -> Parser:
         "verify",
         "seal",
         "unseal",
+        "check",
+        "ssh-add",
+        "migrate-file",
         "rekey",
         "decapsulate-contribution",
         "combine-contributions",
     ):
-        p = add(cmd, "packet", *(() if cmd == "verify" else ("out",)))
+        p = add(cmd, "packet", *(() if cmd in ("check", "verify", "ssh-add") else ("out",)))
         p.add_argument("--context", default="")
-        if cmd != "seal":
+        if cmd == "ssh-add":
+            p.add_argument("--seconds", type=int, default=300)
+        if cmd == "check":
+            p.add_argument("--original", type=Path)
+        if cmd == "migrate-file":
+            p.add_argument("--from", dest="kind", choices=migration.FORMATS, default="export")
+            p.add_argument("--old-identity", type=Path)
+            p.add_argument("--old-password", action="store_true")
+            p.add_argument("--source-context", default="")
+            p.add_argument("--digest-file", type=Path)
+        if cmd not in ("seal", "migrate-file"):
             p.add_argument("--trust", type=Path, required=True, action="append")
         if cmd == "verify":
             continue
@@ -123,7 +195,15 @@ def parser() -> Parser:
         if cmd != "decapsulate-contribution":
             p.add_argument("--passphrase", action="store_true")
             p.add_argument("--factor-file", type=Path)
-        if cmd in ("unseal", "rekey", "decapsulate-contribution", "combine-contributions"):
+        if cmd in (
+            "unseal",
+            "check",
+            "ssh-add",
+            "migrate-file",
+            "rekey",
+            "decapsulate-contribution",
+            "combine-contributions",
+        ):
             auth(p)
             p.add_argument(
                 "--key-method",
@@ -134,11 +214,11 @@ def parser() -> Parser:
             p.add_argument("--key", type=Path, action="append", required=True)
         if cmd == "combine-contributions":
             p.add_argument("--contribution", type=Path, action="append", required=True)
-        if cmd in ("seal", "rekey", "decapsulate-contribution"):
+        if cmd in ("seal", "migrate-file", "rekey", "decapsulate-contribution"):
             p.add_argument("--to", type=Path, action="append", required=True)
             p.add_argument("--owner", type=Path, action="append")
             p.add_argument("--revocations", type=Path)
-        if cmd in ("seal", "rekey"):
+        if cmd in ("seal", "migrate-file", "rekey"):
             signer(p)
             suite(p)
             for opt in ("no-padding", "allow-expired", "i-understand-no-recovery", "stream"):
@@ -150,16 +230,17 @@ def parser() -> Parser:
     return root
 
 
-def _phrase(path: Path | None, creating: bool = False) -> str:
+def _phrase(path: Path | None, creating: bool = False, label: str = "Recipient passphrase") -> str:
     """Prompt without echo or read a bounded file. Cannot erase immutable strings."""
     if path:
         s = read(path, 16384, True).decode().removesuffix("\n").removesuffix("\r")
     else:
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
-            s = getpass.getpass("Passphrase: ")
+            ask = _dialog.get() or getpass.getpass
+            s = ask(label + " · choose a new value" if creating else label)
             if creating:
-                require(s == getpass.getpass("Repeat passphrase: "))
+                require(s == ask("Repeat " + label.lower()))
     require(0 < len(s) <= 4096)
     return s
 
@@ -173,7 +254,7 @@ def _signer(a: Arg) -> HybridSigningKey:
     """Load a private signing pair. Does not authorize the owner externally."""
     k = keystore.unlock(
         read(_path(a.sign, ".xsign"), private=True),
-        _phrase(a.sign_passphrase_file or a.passphrase_file),
+        _phrase(a.sign_passphrase_file or a.passphrase_file, label="Signing passphrase"),
     )
     if isinstance(k, HybridSigningKey):
         return k
@@ -230,7 +311,7 @@ def _new(a: Arg, owner: HybridSigningKey | None = None) -> None:
                 _provider(a), device_bound_only=a.device_bound_only, suite=suite
             )
         except Exception:
-            print(
+            _say(
                 "Passkey enrollment stopped. Use a compatible verified PRF provider. No fallback.",
                 file=sys.stderr,
             )
@@ -251,7 +332,7 @@ def _new(a: Arg, owner: HybridSigningKey | None = None) -> None:
     )
     _pair(base, len(bundle).to_bytes(2, "big") + bundle + secret, ".xsk", bundle, ".xpk")
     if owner is None:
-        print("Created signed public .xpk and private-use .xsk files.")
+        _say("Created signed public .xpk and private-use .xsk files.")
 
 
 def _member(a: Arg, method: str) -> Arg:
@@ -283,15 +364,15 @@ def _group(a: Arg) -> None:
     a.directory.mkdir(mode=0o700)
     try:
         for index, member in enumerate(planned, 1):
-            print(f"Create recipient {index} of {len(planned)}", file=sys.stderr)
+            _say(f"Create recipient {index} of {len(planned)}", file=sys.stderr)
             _new(member, owner)
     except BaseException:
-        print(
+        _say(
             "Enrollment incomplete. Do not use this directory. Previously created credentials may remain on your authenticator.",
             file=sys.stderr,
         )
         raise
-    print(
+    _say(
         f"Created {len(planned)} signed pairs. Share .xpk files only. Keep each .xsk separate. Every key is required."
     )
 
@@ -339,7 +420,7 @@ def _keys(a: Arg) -> list[HybridPrivateKey]:
             failed = True
     require(not failed and len(keys) == len(a.key))
     if any(expired for _, expired in keys):
-        print("Expired key material is being used for an existing packet.", file=sys.stderr)
+        _say("Expired key material is being used for an existing packet.", file=sys.stderr)
     return [k for k, _ in keys]
 
 
@@ -370,13 +451,13 @@ def _factor(a: Arg, creating: bool = False) -> str | None:
     if a.factor_file:
         return _phrase(a.factor_file)
     if a.passphrase:
-        return _phrase(a.passphrase_file, creating)
+        return _phrase(a.passphrase_file, creating, "Extra file passphrase")
     return None
 
 
 def _notice(a: Arg) -> None:
     """Require explicit batch acknowledgement. Cannot ensure backups exist."""
-    print(NOTICE, file=sys.stderr)
+    _say(NOTICE, file=sys.stderr)
     if not a.i_understand_no_recovery:
         require(sys.stdin.isatty() and input("Type YES to continue: ") == "YES")
 
@@ -418,11 +499,12 @@ def _seal(a: Arg, src: BinaryIO, dst: BinaryIO, phrase: str | None) -> None:
 
 def _info(f: HeaderInfo, verified: bool) -> None:
     """Report count and visible identifiers. No private-key diagnostics."""
-    print("Verified signatures" if verified else "Unverified metadata")
-    print(
-        f"All {f.recipient_count} recipient keys required. Suite {int(f.suite)}. Extra passphrase {'required' if f.flags & FACTOR else 'absent'}."
+    state = "Verified signatures" if verified else "Unverified metadata"
+    _say(
+        f"{state}. All {f.recipient_count} recipient keys required. Suite {int(f.suite)}. Extra passphrase {'required' if f.flags & FACTOR else 'absent'}."
     )
-    print("Signer", f.signer_fp.hex())
+    if _report.get() is None:
+        _say("Signer", f.signer_fp.hex())
 
 
 def _packet(a: Arg, src: BinaryIO, dst: BinaryIO | None) -> None:
@@ -464,7 +546,7 @@ def _packet(a: Arg, src: BinaryIO, dst: BinaryIO | None) -> None:
             )
         )
         return
-    phrase = _factor(a)
+    phrase = a.verified_factor if a.cmd == "migrate-file" else _factor(a)
     if a.cmd == "combine-contributions":
         require(not streaming and len(keys) == 1 and len(a.contribution) == f.recipient_count)
         dst.write(
@@ -495,15 +577,133 @@ def _packet(a: Arg, src: BinaryIO, dst: BinaryIO | None) -> None:
         decode(dst)
 
 
+def _migrate(a: Arg) -> None:
+    """Seal and compare before publishing. Temporary plaintext requires protected storage."""
+    with (
+        output(a.out) as dst,
+        source(a.packet) as original,
+        TemporaryFile() as stage,
+        TemporaryFile() as packet,
+        TemporaryFile() as result,
+    ):
+        if a.kind == "export":
+            require(not (a.old_identity or a.old_password or a.source_context))
+            src = original
+        else:
+            migration.convert(
+                original,
+                stage,
+                a.kind,
+                a.old_identity,
+                _phrase(None, label="Source passphrase") if a.old_password else None,
+                a.source_context.encode(),
+            )
+            stage.seek(0)
+            src = stage
+        digest = _digest(src, "sha256")
+        if a.digest_file:
+            require(
+                compare_digest(
+                    bytes.fromhex(read(a.digest_file, 256).decode("ascii").strip()), digest
+                )
+            )
+        phrase = _factor(a, True)
+        _seal(a, src, packet, phrase)
+        packet.seek(0)
+        a.trust = [_path(a.sign, ".xsign").with_suffix(".xverify")]
+        a.passphrase = False
+        a.factor_file = None
+        a.verified_factor = phrase
+        _packet(a, packet, result)
+        result.seek(0)
+        require(compare_digest(digest, _digest(result, "sha256")))
+        packet.seek(0)
+        copyfileobj(packet, dst, 65536)
+    _say("Verified the new packet against the source.")
+
+
 def _run(a: Arg) -> None:
     """Dispatch CLI operations through protected file I/O. No network trust lookup."""
     cmd = a.cmd
-    if cmd == "password":
+    if cmd == "gui":
+        from .gui import main as desktop
+
+        require(desktop() == 0)
+    elif cmd == "system":
+        _say(
+            "XSIAR 3.0.0.dev0",
+            platform.system(),
+            platform.machine(),
+            "Python",
+            platform.python_version(),
+        )
+    elif cmd == "demo":
+        keys = [generate_keypair() for _ in range(3)]
+        signer = generate_signing_key()
+        sealed = core.encrypt(b"demo", [k.public_key() for k in keys], signer=signer)
+        require(core.decrypt(sealed, keys[::-1], trusted_signers=[signer.public_key()]) == b"demo")
+        _say("Verified a disposable message with all three keys.")
+    elif cmd == "vault":
+        _say(
+            vault.run(
+                a.database,
+                str(a.action),
+                a.file,
+                a.index,
+                [_verify_key(path) for path in a.trust or []],
+                a.context.encode(),
+            )
+        )
+    elif cmd in ("hash", "sign", "verify-signature"):
+        with source(a.packet) as src:
+            digest = _digest(src, a.algorithm if cmd == "hash" else "sha512")
+        statement = b"XSIAR/v3/file-signature" + digest
+        if cmd == "hash":
+            _say(digest.hex())
+        elif cmd == "sign":
+            write(a.out, _signer(a).sign(statement))
+        else:
+            _verify_key(a.trust).verify(read(a.signature), statement)
+            _say("Both file signatures verified.")
+    elif cmd == "ssh-keygen":
+        from .ssh import create
+
+        private, public = create(_phrase(a.passphrase_file, True, "OpenSSH password"))
+        _pair(a.name, private, "", public, ".pub")
+    elif cmd == "ssh-add":
+        from io import BytesIO
+
+        from .ssh import add_local
+
+        with source(a.packet) as src:
+            require(src.seek(0, 2) <= 160000)
+            src.seek(0)
+            plain = BytesIO()
+            _packet(a, src, plain)
+            require(plain.tell() <= 65536)
+            add_local(plain.getvalue(), _phrase(None, label="OpenSSH password"), a.seconds)
+    elif cmd == "check":
+        with source(a.packet) as src, TemporaryFile() as verified:
+            _packet(a, src, verified)
+            if a.original:
+                verified.seek(0)
+                with source(a.original) as original:
+                    require(
+                        compare_digest(
+                            _digest(original, "sha256"),
+                            _digest(verified, "sha256"),
+                        )
+                    )
+        _say("Verified and matched the original." if a.original else "Verified with all keys.")
+    elif cmd == "migrate-file":
+        _notice(a)
+        _migrate(a)
+    elif cmd == "password":
         require(sys.stdout.isatty())
         require(
             (a.words is None and a.separator is None) or (a.words is not None and a.groups is None)
         )
-        print(
+        _say(
             generator.generate(
                 48 if a.length is None else a.length,
                 words=a.words,
@@ -517,7 +717,7 @@ def _run(a: Arg) -> None:
         signer = generate_signing_key()
         _pair(
             a.name,
-            keystore.lock(signer, _phrase(a.passphrase_file, True)),
+            keystore.lock(signer, _phrase(a.passphrase_file, True, "Signing passphrase")),
             ".xsign",
             signer.export_public(),
             ".xverify",
@@ -526,7 +726,7 @@ def _run(a: Arg) -> None:
         _new(a)
     elif cmd == "passkey-check":
         _private(a.name, a)
-        print("match")
+        _say("match")
     elif cmd == "revoke":
         signer = _signer(a)
         bundle = read_bundle(read(_path(a.name, ".xpk")), signer.public_key())
@@ -538,8 +738,8 @@ def _run(a: Arg) -> None:
         else:
             bundle = _parts(a.name)[0]
         if cmd == "key-info":
-            print("Fingerprint", bundle.fp.hex())
-            print(
+            _say("Fingerprint", bundle.fp.hex())
+            _say(
                 "Expires",
                 datetime.fromtimestamp(bundle.until, UTC).isoformat() if bundle.until else "never",
             )
@@ -563,7 +763,7 @@ def _run(a: Arg) -> None:
         with source(a.packet) as f:
             _packet(a, f, None)
     else:
-        if cmd in ("seal", "rekey"):
+        if cmd in ("seal", "migrate-file", "rekey"):
             _notice(a)
         with output(a.out) as out, source(a.packet) as f:
             if cmd == "seal":
@@ -574,7 +774,19 @@ def _run(a: Arg) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     """Return one error for all operational failures. Usage errors exit 2."""
-    args = parser().parse_args(argv)
+    values = list(sys.argv[1:] if argv is None else argv)
+    if values:
+        values[0] = {
+            "armour": "seal",
+            "unarmour": "unseal",
+            "encrypt": "seal",
+            "decrypt": "unseal",
+            "ssh-import": "migrate-file",
+            "ssh-export": "unseal",
+            "migrate": "migrate-file",
+            "fingerprint": "key-info",
+        }.get(values[0], values[0])
+    args = parser().parse_args(values)
     try:
         _run(args)
         return 0
