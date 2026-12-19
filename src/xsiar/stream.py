@@ -56,11 +56,18 @@ def seal_stream(
     suite: Suite = Suite.DEFAULT,
     pad: bool = True,
     context: bytes | None = None,
+    passphrase: str | None = None,
 ) -> None:
     """Encrypt a bounded file in chunks. Caller handles atomic publication."""
     c = _context(context)
     f, key = _prepare(
-        recipients, signer, suite, STREAM | (PADDED if pad else 0), _length(n, pad), False
+        recipients,
+        signer,
+        suite,
+        STREAM | (PADDED if pad else 0),
+        _length(n, pad),
+        False,
+        passphrase,
     )
     box = cipher(suite, key)
     dst.write(f.start)
@@ -143,12 +150,13 @@ def open_stream(
     *,
     trusted_signers: Sequence[HybridVerifyKey],
     context: bytes | None = None,
+    passphrase: str | None = None,
 ) -> None:
     """Verify immutable ciphertext then decrypt privately. Caller publishes only on success."""
     c = _context(context)
     with TemporaryFile() as snapshot:
         f = _authenticate(src, trusted_signers, c, snapshot)
-        box = cipher(f.info.suite, _open_key(f, keys))
+        box = cipher(f.info.suite, _open_key(f, keys, passphrase))
         snapshot.seek(0)
         left = f.info.ciphertext_len
         i = 0

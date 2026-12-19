@@ -1,0 +1,20 @@
+# Passkey identities
+
+A passkey authorizes re-deriving one recipient key. Registration creates a public descriptor. Keep it available and keep a separately verified signed public bundle. Each device must provide a repeatable PRF result after presence and verification. XSIAR checks the derived public key every time. It cannot retrieve, export or reset the authenticator credential. Losing the descriptor or the only credential can permanently prevent decryption.
+
+## Choose a provider
+
+| Environment | How to test |
+| --- | --- |
+| Windows, Apple, Linux desktop | Choose browser. A local browser with WebAuthn PRF and a compatible passkey manager is required. Try enrollment and passkey-check with disposable data first. |
+| Nearby phone | Use the browser's device picker if it forwards PRF. Never forward the localhost URL. |
+| USB CTAP2 security key | Install the fido2 extra. Use the fido2 method and connect only the intended device. It must support verified hmac-secret. |
+| NFC reader | Install the nfc extra, PC/SC drivers and a supported reader. Select fido2 with NFC. Physical compatibility remains unverified. |
+
+XSIAR runs a short-lived loopback page on a random port using the localhost RP. A secret in the URL fragment authorizes requests. The local browser, authenticator and host are trusted. The app checks user presence and verification flags and uses the PRF result locally. It does not operate a website login service or enroll a Google or Apple account. Register separate credentials at those sites. A synced provider may restore a passkey through its own account controls. That trust is outside XSIAR. Device-bound-only rejects the backup-eligible flag. It does not attest to a particular model, physical location or person. Do not treat similar devices or a familiar location as authentication.
+
+The PRF salt is SHA-256 of ASCII XSIAR/v3/passkey-salt followed by a 16-byte random key ID. HKDF-SHA512 with this ID as salt and XSIAR/v3/keygen as info expands 32 PRF bytes to 96 bytes. The first 64 bytes feed ML-KEM-1024 seed import, the rest X25519. Native cryptography 51.0.1 implements both. Never store or log PRF bytes. Python and JavaScript cannot guarantee complete erasure.
+
+## Physical acceptance procedure
+
+On each OS record the OS, browser, provider, firmware, transport and success or failure only. Never record the URL, identifiers, key material or PIN. Create a disposable device-bound identity, verify it after restarting, and open a disposable packet with every other required key. Check cancellation, wrong device and an unavailable PRF produce no output. Repeat on a separate synced test account and verify that device-bound-only refuses a backup-eligible credential. Never reset a working credential to test loss.

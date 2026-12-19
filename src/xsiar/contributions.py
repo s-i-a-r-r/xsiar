@@ -50,6 +50,7 @@ def combine_contributions(
     *,
     trusted_signers: Sequence[HybridVerifyKey],
     context: bytes | None = None,
+    passphrase: str | None = None,
 ) -> bytes:
     """Check all packet-bound contributions. Does not keep them secret from the combiner."""
     info = verify(packet, trusted_signers, context=context)
@@ -73,5 +74,5 @@ def combine_contributions(
             items[fp] = ChaCha20Poly1305(k).decrypt(head[-12:], blob[-48:], blob[:-48])
         except InvalidTag:
             fail()
-    payload_key = _committed(f, [items[fp] for fp in info.fingerprints])
+    payload_key = _committed(f, [items[fp] for fp in info.fingerprints], passphrase)
     return _payload(f, payload_key, body, _context(context))

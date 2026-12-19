@@ -13,6 +13,7 @@ from .errors import fail, require
 from .format import MAGIC, PADDED, RECORD, SIGNED, Frame, HeaderInfo, parse, parse_start
 from .kdf import schedule
 from .keys import HybridPrivateKey, HybridPublicKey
+from .keystore import factor, params
 from .sign import HybridSigningKey, HybridVerifyKey
 from .suites import Suite
 
@@ -39,6 +40,7 @@ def _prepare(
     flags: int,
     length: int,
     allow_unsigned: bool,
+    passphrase: str | None,
 ) -> tuple[Frame, bytes]:
     """Derive a fresh key from all recipients. Does not validate external trust policy."""
     require(isinstance(suite, Suite) and 2 <= len(recipients) <= 32)
@@ -46,6 +48,9 @@ def _prepare(
         _unsigned(allow_unsigned)
     else:
         flags |= SIGNED
+    p = params() if passphrase is not None else b""
+    if p:
+        flags |= 8
     ids = {pk.fingerprint(suite): pk for pk in recipients}
     require(len(ids) == len(recipients))
     fps = tuple(sorted(ids))
@@ -55,10 +60,11 @@ def _prepare(
         + bytes((flags, len(fps)))
         + token_bytes(12)
         + (signer.public_key().fingerprint() if signer else bytes(32))
+        + p
     )
     exchanges = [kem.encapsulate(ids[fp], prefix) for fp in fps]
     header = prefix + b"".join(fp + ct for fp, (ct, _) in zip(fps, exchanges, strict=True))
-    key, commit = schedule([s for _, s in exchanges], fps, header)
+    key, commit = schedule([s for _, s in exchanges], fps, header, factor(passphrase, p, True))
     return parse_start(header + commit + length.to_bytes(8, "big"), stream=bool(flags & 2)), key
 
 
@@ -80,7 +86,7 @@ def _check(
         _unsigned(allow)
 
 
-def _open_key(f: Frame, keys: Sequence[HybridPrivateKey]) -> bytes:
+def _open_key(f: Frame, keys: Sequence[HybridPrivateKey], passphrase: str | None) -> bytes:
     """Require every distinct key and commitment. No AEAD or fallback is attempted."""
     info = f.info
     require(len(keys) == info.recipient_count)
@@ -90,12 +96,14 @@ def _open_key(f: Frame, keys: Sequence[HybridPrivateKey]) -> bytes:
         kem.decapsulate(by_id[fp], f.prefix, ct)
         for fp, ct in zip(info.fingerprints, f.exchanges, strict=True)
     ]
-    return _committed(f, secrets)
+    return _committed(f, secrets, passphrase)
 
 
-def _committed(f: Frame, secrets: list[bytes]) -> bytes:
+def _committed(f: Frame, secrets: list[bytes], passphrase: str | None) -> bytes:
     """Bind all contributions to the signed header. Does not decrypt."""
-    key, commit = schedule(secrets, f.info.fingerprints, f.header)
+    key, commit = schedule(
+        secrets, f.info.fingerprints, f.header, factor(passphrase, f.prefix[57:])
+    )
     require(compare_digest(commit, f.commitment))
     return key
 
@@ -109,6 +117,7 @@ def _seal(
     pad: bool,
     allow_unsigned: bool,
     record: bool,
+    passphrase: str | None,
 ) -> bytes:
     """Authenticate one profile. Does not manage key lifetimes."""
     require(isinstance(data, bytes) and len(data) <= LIMIT)
@@ -121,6 +130,7 @@ def _seal(
         (PADDED if pad else 0) | (RECORD if record else 0),
         len(inner) + 16,
         allow_unsigned,
+        passphrase,
     )
     body = cipher(suite, key).encrypt(f.info.nonce, inner, f.header + c)
     sig = signer.sign(_statement(f.start, body, c)) if signer else b""
@@ -136,9 +146,10 @@ def encrypt(
     context: bytes | None = None,
     pad: bool = True,
     allow_unsigned: bool = False,
+    passphrase: str | None = None,
 ) -> bytes:
     """Seal to all public keys. Trust their source independently."""
-    return _seal(data, recipients, signer, suite, context, pad, allow_unsigned, False)
+    return _seal(data, recipients, signer, suite, context, pad, allow_unsigned, False, passphrase)
 
 
 def encrypt_record(
@@ -149,9 +160,10 @@ def encrypt_record(
     signer: HybridSigningKey,
     suite: Suite = Suite.DEFAULT,
     pad: bool = True,
+    passphrase: str | None = None,
 ) -> bytes:
     """Bind a field to a nonempty external identity. Does not prevent database rollback."""
-    return _seal(data, recipients, signer, suite, context, pad, False, True)
+    return _seal(data, recipients, signer, suite, context, pad, False, True, passphrase)
 
 
 def inspect(packet: bytes) -> HeaderInfo:
@@ -189,6 +201,7 @@ def _decrypt(
     context: bytes | None,
     allow: bool,
     record: bool,
+    passphrase: str | None,
 ) -> bytes:
     """Validate the selected profile. Does not hide local device interactions."""
     try:
@@ -196,7 +209,7 @@ def _decrypt(
         c = _context(context, record)
         _check(f, sig, trust, _statement(f.start, body, c), allow)
         require(bool(f.info.flags & RECORD) == record)
-        return _payload(f, _open_key(f, keys), body, c)
+        return _payload(f, _open_key(f, keys, passphrase), body, c)
     except (AttributeError, ValueError, TypeError):
         fail()
 
@@ -208,9 +221,10 @@ def decrypt(
     trusted_signers: Sequence[HybridVerifyKey],
     context: bytes | None = None,
     allow_unsigned: bool = False,
+    passphrase: str | None = None,
 ) -> bytes:
     """Open only with every key. Does not accept records or infer a trusted signer."""
-    return _decrypt(packet, keys, trusted_signers, context, allow_unsigned, False)
+    return _decrypt(packet, keys, trusted_signers, context, allow_unsigned, False, passphrase)
 
 
 def decrypt_record(
@@ -219,6 +233,7 @@ def decrypt_record(
     *,
     trusted_signers: Sequence[HybridVerifyKey],
     context: bytes,
+    passphrase: str | None = None,
 ) -> bytes:
     """Authenticate an expected record. Does not infer tenant or version."""
-    return _decrypt(packet, keys, trusted_signers, context, False, True)
+    return _decrypt(packet, keys, trusted_signers, context, False, True, passphrase)
