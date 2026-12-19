@@ -22,6 +22,8 @@ xsiar unseal example.xs3 copy.txt --key alice.xsk --key bob.xsk --trust owner.xv
 
 Compare copy.txt to the original. The signing owner certifies both recipients in this example. In a real group, store private keys separately. Exchange only signed public bundles and authenticated verification keys. Use [passkeys](docs/PASSKEYS.md) where a compatible provider supports PRF.
 
+For three passkeys in one session, use `xsiar enroll-group team` after creating the signer. Read the [three-key example](docs/KEY_MANAGEMENT.md#three-keys-in-one-session) to mix browser, software and hardware passkey methods or set different expiry times. Generate a new local password using `xsiar password --words 16` in a private terminal.
+
 ## What is protected
 
 | Property | How it works |

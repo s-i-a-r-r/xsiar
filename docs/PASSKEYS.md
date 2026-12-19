@@ -18,3 +18,5 @@ The PRF salt is SHA-256 of ASCII XSIAR/v3/passkey-salt followed by a 16-byte ran
 ## Physical acceptance procedure
 
 On each OS record the OS, browser, provider, firmware, transport and success or failure only. Never record the URL, identifiers, key material or PIN. Create a disposable device-bound identity, verify it after restarting, and open a disposable packet with every other required key. Check cancellation, wrong device and an unavailable PRF produce no output. Repeat on a separate synced test account and verify that device-bound-only refuses a backup-eligible credential. Never reset a working credential to test loss.
+
+For a three-key setup see [Three keys in one session](KEY_MANAGEMENT.md#three-keys-in-one-session). Each registration uses a fresh key ID. Choose separate authenticators or accounts if you need independent custody. Device-bound policy is checked at enrollment and every derivation. A lost device-bound credential permanently prevents opening all packets that require it.

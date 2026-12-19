@@ -7,6 +7,8 @@ on:
       - 'pyproject.toml'
       - 'wheels.lock'
       - 'rust/**'
+      - 'src/**'
+      - 'tools/differential.py'
       - 'Cargo.*'
   pull_request:
   workflow_dispatch:

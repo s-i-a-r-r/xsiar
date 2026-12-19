@@ -13,19 +13,20 @@ from time import time
 from typing import BinaryIO, Never
 
 from . import api as core
-from . import keystore, legacy, passkeys, stream
+from . import generator, keystore, legacy, passkeys, stream
 from .aead import LIMIT, padded_size
 from .contributions import combine_contributions, contribute
 from .errors import XsiarError, fail, require
 from .files import output, read, source, write
 from .format import FACTOR, MAX_OVERHEAD, STREAM, HeaderInfo
 from .keys import HybridPrivateKey, HybridPublicKey, generate_keypair
-from .lifecycle import DURATIONS, Bundle, issue, read_bundle, revocations, revoke
+from .lifecycle import DURATIONS, Bundle, expiry, issue, read_bundle, revocations, revoke
 from .sign import HybridSigningKey, HybridVerifyKey, generate_signing_key
 from .suites import Suite
 
 NOTICE = "No recovery. Every recipient key and any extra passphrase are required. Losing one permanently loses the data."
 Arg = argparse.Namespace
+METHODS = ("browser", "browser-bound", "fido2", "fido2-bound", "nfc", "nfc-bound", "software")
 
 
 class Parser(argparse.ArgumentParser):
@@ -66,6 +67,21 @@ def parser() -> Parser:
         """Select an explicit suite. No downgrade negotiation."""
         p.add_argument("--suite", choices=("chacha", "aes256"), default="chacha")
 
+    g = add("password")
+    count = g.add_mutually_exclusive_group()
+    count.add_argument("--length", type=int, help="15 to 1024 characters. Default 48.")
+    count.add_argument("--words", type=int, help="8 to 64 random words")
+    g.add_argument("--separator", choices=tuple(generator.SEPARATORS))
+    g.add_argument("--groups", nargs="+", choices=tuple(generator.GROUPS))
+    g = add("enroll-group", "directory")
+    suite(g)
+    signer(g)
+    g.add_argument(
+        "--member",
+        action="append",
+        help="Repeat METHOD@EXPIRY per holder. Default is three browser passkeys. Methods include "
+        + ", ".join(METHODS),
+    )
     password(add("sign-keygen", "name"))
     for name in ("keygen", "passkey-keygen", "rotate"):
         g = add(name, "name")
@@ -109,6 +125,12 @@ def parser() -> Parser:
             p.add_argument("--factor-file", type=Path)
         if cmd in ("unseal", "rekey", "decapsulate-contribution", "combine-contributions"):
             auth(p)
+            p.add_argument(
+                "--key-method",
+                choices=METHODS,
+                action="append",
+                help="Repeat in the same order as --key for a mixed group",
+            )
             p.add_argument("--key", type=Path, action="append", required=True)
         if cmd == "combine-contributions":
             p.add_argument("--contribution", type=Path, action="append", required=True)
@@ -192,9 +214,9 @@ def _suite(a: Arg) -> Suite:
     return Suite.AES256 if a.suite == "aes256" else Suite.CHACHA
 
 
-def _new(a: Arg) -> None:
+def _new(a: Arg, owner: HybridSigningKey | None = None) -> None:
     """Create or rotate a signed recipient. Does not replace older key files."""
-    signer = _signer(a)
+    signer = owner or _signer(a)
     previous = (
         read_bundle(read(_path(a.name, ".xpk")), signer.public_key()) if a.cmd == "rotate" else None
     )
@@ -228,7 +250,50 @@ def _new(a: Arg) -> None:
         previous=previous,
     )
     _pair(base, len(bundle).to_bytes(2, "big") + bundle + secret, ".xsk", bundle, ".xpk")
-    print("Created signed public .xpk and private-use .xsk files.")
+    if owner is None:
+        print("Created signed public .xpk and private-use .xsk files.")
+
+
+def _member(a: Arg, method: str) -> Arg:
+    """Choose one explicit local client. Cannot attest to physical separation."""
+    require(method in METHODS)
+    member = Arg(**vars(a))
+    member.method = "browser" if method.startswith("browser") else "fido2"
+    member.nfc = method.startswith("nfc")
+    member.device_bound_only = method.endswith("-bound") or getattr(a, "device_bound_only", False)
+    return member
+
+
+def _group(a: Arg) -> None:
+    """Enroll independent holders in a fresh directory. Cannot undo external registrations."""
+    specs = a.member or ["browser@never"] * 3
+    require(2 <= len(specs) <= 32 and not os.path.lexists(a.directory))
+    planned = []
+    for index, spec in enumerate(specs, 1):
+        provider, _, duration = spec.partition("@")
+        member = _member(a, provider)
+        member.expires = duration if "@" in spec else "never"
+        expiry(member.expires, int(time()))
+        member.cmd = "keygen" if provider == "software" else "passkey-keygen"
+        member.name = a.directory / f"holder-{index:02d}"
+        member.passphrase_file = None
+        planned.append(member)
+    a.passphrase_file = None
+    owner = _signer(a)
+    a.directory.mkdir(mode=0o700)
+    try:
+        for index, member in enumerate(planned, 1):
+            print(f"Create recipient {index} of {len(planned)}", file=sys.stderr)
+            _new(member, owner)
+    except BaseException:
+        print(
+            "Enrollment incomplete. Do not use this directory. Previously created credentials may remain on your authenticator.",
+            file=sys.stderr,
+        )
+        raise
+    print(
+        f"Created {len(planned)} signed pairs. Share .xpk files only. Keep each .xsk separate. Every key is required."
+    )
 
 
 def _parts(path: Path) -> tuple[Bundle, bytes]:
@@ -241,6 +306,7 @@ def _parts(path: Path) -> tuple[Bundle, bytes]:
 def _private(path: Path, a: Arg) -> tuple[HybridPrivateKey, bool]:
     """Unlock one identity and compare public halves. No individual diagnostics."""
     b, data = _parts(path)
+    require(getattr(a, "expect_device", b.kind == 2) == (b.kind == 2))
     if b.kind == 2:
         require(b.key_id == data[20:36] and b.suite.wire() == data[17:19])
         key = passkeys.derive_key(data, _provider(a), device_bound_only=a.device_bound_only)
@@ -259,9 +325,16 @@ def _keys(a: Arg) -> list[HybridPrivateKey]:
     require(1 <= len(a.key) <= 32)
     keys = []
     failed = False
-    for path in a.key:
+    methods = getattr(a, "key_method", None)
+    require(not methods or (len(methods) == len(a.key) and not a.nfc))
+    for index, path in enumerate(a.key):
         try:
-            keys.append(_private(path, a))
+            client = a
+            if methods:
+                method = methods[index]
+                client = _member(a, method)
+                client.expect_device = method != "software"
+            keys.append(_private(path, client))
         except Exception:
             failed = True
     require(not failed and len(keys) == len(a.key))
@@ -425,7 +498,22 @@ def _packet(a: Arg, src: BinaryIO, dst: BinaryIO | None) -> None:
 def _run(a: Arg) -> None:
     """Dispatch CLI operations through protected file I/O. No network trust lookup."""
     cmd = a.cmd
-    if cmd == "sign-keygen":
+    if cmd == "password":
+        require(sys.stdout.isatty())
+        require(
+            (a.words is None and a.separator is None) or (a.words is not None and a.groups is None)
+        )
+        print(
+            generator.generate(
+                48 if a.length is None else a.length,
+                words=a.words,
+                separator=a.separator or "hyphen",
+                groups=a.groups or tuple(generator.GROUPS),
+            )
+        )
+    elif cmd == "enroll-group":
+        _group(a)
+    elif cmd == "sign-keygen":
         signer = generate_signing_key()
         _pair(
             a.name,
