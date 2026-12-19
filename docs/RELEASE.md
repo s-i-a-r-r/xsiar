@@ -31,3 +31,9 @@ The last command freezes the installed package and runs an offline smoke test. I
 7. On a real release, verify all five wheels, source archive, checksums, publisher attestations and clean installs from the target index. Publish native builds only after platform-specific validation. Retain old reader versions and immutable tags for migration.
 
 Current gaps are listed in [validation](VALIDATION.md). No release approval is implied by this checklist.
+
+## Distribution checks
+
+The wheel job checks target tags, metadata, packaged Python and desktop files, the native extension, the CycloneDX inventory and every RECORD digest against the checkout. The source job checks the source metadata, Cargo lock, application entry points and PyPI description. A separate read-only job checks the entire stable set before the publishing job receives an identity token. The publisher downloads the products again and checks the six files against SHA256SUMS before uploading. These checks establish internal consistency. Independent signing, reproducible builds, trusted builders and human review remain separate requirements.
+
+For local checks, use `python tools/distribution.py wheelhouse wheel` with a single supported wheel or `python tools/distribution.py source-only source` with a single source archive. The release mode requires a stable version and the full matrix. Development builds fail this mode by design.

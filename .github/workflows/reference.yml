@@ -54,9 +54,13 @@ jobs:
           python tools/node_check.py
           bandit -r src -q
           pip-audit -r requirements.lock --no-deps --disable-pip
+          pip-audit -r desktop.lock --no-deps --disable-pip
           python -m playwright install --with-deps --only-shell chromium
           python tools/browser_check.py
           python -m build --no-isolation
+          mkdir source-only
+          cp dist/*.tar.gz source-only/
+          python tools/distribution.py source-only source
   nightly:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest

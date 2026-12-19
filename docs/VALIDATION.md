@@ -13,3 +13,9 @@ The v3 development build is for disposable data. No independent audit, hardware 
 | Packaging | A headless Linux application smoke test passed. A wheel built twice on one host matched after normalization. Different build hosts produced different digests. Signing and reproducibility are separate release checks. |
 
 [Live checks](https://github.com/s-i-a-r-r/xsiar/actions) · [Test fixtures](../tests/vectors/README.md) · [Review notes](SELF_REVIEW.md) · [Disclosure](../SECURITY.md)
+
+## Internal release review, 20 December 2026
+
+The dependency register continues to block production. The Rust advisory scan also reported [RUSTSEC-2026-0173](https://rustsec.org/advisories/RUSTSEC-2026-0173) for the unmaintained proc-macro-error2 2.0.1. The all-target dependency tree reaches it through hax-lib-macros. It did not appear in the active Linux target tree. Track the upstream dependency and repeat the review on each supported target. This is a maintenance warning. It does not establish a vulnerability in XSIAR.
+
+The release workflow now verifies the contents of distributions and compares checksums in the publisher job. The desktop lock is included in dependency scanning. See the [distribution checks](RELEASE.md#distribution-checks) and the live workflow results before relying on a particular build.
