@@ -1,20 +1,19 @@
 """Signed streams. Use private staging for output until the call succeeds."""
 
+import warnings
 from collections.abc import Sequence
 from hashlib import sha256, sha512
 from tempfile import TemporaryFile
 from typing import BinaryIO
 
-from cryptography.exceptions import InvalidTag
-
-from .aead import CHUNK, cipher, pad_data, padded_size, unpad
-from .core import _check, _context, _open_key, _prepare
+from . import _native
+from .aead import CHUNK, pad_data, padded_size, unpad
+from .core import _check, _context
 from .errors import fail, require
 from .format import (
     ENTRY,
     PADDED,
     SIGNED,
-    STREAM,
     Frame,
     HeaderInfo,
     parse_start,
@@ -24,11 +23,6 @@ from .format import (
 from .keys import HybridPrivateKey, HybridPublicKey
 from .sign import SIG_LEN, HybridSigningKey, HybridVerifyKey
 from .suites import Suite
-
-
-def _nonce(f: Frame, i: int) -> bytes:
-    """Separate chunk nonces within one packet. Does not permit key reuse."""
-    return (int.from_bytes(f.info.nonce, "big") ^ i).to_bytes(12, "big")
 
 
 def _read(src: BinaryIO, n: int) -> bytes:
@@ -60,19 +54,23 @@ def seal_stream(
 ) -> None:
     """Encrypt a bounded file in chunks. Caller handles atomic publication."""
     c = _context(context)
-    f, key = _prepare(
-        recipients,
-        signer,
-        suite,
-        STREAM | (PADDED if pad else 0),
-        _length(n, pad),
-        False,
-        passphrase,
-    )
-    box = cipher(suite, key)
-    dst.write(f.start)
-    h = sha512(f.start)
-    i = 0
+    if passphrase is not None and len(passphrase) < 15:
+        warnings.warn(
+            "Short passphrase. Use at least 15 random characters.", UserWarning, stacklevel=2
+        )
+    try:
+        start, box = _native.Chunks.begin(
+            [k.export_public() for k in recipients],
+            _native.Signer(signer._d.private_bytes_raw() + signer._e.private_bytes_raw()),
+            (suite.value, pad),
+            c,
+            passphrase,
+            _length(n, pad),
+        )
+    except (ValueError, OverflowError):
+        fail()
+    dst.write(start)
+    h = sha512(start)
     remaining = n
     while True:
         if remaining >= CHUNK:
@@ -86,11 +84,13 @@ def seal_stream(
                 block = pad_data(block, True)
             block, tail = block[:CHUNK], block[CHUNK:]
             last = not tail
-        for part, final in ((block, last), (tail, True)) if tail else ((block, last),):
-            ct = box.encrypt(_nonce(f, i), part, f.header + c + bytes([final]))
+        for part, _final in ((block, last), (tail, True)) if tail else ((block, last),):
+            try:
+                ct = box.step(part)
+            except ValueError:
+                fail()
             dst.write(ct)
             h.update(ct)
-            i += 1
         if last or tail:
             break
     require(not src.read(1))
@@ -119,7 +119,7 @@ def inspect_stream(src: BinaryIO) -> HeaderInfo:
 
 def _authenticate(
     src: BinaryIO, trust: Sequence[HybridVerifyKey], c: bytes, copy: BinaryIO | None
-) -> Frame:
+) -> tuple[Frame, bytes, bytes]:
     """Verify an entire stream before any decapsulation. Does not check AEAD."""
     f = _frame(src)
     h = sha512(f.start)
@@ -133,14 +133,14 @@ def _authenticate(
     h.update(sha256(c).digest())
     sig = trailer(src.read(SIG_LEN + 3), f.info.flags)
     _check(f, sig, trust, b"XSIAR/v3/sig" + h.digest(), False)
-    return f
+    return f, sig, h.digest()
 
 
 def verify_stream(
     src: BinaryIO, trust: Sequence[HybridVerifyKey], *, context: bytes | None = None
 ) -> HeaderInfo:
     """Verify both signatures. Does not release plaintext."""
-    return _authenticate(src, trust, _context(context), None).info
+    return _authenticate(src, trust, _context(context), None)[0].info
 
 
 def open_stream(
@@ -155,18 +155,30 @@ def open_stream(
     """Verify immutable ciphertext then decrypt privately. Caller publishes only on success."""
     c = _context(context)
     with TemporaryFile() as snapshot:
-        f = _authenticate(src, trusted_signers, c, snapshot)
-        box = cipher(f.info.suite, _open_key(f, keys, passphrase))
+        f, sig, digest = _authenticate(src, trusted_signers, c, snapshot)
+        try:
+            handles = [
+                _native.Recipient(k._m.private_bytes_raw() + k._x.private_bytes_raw()) for k in keys
+            ]
+            box = _native.Chunks.verified(
+                f.start,
+                handles,
+                [pk.export_public() for pk in trusted_signers],
+                c,
+                passphrase,
+                (sig, digest),
+            )
+        except (ValueError, AttributeError, TypeError):
+            fail()
         snapshot.seek(0)
         left = f.info.ciphertext_len
-        i = 0
         pending = b""
         while left:
             ct = _read(snapshot, min(CHUNK + 16, left))
             left -= len(ct)
             try:
-                block = box.decrypt(_nonce(f, i), ct, f.header + c + bytes([left == 0]))
-            except InvalidTag:
+                block = box.step(ct)
+            except ValueError:
                 fail()
             if not left and f.info.flags & PADDED:
                 block = unpad(pending + block, True)
@@ -174,4 +186,3 @@ def open_stream(
                 pending = block
             else:
                 dst.write(block)
-            i += 1

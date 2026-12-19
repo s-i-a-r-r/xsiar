@@ -25,3 +25,36 @@ def open(
     password: str | None,
 ) -> bytes: ...
 def bundle(raw: bytes) -> None: ...
+
+class Chunks:
+    @staticmethod
+    def begin(
+        recipients: list[bytes],
+        signer: Signer,
+        mode: tuple[int, bool],
+        context: bytes,
+        password: str | None,
+        length: int,
+    ) -> tuple[bytes, Chunks]: ...
+    @staticmethod
+    def verified(
+        start: bytes,
+        keys: list[Recipient],
+        trusted: list[bytes],
+        context: bytes,
+        password: str | None,
+        proof: tuple[bytes, bytes],
+    ) -> Chunks: ...
+    def step(self, data: bytes) -> bytes: ...
+
+def contribute(
+    packet: bytes, k: Recipient, dest: bytes, trust: list[bytes], context: bytes
+) -> bytes: ...
+def combine(
+    packet: bytes,
+    blobs: list[bytes],
+    k: Recipient,
+    trust: list[bytes],
+    context: bytes,
+    password: str | None,
+) -> bytes: ...

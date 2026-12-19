@@ -348,37 +348,8 @@ pub fn seal(
     } else {
         data
     };
-    let flags = u8::from(opt.record)
-        + 4 * u8::from(signer.is_some())
-        + 8 * u8::from(opt.password.is_some())
-        + 16 * u8::from(opt.pad);
-    let mut header = MAGIC.to_vec();
-    header.extend_from_slice(&opt.suite.to_be_bytes());
-    header.extend_from_slice(&[flags, keys.len() as u8]);
-    let nonce = random::<12>()?;
-    header.extend_from_slice(&nonce);
-    let signer_id = if let Some(s) = signer {
-        hash(&s.public()?)
-    } else {
-        [0; 32]
-    };
-    header.extend_from_slice(&signer_id);
-    if opt.password.is_some() {
-        header.extend_from_slice(&random::<16>()?);
-        header.extend_from_slice(&[0, 1, 0, 0, 3, 4, 0]);
-    }
-    let pos = header.len();
-    let mut ordered: Vec<_> = keys.iter().map(|pk| (fp(opt.suite, pk), pk)).collect();
-    ordered.sort_by_key(|x| x.0);
-    ensure(ordered.windows(2).all(|a| a[0].0 != a[1].0))?;
-    let mut secrets = Vec::with_capacity(ordered.len());
-    for (id, pk) in ordered {
-        let (ct, z) = encapsulate(&header[..pos], pk)?;
-        header.extend_from_slice(&id);
-        header.extend_from_slice(&ct);
-        secrets.push(z);
-    }
-    let (key, commit) = schedule(&secrets, &header, opt.password)?;
+    let (mut header, key, commit) = prepare(keys, signer, opt, false)?;
+    let nonce = arr::<12>(&header[13..25])?;
     let body = crypt(
         opt.suite,
         &key,
@@ -411,30 +382,13 @@ pub fn open(
 ) -> R<Vec<u8>> {
     let f = verify(packet, trusted, context, unsigned)?;
     ensure((f.flags & 1 != 0) == record && (!record || f.flags & 4 != 0) && f.count == keys.len())?;
-    let mut ordered = Vec::with_capacity(f.count);
-    for k in keys {
-        let pk = k.public()?;
-        ordered.push((fp(f.suite, &pk), pk, k));
-    }
-    ordered.sort_by_key(|x| x.0);
-    let entries = f.header[f.prefix.len()..].as_chunks::<1632>().0.iter();
-    ensure(
-        entries
-            .clone()
-            .zip(&ordered)
-            .all(|(r, (id, _, _))| &r[..32] == id),
-    )?;
-    let mut secrets = Vec::with_capacity(f.count);
-    for (r, (_, pk, k)) in entries.zip(ordered) {
-        secrets.push(decapsulate(f.prefix, k, &pk, &r[32..])?);
-    }
-    let (key, commit) = schedule(&secrets, f.header, password)?;
-    ensure(bool::from(
-        commit.ct_eq(&f.start[f.header.len()..f.header.len() + 32]),
-    ))?;
+    let key = opening_key(&f, keys, password)?;
+    payload(&f, &key, context)
+}
+fn payload(f: &Frame<'_>, key: &Secret<32>, context: &[u8]) -> R<Vec<u8>> {
     let mut msg = Zeroizing::new(crypt(
         f.suite,
-        &key,
+        key,
         &f.prefix[13..25],
         f.body,
         &[f.header, context].concat(),
@@ -478,6 +432,283 @@ pub fn parse_bundle(data: &[u8]) -> R<()> {
     ensure(fp(suite, &body[108..1708]) == body[76..108] && body[44..76] != body[76..108])?;
     let m = ml::MlKem1024PublicKey::try_from(&body[108..1676]).map_err(|_| Error)?;
     ensure(ml::validate_public_key(&m) && canonical(&arr(&body[1676..1708])?))
+}
+
+fn prepare(
+    keys: &[Vec<u8>],
+    signer: Option<&SignerKey>,
+    opt: &Options<'_>,
+    stream: bool,
+) -> R<(Vec<u8>, Secret<32>, Id)> {
+    let flags = u8::from(opt.record)
+        + 2 * u8::from(stream)
+        + 4 * u8::from(signer.is_some())
+        + 8 * u8::from(opt.password.is_some())
+        + 16 * u8::from(opt.pad);
+    let mut header = MAGIC.to_vec();
+    header.extend_from_slice(&opt.suite.to_be_bytes());
+    header.extend_from_slice(&[flags, keys.len() as u8]);
+    let nonce = random::<12>()?;
+    header.extend_from_slice(&nonce);
+    let signer_id = if let Some(s) = signer {
+        hash(&s.public()?)
+    } else {
+        [0; 32]
+    };
+    header.extend_from_slice(&signer_id);
+    if opt.password.is_some() {
+        header.extend_from_slice(&random::<16>()?);
+        header.extend_from_slice(&[0, 1, 0, 0, 3, 4, 0]);
+    }
+    let pos = header.len();
+    let mut ordered: Vec<_> = keys.iter().map(|pk| (fp(opt.suite, pk), pk)).collect();
+    ordered.sort_by_key(|x| x.0);
+    ensure(ordered.windows(2).all(|a| a[0].0 != a[1].0))?;
+    let mut secrets = Vec::with_capacity(ordered.len());
+    for (id, pk) in ordered {
+        let (ct, z) = encapsulate(&header[..pos], pk)?;
+        header.extend_from_slice(&id);
+        header.extend_from_slice(&ct);
+        secrets.push(z);
+    }
+    let (key, commit) = schedule(&secrets, &header, opt.password)?;
+    Ok((header, key, commit))
+}
+fn opening_key(f: &Frame<'_>, keys: &[&Identity], password: Option<&str>) -> R<Secret<32>> {
+    let mut ordered = Vec::with_capacity(f.count);
+    for k in keys {
+        let pk = k.public()?;
+        ordered.push((fp(f.suite, &pk), pk, k));
+    }
+    ordered.sort_by_key(|x| x.0);
+    let entries = f.header[f.prefix.len()..].as_chunks::<1632>().0.iter();
+    ensure(
+        entries
+            .clone()
+            .zip(&ordered)
+            .all(|(r, (id, _, _))| &r[..32] == id),
+    )?;
+    let mut secrets = Vec::with_capacity(f.count);
+    for (r, (_, pk, k)) in entries.zip(ordered) {
+        secrets.push(decapsulate(f.prefix, k, &pk, &r[32..])?);
+    }
+    let (key, commit) = schedule(&secrets, f.header, password)?;
+    ensure(bool::from(
+        commit.ct_eq(&f.start[f.header.len()..f.header.len() + 32]),
+    ))?;
+    Ok(key)
+}
+/// Sequential cryptographic state. The caller stages ciphertext and authenticates
+/// the signed transcript before opening. This state never returns the payload key.
+pub struct Chunks {
+    key: Secret<32>,
+    suite: u16,
+    nonce: [u8; 12],
+    counter: u64,
+    aad: Vec<u8>,
+    remaining: u64,
+    opening: bool,
+}
+impl Chunks {
+    fn make(key: Secret<32>, header: &[u8], context: &[u8], len: u64, opening: bool) -> R<Self> {
+        ensure((16..=65552u64 * (1 << 32)).contains(&len) && context.len() <= 65536)?;
+        Ok(Self {
+            key,
+            suite: u16::from_be_bytes(arr(&header[9..11])?),
+            nonce: arr(&header[13..25])?,
+            counter: 0,
+            aad: [header, context, &[0]].concat(),
+            remaining: len,
+            opening,
+        })
+    }
+    /// Create the signed-stream header. The caller signs after the final block.
+    pub fn begin(
+        keys: &[Vec<u8>],
+        signer: &SignerKey,
+        opt: &Options<'_>,
+        len: u64,
+    ) -> R<(Vec<u8>, Self)> {
+        ensure(
+            !opt.record
+                && !opt.unsigned
+                && (2..=32).contains(&keys.len())
+                && matches!(opt.suite, 1 | 2),
+        )?;
+        let (mut header, key, commit) = prepare(keys, Some(signer), opt, true)?;
+        let state = Self::make(key, &header, opt.context, len, false)?;
+        header.extend_from_slice(&commit);
+        header.extend_from_slice(&len.to_be_bytes());
+        Ok((header, state))
+    }
+    /// Authenticate the signature of a caller-computed transcript, then derive the stream key.
+    /// The file adapter must supply an immutable snapshot and its exact digest.
+    pub fn verified(
+        start: &[u8],
+        identities: &[&Identity],
+        trusted: &[Vec<u8>],
+        context: &[u8],
+        pw: Option<&str>,
+        signature: &[u8],
+        digest: &[u8],
+    ) -> R<Self> {
+        ensure(
+            start.len() >= 57
+                && start.starts_with(MAGIC)
+                && start[11] & 7 == 6
+                && start[11] < 32
+                && digest.len() == 64,
+        )?;
+        let count = usize::from(start[12]);
+        let suite = u16::from_be_bytes(arr(&start[9..11])?);
+        let pos = if start[11] & 8 != 0 { 80 } else { 57 };
+        let end = pos + 1632 * count;
+        ensure(
+            (2..=32).contains(&count)
+                && identities.len() == count
+                && matches!(suite, 1 | 2)
+                && start.len() == end + 40,
+        )?;
+        if pos == 80 {
+            ensure(
+                (65536..=262144).contains(&u32::from_be_bytes(arr(&start[73..77])?))
+                    && (3..=6).contains(&start[77])
+                    && (4..=8).contains(&start[78])
+                    && start[79] == 0,
+            )?;
+        }
+        for i in 1..count {
+            let at = pos + i * 1632;
+            ensure(start[at - 1632..at - 1600] < start[at..at + 32])?;
+        }
+        let pk = trusted
+            .iter()
+            .find(|pk| hash(pk) == start[25..57])
+            .ok_or(Error)?;
+        verify_pair(pk, &[b"XSIAR/v3/sig", digest].concat(), signature)?;
+        let frame = Frame {
+            suite,
+            count,
+            flags: start[11],
+            prefix: &start[..pos],
+            header: &start[..end],
+            start,
+            body: &[],
+            sig: signature,
+        };
+        let key = opening_key(&frame, identities, pw)?;
+        Self::make(
+            key,
+            frame.header,
+            context,
+            u64::from_be_bytes(arr(&start[end + 32..])?),
+            true,
+        )
+    }
+    /// Process the next block once. Block order is internal, including the final flag.
+    pub fn step(&mut self, data: &[u8]) -> R<Vec<u8>> {
+        let length = self.remaining.min(65552);
+        ensure(length >= 16 && data.len() as u64 == length - if self.opening { 0 } else { 16 })?;
+        self.remaining -= length;
+        let n = (u128::from_be_bytes(
+            [&[0; 4][..], &self.nonce]
+                .concat()
+                .try_into()
+                .map_err(|_| Error)?,
+        ) ^ u128::from(self.counter))
+        .to_be_bytes();
+        self.counter += 1;
+        *self.aad.last_mut().ok_or(Error)? = u8::from(self.remaining == 0);
+        let result = crypt(
+            self.suite,
+            &self.key,
+            &n[4..],
+            data,
+            &self.aad,
+            self.opening,
+        );
+        if result.is_err() {
+            self.remaining = 0;
+        }
+        result
+    }
+}
+
+/// Export one contribution to an independently authenticated combiner.
+/// This requires a signed small file. No private identity is exported.
+pub fn contribute(
+    packet: &[u8],
+    sk: &Identity,
+    destination: &[u8],
+    trusted: &[Vec<u8>],
+    context: &[u8],
+) -> R<Vec<u8>> {
+    let f = verify(packet, trusted, context, false)?;
+    ensure(f.flags & 3 == 0 && destination.len() == 1600)?;
+    let pk = sk.public()?;
+    let id = fp(f.suite, &pk);
+    let r = f.header[f.prefix.len()..]
+        .as_chunks::<1632>()
+        .0
+        .iter()
+        .find(|r| r[..32] == id)
+        .ok_or(Error)?;
+    let z = decapsulate(f.prefix, sk, &pk, &r[32..])?;
+    let nonce = random::<12>()?;
+    let mut h = [
+        b"XS-CTR03".as_slice(),
+        &hash(packet),
+        &id,
+        &fp(f.suite, destination),
+        &nonce,
+    ]
+    .concat();
+    let (ct, ss) = encapsulate(&h, destination)?;
+    let k = derive(&ss.0, &hash(&h), b"contribution")?;
+    h.extend_from_slice(&ct);
+    let encrypted = crypt(1, &k, &nonce, &z.0, &h, false)?;
+    h.extend_from_slice(&encrypted);
+    Ok(h)
+}
+/// Combine the exact signed set. All shared secrets exist briefly in this process.
+pub fn combine_contributions(
+    packet: &[u8],
+    blobs: &[Vec<u8>],
+    sk: &Identity,
+    trusted: &[Vec<u8>],
+    context: &[u8],
+    password: Option<&str>,
+) -> R<Vec<u8>> {
+    let f = verify(packet, trusted, context, false)?;
+    ensure(f.flags & 3 == 0 && blobs.len() == f.count && blobs.iter().all(|b| b.len() == 1764))?;
+    let pk = sk.public()?;
+    let dest = fp(f.suite, &pk);
+    let mut ordered: Vec<_> = blobs.iter().collect();
+    ordered.sort_by(|a, b| a[40..72].cmp(&b[40..72]));
+    let mut secrets = Vec::with_capacity(f.count);
+    let packet_hash = hash(packet);
+    for (r, b) in f.header[f.prefix.len()..]
+        .as_chunks::<1632>()
+        .0
+        .iter()
+        .zip(ordered)
+    {
+        ensure(
+            &b[..8] == b"XS-CTR03"
+                && b[8..40] == packet_hash
+                && r[..32] == b[40..72]
+                && b[72..104] == dest,
+        )?;
+        let ss = decapsulate(&b[..116], sk, &pk, &b[116..1716])?;
+        let k = derive(&ss.0, &hash(&b[..116]), b"contribution")?;
+        let z = Zeroizing::new(crypt(1, &k, &b[104..116], &b[1716..], &b[..1716], true)?);
+        secrets.push(Secret(arr(&z)?));
+    }
+    let (key, commit) = schedule(&secrets, f.header, password)?;
+    ensure(bool::from(
+        commit.ct_eq(&f.start[f.header.len()..f.header.len() + 32]),
+    ))?;
+    payload(&f, &key, context)
 }
 
 #[cfg(test)]

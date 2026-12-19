@@ -25,3 +25,36 @@ def test_stream(n, pad):
         with pytest.raises(x.XsiarError):
             open_stream(BytesIO(bad), out, sk, trusted_signers=trust)
         assert not out.getvalue()
+
+
+@pytest.mark.parametrize("suite", list(x.Suite))
+def test_differential_stream(suite):
+    from xsiar import reference_stream, stream
+
+    sk = [x.generate_keypair() for _ in range(3)]
+    signer = x.generate_signing_key()
+    for n in [0, 65528, 65529, 65536, 131071, 200011]:
+        for a, b in [(stream, reference_stream), (reference_stream, stream)]:
+            data = bytes(n)
+            enc = BytesIO()
+            pw = "test text for extra factor" if n == 0 else None
+            a.seal_stream(
+                BytesIO(data),
+                enc,
+                n,
+                [k.public_key() for k in sk],
+                signer=signer,
+                suite=suite,
+                context=b"ctx",
+                passphrase=pw,
+            )
+            out = BytesIO()
+            b.open_stream(
+                BytesIO(enc.getvalue()),
+                out,
+                sk[::-1],
+                trusted_signers=[signer.public_key()],
+                context=b"ctx",
+                passphrase=pw,
+            )
+            assert out.getvalue() == data

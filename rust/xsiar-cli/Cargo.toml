@@ -6,4 +6,4 @@ edition.workspace = true
 publish = false
 
 [dependencies]
-xsiar-core = { path="../xsiar-core" }
+xsiar-core = { path="../xsiar-core", version="=3.0.0-dev.0" }

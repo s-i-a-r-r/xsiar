@@ -59,3 +59,54 @@ jobs:
         run: |
           end=$((SECONDS + 7200))
           while (( SECONDS < end )); do XSIAR_CASES=2000 python -m pytest -q tests/test_fuzz.py; done
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: |
+          test -s fuzz/fuzz_targets/packet.rs
+          test -s fuzz/fuzz_targets/bundle.rs
+          test -s fuzz/Cargo.lock
+          test -s tests/vectors/v3.json
+          rustup toolchain install nightly-2026-12-19 --profile minimal
+          cargo install cargo-fuzz --version '=0.13.2' --locked
+          python -m pip install -r requirements.lock
+          python -m pip install . --no-deps --no-build-isolation
+          python tools/seed.py
+      - name: Check both seeded parsers
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          seconds=30
+          if [ "$EVENT" = schedule ]; then seconds=3600; fi
+          for target in packet bundle; do
+            cargo +nightly-2026-12-19 fuzz run "$target" -- -max_total_time="$seconds" -max_len=65536 -timeout=10
+          done
+          git diff --exit-code -- fuzz/Cargo.lock
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          cargo install cargo-audit@0.23.0 cargo-deny@0.22.3 --locked
+          cargo audit
+          cargo deny --locked check
+  release-vetting:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/') || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          cargo install cargo-vet --version '=0.10.5' --locked
+          cargo fetch --locked
+          cargo vet --locked --frozen

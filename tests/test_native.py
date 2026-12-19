@@ -35,3 +35,25 @@ def test_native():
             trusted_signers=[],
             allow_unsigned=True,
         )
+
+
+def test_contribution_compatibility():
+    from xsiar import reference_contributions as ref
+
+    keys = [x.generate_keypair() for _ in range(3)]
+    c = x.generate_keypair()
+    s = x.generate_signing_key()
+    trust = [s.public_key()]
+    for suite in x.Suite:
+        packet = x.encrypt(b"test", [k.public_key() for k in keys], signer=s, suite=suite)
+        for writer, reader in [(ref, x), (x, ref)]:
+            blobs = [
+                writer.contribute(packet, k, combiner=c.public_key(), trusted_signers=trust)
+                for k in keys
+            ]
+            assert (
+                reader.combine_contributions(packet, blobs[::-1], c, trusted_signers=trust)
+                == b"test"
+            )
+            with pytest.raises(x.XsiarError):
+                reader.combine_contributions(packet, blobs[:-1], c, trusted_signers=trust)
