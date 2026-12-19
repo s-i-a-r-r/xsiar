@@ -1,0 +1,39 @@
+name: v3 wheel verification
+on:
+  push:
+    paths:
+      - '.github/workflows/wheels.yml'
+      - 'tools/wheel-rust.sh'
+      - 'pyproject.toml'
+      - 'wheels.lock'
+      - 'rust/**'
+      - 'Cargo.*'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: cp311-manylinux_x86_64 }
+          - { os: ubuntu-latest, target: cp311-musllinux_x86_64 }
+          - { os: macos-latest, target: cp311-macosx_arm64 }
+          - { os: macos-15-intel, target: cp311-macosx_x86_64 }
+          - { os: windows-latest, target: cp311-win_amd64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r wheels.lock
+      - name: Build, install and compare the native extension to the reference
+        run: python -m cibuildwheel --only ${{ matrix.target }} --output-dir wheelhouse
+      - name: Require one compatible ABI wheel
+        run: python -c "import pathlib,hashlib; w,=pathlib.Path('wheelhouse').glob('*-cp311-abi3-*.whl'); print(w.name,hashlib.sha256(w.read_bytes()).hexdigest())"

@@ -42,3 +42,12 @@ nfc = ["fido2==2.3.0", "pyscard==2.3.2"]
 
 [project.scripts]
 xsiar = "xsiar.cli:main"
+
+[tool.cibuildwheel]
+build = "cp311-manylinux_x86_64 cp311-musllinux_x86_64 cp311-macosx_arm64 cp311-macosx_x86_64 cp311-win_amd64"
+test-command = "python {project}/tools/differential.py"
+build-frontend = "pip"
+
+[tool.cibuildwheel.linux]
+before-all = "sh {project}/tools/wheel-rust.sh"
+environment = {PATH="$HOME/.cargo/bin:$PATH"}
