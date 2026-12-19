@@ -1,4 +1,4 @@
-"""XSIAR Core Encryption v3 for application records. Uses the installed native core."""
+"""XSIAR Core Encryption for application records. Uses the installed native core."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

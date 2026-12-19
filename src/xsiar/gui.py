@@ -1,4 +1,4 @@
-"""Local XSIAR desktop. The installed CLI and desktop share the same v3 operations."""
+"""Local XSIAR desktop. The installed CLI and desktop share the same operations."""
 
 import sys
 from pathlib import Path
@@ -248,8 +248,8 @@ class Window(QMainWindow):
             nav.addWidget(button)
             self.nav.append(button)
         nav.addStretch()
-        nav.addWidget(label("   XSIAR  3.0.0.dev0", "version"))
-        nav.addWidget(label("   Evaluation only  •  Unaudited", "version"))
+        nav.addWidget(label("   XSIAR  0.8.0", "version"))
+        nav.addWidget(label("   Unaudited  •  Test data only", "version"))
         right = QVBoxLayout()
         layout.addLayout(right, 1)
         self.viewport_area = QScrollArea()

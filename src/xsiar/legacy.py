@@ -1,4 +1,4 @@
-"""Isolated v1/v2 import only. No v3 dispatch or legacy writer."""
+"""Isolated v1/v2 import only. No current-format dispatch or legacy writer."""
 
 from hashlib import sha256
 from secrets import compare_digest
@@ -58,7 +58,7 @@ def join_parts(first: bytes, second: bytes) -> bytes:
 
 
 def read_archive(packet: bytes, keys: list[Private]) -> bytes:
-    """Authenticate an old packet with its historical keys. Does not accept a v3 packet."""
+    """Authenticate an old packet with its historical keys. Does not accept a current packet."""
     require(
         7780 <= len(packet) <= LIMIT + 7780
         and packet[:8] in (b"XSIAR01!", b"XSIAR02!")

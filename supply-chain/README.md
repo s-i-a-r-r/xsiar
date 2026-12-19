@@ -1,6 +1,6 @@
 # XSIAR dependency review register
 
-This register tracks the locked Rust workspace for the v3 development branch. The current review is incomplete. All 133 external crate archives matched their Cargo.lock SHA-256 digests. Cargo Vet accepted evidence for 18 packages. 115 require further review, including 14 of 15 direct dependencies. The 115 are evidence gaps, not findings of vulnerable code.
+This register tracks the locked Rust workspace for main. The current review is incomplete. All 133 external crate archives matched their Cargo.lock SHA-256 digests. Cargo Vet accepted evidence for 18 packages. 115 require further review, including 14 of 15 direct dependencies. The 115 are evidence gaps, not findings of vulnerable code.
 
 [review.csv](review.csv) records each crate, version, direct or transitive relationship, declared build scripts or procedural macros, missing criteria and checksum. It includes all target platforms. A build script entry indicates capability. It does not mean that the script ran on a particular host. The fuzz workspace has a separate lock and is outside this register.
 

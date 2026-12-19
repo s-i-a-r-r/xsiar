@@ -1,4 +1,4 @@
-name: v3 wheel verification
+name: Python packages
 on:
   push:
     paths:

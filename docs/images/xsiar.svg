@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="288" viewBox="0 0 1200 288" role="img" aria-labelledby="title desc">
+  <title id="title">XSIAR • All keys required</title>
+  <desc id="desc">Three independent recipient keys connect to one protected file. Opening it requires all three keys.</desc>
+  <defs>
+    <linearGradient id="night" x1="0" x2="1" y1="0" y2=".3"><stop stop-color="#0a162e"/><stop offset="1" stop-color="#11374b"/></linearGradient>
+    <linearGradient id="mint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#98f7da"/><stop offset="1" stop-color="#18cbb0"/></linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.1" fill="#83edd8" opacity=".17"/></pattern>
+    <g id="key">
+      <rect width="96" height="52" rx="16" fill="#112d44" stroke="#579eaa" stroke-width="1.5"/>
+      <g stroke="#84fbe0" stroke-width="4" fill="none" stroke-linecap="round"><circle cx="32" cy="26" r="10"/><path d="M43 26H73M64 26V34M73 26V32"/></g>
+    </g>
+  </defs>
+  <rect width="1200" height="288" rx="24" fill="url(#night)"/>
+  <path d="M644 0H1176Q1200 0 1200 24V264Q1200 288 1176 288H644Z" fill="url(#dots)"/>
+  <g transform="translate(62 64)"><rect width="87" height="87" rx="22" fill="#051029"/>
+    <path d="M14 19H32L75 70H57Z" fill="url(#mint)"/><path d="M14 70L32 48L41 59L32 70ZM46 31L56 19H74L55 42Z" fill="#68c5ed"/>
+  </g>
+  <g font-family="DejaVu Sans,Arial,sans-serif"><text x="172" y="138" font-size="83" font-weight="bold" letter-spacing="6" fill="#f6fbff">XSIAR</text>
+    <text x="65" y="199" font-size="31" font-weight="bold" fill="#89f5dc">All keys required</text>
+    <text x="65" y="238" font-size="21" fill="#c4dce9">Local encryption for files and database records</text>
+  </g>
+  <g stroke="#63e9cc" stroke-width="3" fill="none"><path d="M786 64H834Q853 64 853 83V125Q853 144 872 144H955M786 144H955M786 224H834Q853 224 853 205V163Q853 144 872 144"/></g>
+  <use href="#key" x="690" y="38"/><use href="#key" x="690" y="118"/><use href="#key" x="690" y="198"/>
+  <circle cx="853" cy="144" r="7" fill="#9bffe9"/>
+  <g transform="translate(1015 144)">
+    <circle r="114" fill="none" stroke="#52899b" stroke-opacity=".6"/><circle r="99" fill="#10263d" stroke="#6fd9ce" stroke-width="1.6"/>
+    <path d="M-44-59H14L44-29V53Q44 59 38 59H-38Q-44 59-44 53ZM14-58V-29H43" fill="#173f54" stroke="#86f5d8" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M-14 2V-7A14 14 0 0 1 14-7V2" fill="none" stroke="#a4fbe2" stroke-width="5"/>
+    <rect x="-24" y="0" width="48" height="35" rx="7" fill="url(#mint)"/><circle cy="14" r="5" fill="#0a2037"/><path d="M0 14V24" stroke="#0a2037" stroke-width="4"/>
+  </g>
+</svg>

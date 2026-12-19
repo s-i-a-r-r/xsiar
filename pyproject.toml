@@ -4,13 +4,12 @@ build-backend = "maturin"
 
 [project]
 name = "xsiar"
-version = "3.0.0.dev0"
-description = "Signed hybrid encryption requiring every recipient key"
+version = "0.8.0"
+description = "Local file and database encryption requiring every recipient key"
 authors = [{name="s-i-a-r-r"}]
 readme = "PYPI.md"
 keywords = ["file-encryption","post-quantum","ml-kem","ml-dsa","passkeys","database-encryption"]
 classifiers = [
- "Development Status :: 3 - Alpha",
  "Intended Audience :: Developers",
  "Intended Audience :: End Users/Desktop",
  "Topic :: Security :: Cryptography",
@@ -31,6 +30,8 @@ Documentation = "https://github.com/s-i-a-r-r/xsiar/blob/main/START-HERE.md"
 Integration = "https://github.com/s-i-a-r-r/xsiar/blob/main/docs/XCQE.md"
 Issues = "https://github.com/s-i-a-r-r/xsiar/issues"
 Changelog = "https://github.com/s-i-a-r-r/xsiar/blob/main/CHANGELOG.md"
+Security = "https://github.com/s-i-a-r-r/xsiar/blob/main/SECURITY.md"
+Cookbook = "https://github.com/s-i-a-r-r/xsiar/blob/main/docs/COOKBOOK.md"
 
 [project.gui-scripts]
 xsiar-gui = "xsiar.gui:main"

@@ -20,7 +20,7 @@ def fixtures():
 
 def test_replay():
     keys, s = fixtures()
-    vectors = json.loads((Path(__file__).parent / "vectors" / "v3.json").read_text())
+    vectors = json.loads((Path(__file__).parent / "vectors" / "signed-packets.json").read_text())
     for v in vectors:
         packet = bytes.fromhex(v["packet"])
         frame, _, sig = parse(packet)

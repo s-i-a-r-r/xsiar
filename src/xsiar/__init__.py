@@ -1,4 +1,4 @@
-"""XSIAR v3 native messages. Importing performs no key generation."""
+"""XSIAR native messages. Importing performs no key generation."""
 
 from .api import decrypt, decrypt_record, encrypt, encrypt_record, inspect, verify
 from .errors import XsiarError

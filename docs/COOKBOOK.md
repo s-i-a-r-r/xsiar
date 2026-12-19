@@ -1,6 +1,6 @@
 # Command cookbook
 
-Work in a private directory with disposable files and an installed v3 package. Choose fresh output names. A failed operation returns 1 without identifying an individual wrong key. Syntax errors return 2. Success returns 0.
+Work in a private directory with disposable files and XSIAR installed from main. Choose fresh output names. A failed operation returns 1 without identifying an individual wrong key. Syntax errors return 2. Success returns 0.
 
 ## First run
 

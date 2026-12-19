@@ -1,6 +1,6 @@
 # Build and release checklist
 
-Main is for v3 evaluation. The [existing production channel](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) is separate. A green push alone never publishes packages.
+The main branch contains XSIAR 0.8.0. The version number identifies the code under review. The [existing production channel](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) is separate. A green push alone never publishes packages.
 
 ## Reproduce development checks
 
@@ -18,7 +18,7 @@ python -m build --no-isolation
 python tools/package_desktop.py
 ```
 
-The last command freezes the installed package and runs an offline smoke test. Its output is an evaluation archive with a separate checksum. The host controls the trustworthiness of both. Run the command from a graphical session or set QT_QPA_PLATFORM to offscreen for testing. Source packages contain the Python and Rust library. Use the full repository for release automation and project checks.
+The last command freezes the installed package and runs an offline smoke test. Its output is an unsigned application archive with a separate checksum. The host controls the trustworthiness of both. Run the command from a graphical session or set QT_QPA_PLATFORM to offscreen for testing. Source packages contain the Python and Rust library. Use the full repository for release automation and project checks.
 
 ## Release prerequisites
 
@@ -26,7 +26,7 @@ The last command freezes the installed package and runs an offline smoke test. I
 2. Complete the [dependency review](../supply-chain/README.md), real device matrix, checked formal model, security review and independent audit package. Check the combiner, key schedule, signatures, framing, commitment, padding, key bundles and transitions. Reconcile all changes in the changelog.
 3. Resolve cross-host digest discrepancies. Set SOURCE_DATE_EPOCH from the exact commit. The Linux comparison uses two isolated directories and validates RECORD before normalizing local CycloneDX references. Repeatability on one machine does not show independent reproducibility.
 4. Review permissions, branch protection, two-factor authentication and environment approval rules. Provision platform identities, sign and verify native executables and the release tag. Generate and check SBOMs, provenance and signatures for the actual final artifacts. Do not distribute unsigned test archives as stable installers.
-5. Only after these checks pass, select a stable version, update package metadata, documentation and CLI version, and produce a reviewed stable tag at main. Configure trusted publishing for s-i-a-r-r/xsiar, release.yml and the corresponding environment at each registry.
+5. Confirm the package, CLI, desktop and documentation agree on the intended version. Only after these checks pass, create the signed release tag at main. Configure trusted publishing for s-i-a-r-r/xsiar, release.yml and the corresponding environment at each registry.
 6. The [publication workflow](../.github/workflows/release.yml) is manual. It rejects development versions, an unmatched tag, missing formal or audit documentation and unresolved Cargo Vet criteria. The gates are necessary but cannot attest to the contents of a human review. Require reviewers on the publishing environments. Check TestPyPI first.
 7. On a real release, verify all five wheels, source archive, checksums, publisher attestations and clean installs from the target index. Publish native builds only after platform-specific validation. Retain old reader versions and immutable tags for migration.
 

@@ -1,4 +1,4 @@
-"""One error boundary for v3. It does not mask platform side channels."""
+"""One error boundary for XSIAR. It does not mask platform side channels."""
 
 from typing import NoReturn
 

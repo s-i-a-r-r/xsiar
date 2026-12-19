@@ -1,4 +1,4 @@
-"""Local SQLite archive of verified signed v3 packets. No secret keys or decryption."""
+"""Local SQLite archive of verified signed packets. No secret keys or decryption."""
 
 import sqlite3
 from collections.abc import Sequence

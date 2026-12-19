@@ -1,11 +1,11 @@
 # Start with XSIAR
 
-**Choose the guide that matches the installed version.** Run `xsiar --version` in a terminal. The v3 desktop also shows the version in the lower left corner.
+**Choose the guide that matches the installed version.** Run `xsiar --version` in a terminal.
 
 | Your version | Where to start |
 | --- | --- |
 | 0.7.0 from PyPI or a previous desktop ZIP | [Original release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) and [matching manual](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md) |
-| v3 from main | Follow this page with disposable data. The build is unsigned and unaudited. |
+| XSIAR from [main](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) | Follow this page with disposable data. The build is unsigned and unaudited. |
 | Earlier archive or key export | Keep the original software and read [migration](docs/MIGRATION.md) first. |
 
 ## Run the desktop build
@@ -14,9 +14,10 @@ Open the [desktop workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows
 
 | Platform | Artifact | Check and open |
 | --- | --- | --- |
-| Windows x64 | windows-latest | Run `Get-FileHash .\\XSIAR-v3-evaluation-win32.zip` in PowerShell. Extract the entire ZIP and open XSIAR.exe. |
-| macOS Apple silicon or Intel | macos-latest or macos-15-intel | Run `shasum -a 256 XSIAR-v3-evaluation-darwin.zip`, extract and open XSIAR.app. |
-| Linux x64 | ubuntu-latest | Run `sha256sum -c XSIAR-v3-evaluation-linux.tar.gz.sha256`, extract and run XSIAR/XSIAR in a desktop session. |
+| Windows x64 | XSIAR-Windows-x64 | Run `Get-FileHash .\XSIAR-Windows-x64.zip` in PowerShell, compare the hash and extract the entire ZIP. Open XSIAR.exe. |
+| macOS Apple silicon | XSIAR-macOS-Apple-Silicon | Run `shasum -a 256 -c XSIAR-macOS-Apple-Silicon.zip.sha256`, extract and open XSIAR.app. |
+| macOS Intel | XSIAR-macOS-Intel | Run `shasum -a 256 -c XSIAR-macOS-Intel.zip.sha256`, extract and open XSIAR.app. |
+| Linux x64 | XSIAR-Linux-x64 | Run `sha256sum -c XSIAR-Linux-x64.tar.gz.sha256`, extract and run XSIAR/XSIAR in a desktop session. |
 
 Keep the application folder intact. Do not bypass platform warnings. If your OS refuses unsigned software, use the source build in an isolated environment. Keep any old XSIAR installation separate.
 
@@ -30,7 +31,7 @@ xsiar demo
 xsiar gui
 ```
 
-For a wheel without a compiler, install a compatible v3 wheel from the [wheel workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml) and its separately pinned desktop dependencies. See [build instructions](CONTRIBUTING.md).
+For a wheel without a compiler, install a compatible wheel from the [wheel workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml) and its separately pinned desktop dependencies. See [build instructions](CONTRIBUTING.md).
 
 ## Protect a test file
 

@@ -44,7 +44,7 @@ def test_matrix(n, suite, signed):
 
 def test_bits():
     p = bytes.fromhex(
-        json.loads((Path(__file__).parent / "vectors/v3.json").read_text())[0]["packet"]
+        json.loads((Path(__file__).parent / "vectors/signed-packets.json").read_text())[0]["packet"]
     )
     from .test_replay import fixtures
 

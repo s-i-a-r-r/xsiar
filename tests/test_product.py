@@ -1,4 +1,4 @@
-"""Disposable product workflows and regression tests for the version 3 interfaces."""
+"""Disposable product workflows and regression tests for the XSIAR interfaces."""
 
 from io import BytesIO
 from pathlib import Path

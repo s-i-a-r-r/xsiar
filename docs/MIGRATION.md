@@ -1,10 +1,10 @@
 # Importing old packets
 
-Version 3 replaces the old 2-of-3 archive format with an all-keys-required packet. There is no automatic fallback. The isolated legacy-read command accepts an original XSIAR01! or XSIAR02! packet, or two XS-PART1 files via --part. Use the two corresponding historical encrypted PKCS#8 or password-protected XS-KEY02 keys. This command cannot write the old format.
+XSIAR on main replaces the old 2-of-3 archive format with an all-keys-required packet. There is no automatic fallback. The isolated legacy-read command accepts an original XSIAR01! or XSIAR02! packet, or two XS-PART1 files via --part. Use the two corresponding historical encrypted PKCS#8 or password-protected XS-KEY02 keys. This command cannot write the old format.
 
 1. Work in a private folder. Preserve the old archive and keys.
 2. Run `xsiar legacy-read file.1.xsiar plain --part file.2.xsiar --key a.key --key b.key`. This writes authenticated plaintext. Protect it.
-3. Generate new signed v3 identities and seal the exported file. Reopen with every v3 identity, verify the bytes and handle the plaintext according to your storage policy.
+3. Generate new signed identities and seal the exported file. Reopen with every new identity, verify the bytes and handle the plaintext according to your storage policy.
 
 Framed archives, older record formats and old device-protected keys require the original application to export plaintext first. Do not overwrite your only working installation.
 
@@ -12,7 +12,7 @@ Framed archives, older record formats and old device-protected keys require the 
 
 Use **Migrate a copy** on the desktop or `migrate-file` in the terminal. Use a local, authorized export. Choose the exact-bytes option when you want to preserve the original application format, including its existing password protection. This works with arbitrary regular files. It does not convert credentials to interchangeable login keys.
 
-For example, after creating two v3 holders named a and b and a signer named owner, run the following command. Both private keys are required to verify the new copy before it is published.
+For example, after creating two holders named a and b and a signer named owner, run the following command. Both private keys are required to verify the new copy before it is published.
 
 ```sh
 xsiar migrate-file id_ed25519 identity.xs3 --to a --to b --key a --key b
@@ -33,4 +33,4 @@ The old-identity option expects a private local file with strict permissions. Us
 
 ### Command changes from 0.7
 
-`armour` and `encrypt` now invoke v3 seal. `unarmour` and `decrypt` invoke v3 unseal. The old flag syntax, single-credential output, part repair and older access policies are deliberately unavailable for new files. Existing .xsa and .xsb files use the migration command. Keep the original 0.7 application for unsupported legacy device identities, custom capture logs or framed archives. The [original manual](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/README.md) remains available.
+`armour` and `encrypt` now invoke seal. `unarmour` and `decrypt` invoke unseal. The old flag syntax, single-credential output, part repair and older access policies are deliberately unavailable for new files. Existing .xsa and .xsb files use the migration command. Keep the original 0.7 application for unsupported legacy device identities, custom capture logs or framed archives. The [original manual](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/README.md) remains available.

@@ -12,7 +12,7 @@ from xsiar import _native as native
 def check() -> None:
     """Exercise both directions, including committed fixtures. No security proof."""
     vectors = json.loads(
-        (Path(__file__).resolve().parents[1] / "tests/vectors/v3.json").read_text()
+        (Path(__file__).resolve().parents[1] / "tests/vectors/signed-packets.json").read_text()
     )
     sample = [native.Recipient(bytes([i]) * 96) for i in (1, 2)]
     signer = native.Signer(bytes([3]) * 32 + bytes([4]) * 32)

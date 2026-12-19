@@ -1,4 +1,4 @@
-"""Password protection for v3 software keys. No filesystem policy here."""
+"""Password protection for software keys. No filesystem policy here."""
 
 import unicodedata
 import warnings

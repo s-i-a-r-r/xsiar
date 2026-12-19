@@ -8,7 +8,8 @@ from pathlib import Path
 def main() -> None:
     """Inspect names and options. This cannot establish semantics."""
     for path in [
-        "tests/vectors/" + name + ".json" for name in ("v3", "rfc", "standards", "0.1", "0.2.0a1")
+        "tests/vectors/" + name + ".json"
+        for name in ("signed-packets", "rfc", "standards", "0.1", "0.2.0a1")
     ] + [
         "tests/test_fuzz.py",
         "tests/test_standards.py",

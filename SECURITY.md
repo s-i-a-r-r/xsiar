@@ -1,10 +1,10 @@
 # Security policy
 
-XSIAR v3 is an unaudited reference implementation. Test with disposable data. The [threat model](docs/THREAT_MODEL.md) and [internal checks](docs/SELF_REVIEW.md) describe the boundaries.
+The XSIAR build on main has no independent security audit. Test with disposable data. The [threat model](docs/THREAT_MODEL.md) and [internal checks](docs/SELF_REVIEW.md) describe the boundaries.
 
 | Version | Status |
 | --- | --- |
-| v3 branch | Under development. Reports welcome. No release approval. |
+| main | 0.8.0 source. Independent review and publication pending. |
 | 0.7.0 | Separate existing release with different access rules |
 | Earlier formats | Selected migration fixtures only |
 

@@ -1,6 +1,7 @@
-"""Build and smoke-test a private evaluation application. Does not publish or sign."""
+"""Build and smoke-test a local desktop application. Does not publish or sign."""
 
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -67,7 +68,17 @@ def main() -> None:
         finally:
             if log.exists():
                 print(log.read_text())
-    name = Path("dist") / f"XSIAR-v3-evaluation-{sys.platform}"
+    machine = platform.machine().lower()
+    target = {
+        ("linux", "x86_64"): "Linux-x64",
+        ("win32", "amd64"): "Windows-x64",
+        ("win32", "x86_64"): "Windows-x64",
+        ("darwin", "arm64"): "macOS-Apple-Silicon",
+        ("darwin", "x86_64"): "macOS-Intel",
+    }.get((sys.platform, machine))
+    if target is None:
+        raise RuntimeError("Unsupported desktop build architecture")
+    name = Path("dist") / f"XSIAR-{target}"
     name.parent.mkdir(exist_ok=True)
     if sys.platform == "darwin":
         bundle = Path(str(name) + ".zip")

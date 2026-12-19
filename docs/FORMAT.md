@@ -1,4 +1,4 @@
-# XSIAR version 3 packet
+# XSIAR packet format
 
 Draft 1. Unsigned integers use big-endian encoding. Byte strings have no terminators.
 Concatenation follows table order. P is the prefix through the optional parameters.
@@ -30,7 +30,9 @@ Require strictly increasing fingerprints. Reject truncation, excess bytes, unkno
 
 ## Authenticated bytes
 
-C is the caller's context or empty. Records require 1..65536 bytes and a separate entry point. Files also allow up to 65536 context bytes. Use an unambiguous encoding of tenant, table, row, field and version. Both signatures use the ASCII label XSIAR/v3/sig followed by SHA-512(H || K || L || ciphertext || SHA-256(C)). The signatures use the empty ML-DSA context. AEAD associated data is H || C. K is independently recomputed before AEAD. All HKDF and commitment inputs appear in [Design](DESIGN.md).
+The fixed domain prefix B is ASCII `XSIAR/`, lowercase `v`, the packet format byte written as a decimal digit and a trailing slash. Its hex bytes are `58 53 49 41 52 2f 76 33 2f`. This prefix belongs to the file format and is independent of the software release number.
+
+C is the caller's context or empty. Records require 1..65536 bytes and a separate entry point. Files also allow up to 65536 context bytes. Use an unambiguous encoding of tenant, table, row, field and version. Both signatures use B followed by ASCII `sig` followed by SHA-512(H || K || L || ciphertext || SHA-256(C)). The signatures use the empty ML-DSA context. AEAD associated data is H || C. K is independently recomputed before AEAD. All HKDF and commitment inputs appear in [Design](DESIGN.md).
 
 Small messages contain one ciphertext with 0..16777216 plaintext bytes after padding. For padding, prefix the true byte count as u64, append data, then zero-fill to max(256, Padmé(count + 8)). For n = count + 8, let e be bit_length(n) minus one. Round n up to a multiple of 2^(e - bit_length(e)). Validate the exact bucket, count and all zero bytes.
 

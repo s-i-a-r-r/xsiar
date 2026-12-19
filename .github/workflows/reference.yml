@@ -1,4 +1,4 @@
-name: v3 reference
+name: Checks
 on:
   push:
   pull_request:
@@ -92,7 +92,7 @@ jobs:
           test -s fuzz/fuzz_targets/packet.rs
           test -s fuzz/fuzz_targets/bundle.rs
           test -s fuzz/Cargo.lock
-          test -s tests/vectors/v3.json
+          test -s tests/vectors/signed-packets.json
           rustup toolchain install nightly-2026-12-19 --profile minimal
           cargo install cargo-fuzz --version '=0.13.2' --locked
           python -m pip install -r requirements.lock

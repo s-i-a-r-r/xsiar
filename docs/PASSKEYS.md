@@ -13,7 +13,7 @@ A passkey authorizes re-deriving one recipient key. Registration creates a publi
 
 XSIAR runs a short-lived loopback page on a random port using the localhost RP. A secret in the URL fragment authorizes requests. The local browser, authenticator and host are trusted. The app checks user presence and verification flags and uses the PRF result locally. It does not operate a website login service or enroll a Google or Apple account. Register separate credentials at those sites. A synced provider may restore a passkey through its own account controls. That trust is outside XSIAR. Device-bound-only rejects the backup-eligible flag. It does not attest to a particular model, physical location or person. Do not treat similar devices or a familiar location as authentication.
 
-The PRF salt is SHA-256 of ASCII XSIAR/v3/passkey-salt followed by a 16-byte random key ID. HKDF-SHA512 with this ID as salt and XSIAR/v3/keygen as info expands 32 PRF bytes to 96 bytes. The first 64 bytes feed ML-KEM-1024 seed import, the rest X25519. Native cryptography 51.0.1 implements both. Never store or log PRF bytes. Python and JavaScript cannot guarantee complete erasure.
+Let B be the [fixed domain prefix](FORMAT.md#authenticated-bytes). The PRF salt is SHA-256 of B followed by ASCII `passkey-salt` and a 16-byte random key ID. HKDF-SHA512 with this ID as salt and B followed by ASCII `keygen` as info expands 32 PRF bytes to 96 bytes. The first 64 bytes feed ML-KEM-1024 seed import, the rest X25519. Native cryptography 51.0.1 implements both. Never store or log PRF bytes. Python and JavaScript cannot guarantee complete erasure.
 
 ## Physical acceptance procedure
 

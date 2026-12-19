@@ -4,8 +4,8 @@
 
 Local file and record encryption for teams that require every holder’s consent. XSIAR combines ML-KEM-1024 and X25519 recipient keys with signed packets, optional passkey access and a reusable [XCQE application module](docs/XCQE.md).
 
-The [desktop](START-HERE.md), [terminal](docs/COOKBOOK.md) and [library](docs/API.md) use the same v3 native core. No account, cloud key storage or server is needed for software keys. A user-selected passkey provider may sync credentials through its own account.
+The [desktop](START-HERE.md), [terminal](docs/COOKBOOK.md) and [library](docs/API.md) use the same native core. No account, cloud key storage or server is needed for software keys. A user-selected passkey provider may sync credentials through its own account.
 
-Main is a development build for evaluation. Review the [security policy](SECURITY.md) before testing. Keep your original software if you have earlier files.
+Main contains the all-keys-required edition of XSIAR. Its independent security review remains open. Review the [security policy](SECURITY.md) before testing. Keep your original software if you have earlier files.
 
 Maintainer s-i-a-r-r · [Apache License 2.0](LICENSE)

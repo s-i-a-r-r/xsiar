@@ -2,6 +2,6 @@
 resolver = "3"
 members = ["rust/xsiar-core", "rust/xsiar-py", "rust/xsiar-cli"]
 [workspace.package]
-version = "3.0.0-dev.0"
+version = "0.8.0"
 license = "Apache-2.0"
 edition = "2024"

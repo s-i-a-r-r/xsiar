@@ -13,7 +13,7 @@ def main() -> None:
         folder = Path("fuzz/corpus") / name
         folder.mkdir(parents=True, exist_ok=True)
         if name == "packet":
-            for v in json.loads(Path("tests/vectors/v3.json").read_text()):
+            for v in json.loads(Path("tests/vectors/signed-packets.json").read_text()):
                 (folder / str(v["suite"])).write_bytes(bytes.fromhex(v["packet"]))
         else:
             (folder / "public").write_bytes(

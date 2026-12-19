@@ -1242,7 +1242,7 @@ dependencies = [
 
 [[package]]
 name = "xsiar-cli"
-version = "3.0.0-dev.0"
+version = "0.8.0"
 dependencies = [
  "sha2",
  "xsiar-core",
@@ -1250,7 +1250,7 @@ dependencies = [
 
 [[package]]
 name = "xsiar-core"
-version = "3.0.0-dev.0"
+version = "0.8.0"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -1270,7 +1270,7 @@ dependencies = [
 
 [[package]]
 name = "xsiar-py"
-version = "3.0.0-dev.0"
+version = "0.8.0"
 dependencies = [
  "pyo3",
  "xsiar-core",

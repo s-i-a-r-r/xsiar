@@ -1,4 +1,4 @@
-//! XSIAR v3 reference-compatible signed messages. No filesystem or network access.
+//! XSIAR reference-compatible signed messages. No filesystem or network access.
 #![forbid(unsafe_code)]
 use aes_gcm::Aes256Gcm;
 use argon2::{Algorithm, Argon2, Params, Version};

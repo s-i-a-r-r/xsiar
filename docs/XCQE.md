@@ -1,10 +1,10 @@
 # XCQE application integration
 
-The public adapter is [xsiar.xcqe](../src/xsiar/xcqe.py). Install the v3 package on each application host. The module needs the matching compiled extension and cryptography package. Copying a Python file alone will not install those dependencies. Importing it starts no UI, server or key generation.
+The public adapter is [xsiar.xcqe](../src/xsiar/xcqe.py). Install the XSIAR package on each application host. The module needs the matching compiled extension and cryptography package. Copying a Python file alone will not install those dependencies. Importing it starts no UI, server or key generation.
 
 ## Python and SQL
 
-Run `python examples/xcqe_sqlite.py` from the repository after installing v3. This creates a disposable in-memory database, signs three public bundles, inserts a sealed BLOB and verifies the value on read. Use dedicated test data. Never keep persistent rows encrypted solely to this example’s temporary keys.
+Run `python examples/xcqe_sqlite.py` from the repository after installing XSIAR from main. This creates a disposable in-memory database, signs three public bundles, inserts a sealed BLOB and verifies the value on read. Use dedicated test data. Never keep persistent rows encrypted solely to this example’s temporary keys.
 
 ```python
 from xsiar.xcqe import Binding, Reader, Writer
@@ -42,4 +42,4 @@ The example includes a runnable test using keys named owner, a and b. Run `pytho
 
 ## Interoperability limits
 
-XCQE names the application interface. The v3 package uses the algorithms in [the specification](FORMAT.md). It does not implement the proposed experimental six-formula extension. The old multi-part return type is gone. A v3 value is one signed packet requiring all keys. Test against the [fixtures](../tests/vectors/README.md) before writing a native integration.
+XCQE names the application interface. The XSIAR package uses the algorithms in [the specification](FORMAT.md). It does not implement the proposed experimental six-formula extension. The old multi-part return type is gone. An encrypted value is one signed packet requiring all keys. Test against the [fixtures](../tests/vectors/README.md) before writing a native integration.

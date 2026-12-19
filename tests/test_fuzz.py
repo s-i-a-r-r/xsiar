@@ -39,7 +39,7 @@ def test_random(raw):
 def test_seeded(i, replacement, count):
     keys, s = fixtures()
     packet = bytes.fromhex(
-        json.loads((Path(__file__).parent / "vectors/v3.json").read_text())[0]["packet"]
+        json.loads((Path(__file__).parent / "vectors/signed-packets.json").read_text())[0]["packet"]
     )
     for seed in (packet, issue(keys[0].public_key(), s, "sample")):
         pos = i % len(seed)

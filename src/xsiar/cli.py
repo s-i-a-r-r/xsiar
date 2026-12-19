@@ -1,4 +1,4 @@
-"""Local v3 operations. No server, backup service or command-line passwords."""
+"""Local operations. No server, backup service or command-line passwords."""
 
 import argparse
 import getpass
@@ -81,7 +81,7 @@ class Parser(argparse.ArgumentParser):
 def parser() -> Parser:
     """Expose only declared operations. No plaintext secrets on the command line."""
     root = Parser(prog="xsiar", description=NOTICE, allow_abbrev=False)
-    root.add_argument("--version", action="version", version="XSIAR 3.0.0.dev0")
+    root.add_argument("--version", action="version", version="XSIAR 0.8.0")
     sub = root.add_subparsers(dest="cmd", required=True)
 
     def add(name: str, *args: str) -> argparse.ArgumentParser:
@@ -631,7 +631,7 @@ def _run(a: Arg) -> None:
         require(desktop() == 0)
     elif cmd == "system":
         _say(
-            "XSIAR 3.0.0.dev0",
+            "XSIAR 0.8.0",
             platform.system(),
             platform.machine(),
             "Python",

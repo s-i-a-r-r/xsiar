@@ -1,4 +1,4 @@
-"""Signed v3 reference API. Application trust and persistent storage are external."""
+"""Signed reference API. Application trust and persistent storage are external."""
 
 import warnings
 from collections.abc import Sequence

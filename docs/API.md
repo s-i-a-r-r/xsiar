@@ -1,6 +1,6 @@
 # Python API
 
-Install the [v3 package](../START-HERE.md). Use [xsiar.xcqe](XCQE.md) for signed-bundle policy. The functions below are low-level building blocks. Bare public key objects have no validity dates or revocation history.
+Install the [XSIAR package](../START-HERE.md). Use [xsiar.xcqe](XCQE.md) for signed-bundle policy. The functions below are low-level building blocks. Bare public key objects have no validity dates or revocation history.
 
 ```python
 import xsiar

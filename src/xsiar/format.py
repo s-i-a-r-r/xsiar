@@ -1,4 +1,4 @@
-"""Strict v3 framing. Parsing establishes structure only."""
+"""Strict framing. Parsing establishes structure only."""
 
 from dataclasses import dataclass
 
