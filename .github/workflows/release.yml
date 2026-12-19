@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: registry-xsiar-0.6.0
+  group: registry-xsiar-0.7.0
   cancel-in-progress: false
 
 jobs:
@@ -24,29 +24,29 @@ jobs:
     if: >-
       github.repository == 's-i-a-r-r/xsiar' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event.before == '78eae0e50a9f13ef0c775c34d6a5183598a3bca4' &&
-        github.event.head_commit.message == 'Publish verified XSIAR 0.6.0 packages to PyPI'))
+       (github.event.before == '704e53f0ca70b435abe0c41129f59f0910e66798' &&
+        github.event.head_commit.message == 'Publish verified XSIAR 0.7.0 packages to PyPI'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 78eae0e50a9f13ef0c775c34d6a5183598a3bca4
+          ref: 704e53f0ca70b435abe0c41129f59f0910e66798
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Download only the two files verified in Actions run 50408354652
+      - name: Download only the two files verified in Actions run 50440212488
         run: |
           mkdir dist
           cd dist
-          base=https://github.com/s-i-a-r-r/xsiar/releases/download/v0.6.0
-          for file in xsiar-0.6.0-py3-none-any.whl xsiar-0.6.0.tar.gz; do
+          base=https://github.com/s-i-a-r-r/xsiar/releases/download/v0.7.0
+          for file in xsiar-0.7.0-py3-none-any.whl xsiar-0.7.0.tar.gz; do
             curl --fail --silent --show-error --location --proto '=https' --retry 3 "$base/$file" -o "$file"
           done
           sha256sum --check --strict <<'HASHES'
-          5888192fca97917b2d35f5b597f1fc35cbf31f23ec3f88e9b0409390e4b7cb12  xsiar-0.6.0-py3-none-any.whl
-          58cea30b4803e060402da78fae85d6294437feac4232f76cdb1337c99e7a4f03  xsiar-0.6.0.tar.gz
+          3ccbf61b32a6068881d556df816a9aac29bbf6c6c6562de1e6e30193dec5243c  xsiar-0.7.0-py3-none-any.whl
+          401d4988491819dad99e1a1d28a5437e7b4ad5fc156a6460ce4b1df5aed6c393  xsiar-0.7.0.tar.gz
           HASHES
       - name: Check package contents, metadata and installed wheel
         run: |
@@ -97,7 +97,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, json, os, pathlib, time, urllib.request, urllib.error
           local = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path("dist").iterdir()}
-          url = "https://" + os.environ["REGISTRY"] + "/pypi/xsiar/0.6.0/json"
+          url = "https://" + os.environ["REGISTRY"] + "/pypi/xsiar/0.7.0/json"
           for attempt in range(18):
               try:
                   with urllib.request.urlopen(url, timeout=15) as response:
@@ -114,11 +114,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/verify"
           source "$RUNNER_TEMP/verify/bin/activate"
           python -m pip install 'cryptography>=51.0.1'
-          echo 'xsiar==0.6.0 --hash=sha256:5888192fca97917b2d35f5b597f1fc35cbf31f23ec3f88e9b0409390e4b7cb12' > package.txt
+          echo 'xsiar==0.7.0 --hash=sha256:3ccbf61b32a6068881d556df816a9aac29bbf6c6c6562de1e6e30193dec5243c' > package.txt
           python -m pip install --no-cache-dir --only-binary=:all: --index-url "https://$REGISTRY/simple/" --no-deps --require-hashes -r package.txt
           python -m pip check
-          xsiar --version | grep -Fx 'xsiar 0.6.0'
+          xsiar --version | grep -Fx 'xsiar 0.7.0'
           xsiar demo
+          xsiar recovery-keygen --help | grep -F -- '--protect-c'
           python -I - <<'PY'
           from xsiar import xcqe
           keys = [xcqe.generate_key() for _ in range(3)]
@@ -137,8 +138,8 @@ jobs:
     needs: confirm
     if: >-
       github.event_name == 'push' && github.repository == 's-i-a-r-r/xsiar' &&
-      github.ref == 'refs/heads/main' && github.event.before == '78eae0e50a9f13ef0c775c34d6a5183598a3bca4' &&
-      github.event.head_commit.message == 'Publish verified XSIAR 0.6.0 packages to PyPI'
+      github.ref == 'refs/heads/main' && github.event.before == '704e53f0ca70b435abe0c41129f59f0910e66798' &&
+      github.event.head_commit.message == 'Publish verified XSIAR 0.7.0 packages to PyPI'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -150,9 +151,9 @@ jobs:
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
           test "$(gh api "$repo/commits/main" --jq '.sha')" = "$GITHUB_SHA"
-          test "$(gh api "$repo/releases/latest" --jq '.tag_name')" = v0.6.0
-          test "$(gh api "$repo/commits/v0.6.0" --jq '.sha')" = "78eae0e50a9f13ef0c775c34d6a5183598a3bca4"
-          for tag in v0.4.0rc2 v0.4.0 v0.5.0; do
+          test "$(gh api "$repo/releases/latest" --jq '.tag_name')" = v0.7.0
+          test "$(gh api "$repo/commits/v0.7.0" --jq '.sha')" = "704e53f0ca70b435abe0c41129f59f0910e66798"
+          for tag in v0.6.0; do
             ref=$(gh api "$repo/git/ref/tags/$tag" --jq '.object.sha')
             test -n "$ref"
             id=$(gh api "$repo/releases" --jq ".[] | select(.tag_name == \"$tag\" and .draft == false) | .id")
@@ -164,5 +165,5 @@ jobs:
             echo "Preserved tag $tag"
           done
           visible=$(gh api --paginate "$repo/releases" --jq '.[] | select(.draft == false) | .tag_name')
-          test "$visible" = v0.6.0
+          test "$visible" = v0.7.0
           echo "Only visible release is $visible"
