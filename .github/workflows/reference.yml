@@ -1,0 +1,56 @@
+name: v3 reference
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '14 1 * * *'
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip install . --no-deps --no-build-isolation
+      - run: python -m pip check
+      - run: python tools/policy_check.py
+      - run: python -m coverage run -m pytest -q
+      - run: python -m coverage report --include="*/core.py,*/format.py,*/kem.py,*/kdf.py,*/keys.py,*/sign.py,*/stream.py,*/aead.py,*/contributions.py,*/suites.py" --fail-under=95
+      - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          ruff check .
+          ruff format --check .
+          mypy --strict src
+          bandit -r src -q
+          pip-audit
+          python -m playwright install --with-deps --only-shell chromium
+          python tools/browser_check.py
+          python -m build --no-isolation
+  nightly:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.lock
+      - name: Repeat property tests with fresh seeds
+        run: |
+          end=$((SECONDS + 7200))
+          while (( SECONDS < end )); do XSIAR_CASES=2000 python -m pytest -q tests/test_fuzz.py; done

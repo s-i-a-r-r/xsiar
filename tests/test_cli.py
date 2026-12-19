@@ -90,3 +90,26 @@ def test_passkey(run):
             "combine-contributions enc merged --key b --trust owner --contribution a.ctr --contribution c.ctr"
         )
         assert Path("merged").read_bytes() == Path("good").read_bytes() == b"private text"
+
+
+def test_alternate_paths(run, capfdbinary):
+    from xsiar.cli import _phrase
+
+    with patch("getpass.getpass", return_value="sample credential"):
+        assert _phrase(None, True) == "sample credential"
+    with patch("xsiar.browser.browser_passkey", side_effect=XsiarError):
+        run("passkey-keygen missing", False)
+    run("passkey-check a", False)
+    capfdbinary.readouterr()
+    run("export-public a")
+    assert capfdbinary.readouterr().out == Path("a.xpk").read_bytes()
+    run("export-public a.xpk")
+    assert capfdbinary.readouterr().out == Path("a.xpk").read_bytes()
+    with pytest.raises(SystemExit):
+        main(["invalid-command"])
+    with patch("xsiar.lifecycle.time", return_value=4102444800):
+        run("seal file expired --to a --to b --i-understand-no-recovery", False)
+        run("seal file forced --to a --to b --allow-expired --i-understand-no-recovery")
+    with patch("xsiar.cli.time", return_value=4102444800):
+        run("unseal forced ok --trust owner --key a --key b")
+    assert b"Expired key" in capfdbinary.readouterr().err
