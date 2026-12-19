@@ -1,0 +1,41 @@
+name: Linux wheel rebuild
+on:
+  push:
+    paths:
+      - '.github/workflows/rebuild.yml'
+      - 'tools/reproducible.py'
+      - 'src/**'
+      - 'rust/**'
+      - 'pyproject.toml'
+      - 'Cargo.*'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -r requirements.lock
+          cargo fetch --locked
+      - name: Build at two paths and compare the unsigned wheels
+        run: |
+          set -euo pipefail
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          for name in first second; do
+            directory="$RUNNER_TEMP/$name"
+            mkdir -p "$directory/src"
+            git archive HEAD | tar xf - -C "$directory/src"
+            (cd "$directory/src" && maturin build --release --locked --offline -i python --out "$directory/out")
+          done
+          python tools/reproducible.py "$RUNNER_TEMP/first"/out/*.whl "$RUNNER_TEMP/second"/out/*.whl
+          python -m pip install --no-deps "$RUNNER_TEMP/first"/out/normalized/*.whl
+          python tools/differential.py
