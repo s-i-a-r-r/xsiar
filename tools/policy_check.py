@@ -9,7 +9,12 @@ def main() -> None:
     """Inspect names and options. This cannot establish semantics."""
     for path in [
         "tests/vectors/" + name + ".json" for name in ("v3", "rfc", "standards", "0.1", "0.2.0a1")
-    ] + ["tests/test_fuzz.py", "tests/test_standards.py"]:
+    ] + [
+        "tests/test_fuzz.py",
+        "tests/test_standards.py",
+        "fuzz/fuzz_targets/packet.rs",
+        "fuzz/fuzz_targets/bundle.rs",
+    ]:
         if not Path(path).is_file() or not Path(path).stat().st_size:
             raise SystemExit(path)
     forbidden = re.compile(

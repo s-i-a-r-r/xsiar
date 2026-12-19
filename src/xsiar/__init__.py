@@ -1,6 +1,6 @@
-"""XSIAR v3 Python reference. Importing performs no key generation."""
+"""XSIAR v3 native messages. Importing performs no key generation."""
 
-from .core import decrypt, decrypt_record, encrypt, encrypt_record, inspect, verify
+from .api import decrypt, decrypt_record, encrypt, encrypt_record, inspect, verify
 from .errors import XsiarError
 from .format import HeaderInfo
 from .keys import HybridPrivateKey, HybridPublicKey, generate_keypair

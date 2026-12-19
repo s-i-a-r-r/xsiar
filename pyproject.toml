@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools==84.2.1", "wheel==0.48.0"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
 
 [project]
 name = "xsiar"
@@ -12,11 +12,15 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = ["cryptography==51.0.1"]
 
-[tool.setuptools.package-data]
-xsiar = ["*.html", "py.typed"]
+[tool.maturin]
+manifest-path = "rust/xsiar-py/Cargo.toml"
+module-name = "xsiar._native"
+python-source = "src"
+bindings = "pyo3"
+locked = true
+include = [{path = "tests/*.py", format = "sdist"}, {path = "tests/vectors/*.json", format = "sdist"}, {path = "tests/vectors/README.md", format = "sdist"}, {path = "rust-toolchain.toml", format="sdist"}, {path = "docs/*.md", format = "sdist"}, {path = "tools/*.py", format = "sdist"}, {path = "requirements.lock", format = "sdist"}]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.ruff]

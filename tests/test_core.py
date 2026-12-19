@@ -31,15 +31,15 @@ def test_core(config):
             x.encrypt(b"hi", p + p, signer=s)
         with patch("xsiar.kem.decapsulate", side_effect=AssertionError):
             with pytest.raises(x.XsiarError):
-                x.decrypt(msg, sk, trusted_signers=[])
+                x.core.decrypt(msg, sk, trusted_signers=[])
             with pytest.raises(x.XsiarError):
-                x.decrypt(msg, sk, trusted_signers=trust, context=b"other")
+                x.core.decrypt(msg, sk, trusted_signers=trust, context=b"other")
         with (
             patch("xsiar.core.cipher", side_effect=AssertionError),
             patch("xsiar.core.schedule", return_value=(bytes(32), bytes(32))),
         ):
             with pytest.raises(x.XsiarError):
-                x.decrypt(msg, sk, trusted_signers=trust)
+                x.core.decrypt(msg, sk, trusted_signers=trust)
 
 
 def test_profiles(config):

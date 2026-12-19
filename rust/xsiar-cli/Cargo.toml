@@ -1,0 +1,9 @@
+[package]
+name = "xsiar-cli"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+xsiar-core = { path="../xsiar-core" }

@@ -51,3 +51,9 @@ id_ed25519
 *.xverify
 *.xrv
 *.ctr
+
+*.so
+*.pyd
+/fuzz/target/
+/fuzz/artifacts/
+/fuzz/corpus/

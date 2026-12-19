@@ -35,7 +35,7 @@ def test_replay():
             patch.object(x.HybridSigningKey, "sign", return_value=sig),
         ):
             assert (
-                x.encrypt(
+                x.core.encrypt(
                     b"test", [k.public_key() for k in keys], signer=s, suite=x.Suite(v["suite"])
                 )
                 == packet

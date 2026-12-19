@@ -12,7 +12,8 @@ from tempfile import TemporaryFile
 from time import time
 from typing import BinaryIO, Never
 
-from . import core, keystore, legacy, passkeys, stream
+from . import api as core
+from . import keystore, legacy, passkeys, stream
 from .aead import LIMIT, padded_size
 from .contributions import combine_contributions, contribute
 from .errors import XsiarError, fail, require

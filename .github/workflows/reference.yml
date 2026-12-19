@@ -26,15 +26,19 @@ jobs:
       - run: python -m pip install . --no-deps --no-build-isolation
       - run: python -m pip check
       - run: python tools/policy_check.py
+      - run: python tools/differential.py
       - run: python -m coverage run -m pytest -q
-      - run: python -m coverage report --include="*/core.py,*/format.py,*/kem.py,*/kdf.py,*/keys.py,*/sign.py,*/stream.py,*/aead.py,*/contributions.py,*/suites.py" --fail-under=95
+      - run: python -m coverage report --include="*/core.py,*/api.py,*/format.py,*/kem.py,*/kdf.py,*/keys.py,*/sign.py,*/stream.py,*/aead.py,*/contributions.py,*/suites.py" --fail-under=95
       - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
-          ruff check .
-          ruff format --check .
+          cargo fmt --all --check
+          cargo test --locked --workspace
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          ruff check src tests tools
+          ruff format --check src tests tools
           mypy --strict src
           bandit -r src -q
-          pip-audit
+          pip-audit -r requirements.lock --no-deps --disable-pip
           python -m playwright install --with-deps --only-shell chromium
           python tools/browser_check.py
           python -m build --no-isolation
@@ -50,6 +54,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.lock
+      - run: python -m pip install . --no-deps --no-build-isolation
       - name: Repeat property tests with fresh seeds
         run: |
           end=$((SECONDS + 7200))

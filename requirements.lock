@@ -52,3 +52,4 @@ tomli-w==1.2.0
 typing-extensions==4.16.0
 urllib3==2.8.1
 wheel==0.48.0
+maturin==1.16.0
