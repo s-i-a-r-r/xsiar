@@ -1,65 +1,33 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "xsiar"
-version = "0.7.0"
-description = "XCQE file and database encryption, shared recovery and verified key export migration"
-authors = [{name = "s-i-a-r-r"}]
-readme = "PYPI.md"
+version = "3.0.0.dev0"
+description = "Signed hybrid encryption requiring every recipient key"
+authors = [{name="s-i-a-r-r"}]
+readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
-keywords = ["ssh","aes-gcm","chacha20-poly1305","ml-kem", "webauthn", "file-encryption", "passkeys", "erasure-coding"]
-classifiers = [
-  "Development Status :: 5 - Production/Stable",
-  "Intended Audience :: End Users/Desktop",
-  "Intended Audience :: Developers",
-  "Topic :: Security :: Cryptography",
-  "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
-  "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14",
-  "Programming Language :: Python :: 3.15",
-]
-dependencies = ["cryptography>=51.0.1"]
-
-[project.urls]
-Homepage = "https://github.com/s-i-a-r-r/xsiar"
-Repository = "https://github.com/s-i-a-r-r/xsiar"
-Documentation = "https://github.com/s-i-a-r-r/xsiar/tree/main/docs"
-Issues = "https://github.com/s-i-a-r-r/xsiar/issues"
-Changelog = "https://github.com/s-i-a-r-r/xsiar/blob/main/CHANGELOG.md"
-
-[project.optional-dependencies]
-ssh = ["bcrypt>=4.1"]
-gui = ["PySide6-Essentials>=6.8"]
-capture = ["zstandard>=0.25"]
-lab = ["numpy>=1.26"]
-dev = ["build>=1.2","twine>=6","ruff>=0.12","coverage>=7.6"]
-browser-test = ["playwright>=1.54"]
-
-[project.scripts]
-xsiar = "xsiar.cli:main"
-
-[project.gui-scripts]
-xsiar-gui = "xsiar.gui:main"
+dependencies = ["cryptography==51.0.1"]
 
 [tool.setuptools.package-data]
-xsiar = ["*.html", "icon.png"]
+xsiar = ["*.html", "py.typed"]
 
-[tool.xsiar]
-published-version = "0.7.0"
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 96
+line-length=100
 
 [tool.ruff.lint]
-select = ["E4","E7","E9","F","I","B","UP"]
+select=["E4","E7","E9","F","I","B","UP"]
+
+[tool.mypy]
+strict=true
 
 [tool.coverage.run]
-branch = true
-source = ["xsiar"]
+branch=true
+source=["xsiar"]

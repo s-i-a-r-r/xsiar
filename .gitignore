@@ -39,3 +39,10 @@ id_ed25519
 
 /release/
 /SHA256SUMS
+
+.hypothesis/
+*.xsk
+*.xpk
+*.xid
+*.xs3
+/target/

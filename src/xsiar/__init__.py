@@ -1,36 +1,29 @@
-"""XSIAR file encryption, migration and recovery."""
+"""XSIAR v3 Python reference. Importing performs no key generation."""
 
-from importlib.metadata import PackageNotFoundError, version
-
-from . import xcqe
-from .box import generate_secret, open_sealed, seal
+from .core import decrypt, decrypt_record, encrypt, encrypt_record, inspect, verify
 from .errors import XsiarError
-from .keys import fingerprint, generate_key, load_public, lock, public_pem, unlock
-from .migration import migrate
-from .passkeys import browser_passkey
-from .xcqe import decrypt, encrypt, repair, verify
-
-try:
-    __version__ = version("xsiar")
-except PackageNotFoundError:
-    __version__ = "source"
+from .format import HeaderInfo
+from .keys import HybridPrivateKey, HybridPublicKey, generate_keypair
+from .sign import HybridSigningKey, HybridVerifyKey, generate_signing_key
+from .suites import Suite
 
 __all__ = [
-    "xcqe",
-    "XsiarError",
-    "browser_passkey",
     "decrypt",
+    "decrypt_record",
     "encrypt",
-    "fingerprint",
-    "generate_key",
-    "load_public",
-    "lock",
-    "public_pem",
-    "unlock",
-    "repair",
+    "encrypt_record",
+    "inspect",
     "verify",
-    "generate_secret",
-    "open_sealed",
-    "migrate",
-    "seal",
+    "HybridPrivateKey",
+    "HybridPublicKey",
+    "generate_keypair",
+    "HybridSigningKey",
+    "HybridVerifyKey",
+    "generate_signing_key",
+    "XsiarError",
+    "Suite",
+    "HeaderInfo",
 ]
+from .contributions import combine_contributions, contribute
+
+__all__ += ["contribute", "combine_contributions"]
