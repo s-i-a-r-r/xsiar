@@ -32,6 +32,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Isolate Rust from partially provisioned Windows toolchains
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:RUSTUP_HOME = Join-Path $env:RUNNER_TEMP "xsiar-rustup"
+          "RUSTUP_HOME=$env:RUSTUP_HOME" >> $env:GITHUB_ENV
+          $version = [regex]::Match((Get-Content -Raw rust-toolchain.toml), '(?m)^channel = "([^"]+)"').Groups[1].Value
+          if (-not $version) { throw "Missing Rust toolchain version" }
+          "RUSTUP_TOOLCHAIN=$version" >> $env:GITHUB_ENV
+          rustup toolchain install $version --profile minimal --component clippy,rustfmt --no-self-update
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
