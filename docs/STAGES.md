@@ -14,3 +14,5 @@ Checked 57-byte prefix, 23-byte KDF extension, 1632-byte entries and 3373-byte s
 
 ## M4
 62 tests passed on Linux Python 3.11, 3.12 and 3.13. Python 3.12 branch coverage was 99% across the designated core modules and 96% across the package including the virtual Chromium check. Tests include 2, 3, 5 and 8 holders, all proper subsets, small and large sizes, all 56,064 single-bit changes to one signed packet, backend samples and bounded Hypothesis parser runs. The 16 MiB case uses unpadded mode. Larger padded files stream. See tests/vectors/README.md for sample selection and limitations. Runtime pins use the existing 51.0.1 backend. Development dependencies are locked to the tested environment with a Windows-only colorama pin. CI scheduling becomes active only on the default branch. Hardware, independent review and production release approval remain open.
+
+The first hosted matrix passed Linux and macOS. All three Windows runs timed out connecting the synthetic HTTP client to localhost. Target the actual IPv4 listener directly in this test and send the expected localhost Host header. The browser origin and application policy are unchanged.

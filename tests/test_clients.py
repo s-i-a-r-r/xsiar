@@ -19,17 +19,18 @@ def test_bridge():
     urls = Queue()
     with ThreadPoolExecutor(1) as pool:
         f = pool.submit(
-            browser_passkey, None, bytes(32), opener=lambda u: urls.put(u) or True, timeout=5
+            browser_passkey, None, bytes(32), opener=lambda u: urls.put(u) or True, timeout=15
         )
         url = urlsplit(urls.get(timeout=2))
         headers = {
+            "Host": url.netloc,
             "Origin": "http://" + url.netloc,
             "X-Xsiar": url.fragment,
             "Content-Type": "application/json",
         }
 
         def request(path, body, expected, options=headers):
-            client = HTTPConnection(url.netloc, timeout=2)
+            client = HTTPConnection("127.0.0.1", url.port, timeout=3)
             client.request("POST" if body is not None else "GET", path, body, options)
             response = client.getresponse()
             assert response.status == expected
