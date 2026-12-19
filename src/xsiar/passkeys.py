@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 import secrets
 import socket
 import time
@@ -138,11 +139,20 @@ class _Bridge(HTTPServer):
 
 
 def browser_passkey(
-    credential: bytes | None, salt: bytes, *, opener=None, timeout=180
+    credential: bytes | None,
+    salt: bytes,
+    *,
+    opener=None,
+    timeout=180,
+    enrollment: str | None = None,
 ) -> tuple[bytes, bytes]:
     """Request a PRF secret through a trusted local browser and verified authenticator."""
     if len(salt) != 32 or (credential is not None and not 1 <= len(credential) <= 1023):
         raise XsiarError("Invalid passkey parameters.")
+    if enrollment is not None and (
+        credential is not None or not re.fullmatch(r"[ABC]-[0-9a-f]{8}", enrollment)
+    ):
+        raise XsiarError("Invalid recovery enrollment label.")
     with _Bridge(("127.0.0.1", 0), _Handler) as srv:
         srv.host = f"localhost:{srv.server_port}"
         srv.token = secrets.token_urlsafe(32)
@@ -150,7 +160,10 @@ def browser_passkey(
         srv.cid = credential
         srv.options = json.dumps(
             dict(
-                id=_b64(credential or b""), salt=_b64(salt), user=_b64(secrets.token_bytes(32))
+                id=_b64(credential or b""),
+                salt=_b64(salt),
+                user=_b64(secrets.token_bytes(32)),
+                enrollment=enrollment,
             )
         ).encode()
         srv.result = None

@@ -6,7 +6,7 @@ XCQE is the encryption module shared by XSIAR file recovery and the application 
 
 ## Install and try
 
-Use Python 3.11–3.15. Install `python -m pip install "xsiar==0.6.0"`. For an embedded Python application, you can instead copy [xcqe.py](../src/xsiar/xcqe.py) with the [Apache license](../LICENSE), install `cryptography>=51.0.1` and change the import to `import xcqe`. No desktop interface, filesystem access, account, network or Qt installation is required by the core. Pin and verify the source you deploy. Track security updates for vendored copies.
+Use Python 3.11–3.15. Install `python -m pip install "xsiar==0.7.0"`. For an embedded Python application, you can instead copy [xcqe.py](../src/xsiar/xcqe.py) with the [Apache license](../LICENSE), install `cryptography>=51.0.1` and change the import to `import xcqe`. No desktop interface, filesystem access, account, network or Qt installation is required by the core. Pin and verify the source you deploy. Track security updates for vendored copies.
 
 ```python
 from xsiar import xcqe

@@ -1,10 +1,12 @@
-# XSIAR 0.6.0 validation
+# XSIAR 0.7.0 validation
 
-The [release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.6.0) links to its exact verification run. The [Checks workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml) requires the Python 3.11–3.15 matrix on Linux, Windows and macOS, package checks, dependency scans and six native launcher jobs. Each launcher runs on its target architecture, opens Qt offscreen and exercises cached startup and recovery. The [registry workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/release.yml) separately checks the two Python downloads and a clean public installation.
+The [release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) links to its exact verification run. The [Checks workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/ci.yml) requires the Python 3.11–3.15 matrix on Linux, Windows and macOS, package checks, dependency scans and six native launcher jobs. Each launcher runs on its target architecture, opens Qt offscreen and exercises cached startup and recovery. The [registry workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/release.yml) separately checks the two Python downloads and a clean public installation.
 
 Desktop checks include a small window, automatic output suggestions, collision handling, comparison against the original, context reuse, incorrect credentials, cancellation and clearing a previous result. Verification uses generated data. Native dialogs, physical authenticators, platform signing and remote SSH login remain outside these checks.
 
 The XCQE checks cover standalone import, file compatibility, key and part pairings, record profile separation, context changes and private-pipe input validation. The SQLite example rejects a row substitution.
+
+The enrollment suite covers all 27 combinations of the three holder policies with simulated device responses. It tests each pair, duplicate IDs, unavailable factors, interruption, cancellation at each holder and existing output paths. The browser test uses virtual WebAuthn credentials to create a three-passkey set, verify all pairs and cancel a second set at B. Automated tests cannot verify independence of physical devices or synced accounts.
 
 ## Test procedures and earlier results
 

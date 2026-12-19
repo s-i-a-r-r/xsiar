@@ -179,6 +179,13 @@ def main():
             win.compare.click()
             fields = dict(win.controls)
             assert fields["Private key A"].text() == str(src) + page + "-A.key"
+            for expected in ("BC", "AC", "AB"):
+                win.helper.click()
+                for slot, holder in zip("AB", expected, strict=True):
+                    assert (
+                        fields["Private key " + slot].text()
+                        == str(src) + page + "-" + holder + ".key"
+                    )
             for name, holder in zip("AB", "CB", strict=True):
                 fields["Private key " + name].setText(str(src) + page + "-" + holder + ".key")
             win.start.click()

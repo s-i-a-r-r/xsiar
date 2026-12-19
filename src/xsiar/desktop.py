@@ -103,7 +103,11 @@ PAGES = {
         "Private keys stay local. Share only the public file after checking its fingerprint.",
         [
             ("hybrid-keygen", "File encryption   ·   X-Wing", [PRE, MODE]),
-            ("recovery-keygen", "Three recovery pairs   ·   ML-KEM-1024", [PRE]),
+            (
+                "recovery-keygen",
+                "Three recovery pairs   ·   ML-KEM-1024",
+                [PRE] + [(f"--protect-{k}", MODE[1]) for k in "abc"],
+            ),
             ("sign-keygen", "Digital signatures   ·   ML-DSA-87", [PRE, MODE]),
             ("sign", "Sign a file", [IN, ("Private .xskey", "open"), OUT]),
             (
@@ -194,6 +198,7 @@ LABELS = {
     "--source-context": "Old context",
     "--context": "Context",
     "--protect": "Protection",
+    **{f"--protect-{c.lower()}": f"Holder {c}" for c in "ABC"},
     "--cipher": "Cipher",
     "--algorithm": "Algorithm",
 }
@@ -282,7 +287,7 @@ GUIDE = {
     "decrypt": "Pick two different numbered parts and any two private .key files from their set. Restore to a new filename.",
     "repair": "Choose any two intact parts. Save the missing third part under a new name, then verify it with two keys.",
     "hybrid-keygen": "Choose a folder and base name such as Alex. Share Alex.xhpub for encryption. Keep Alex.xhkey private for opening files.",
-    "recovery-keygen": "Choose one base name. Set a passphrase for each holder. Keep the A, B and C private keys separately and use the three public files to split.",
+    "recovery-keygen": "Choose a name and protection for each holder. XSIAR guides you through A, B and C in order. Any two holders can recover a file.",
     "keygen": "Create one ML-KEM-1024 pair for a recovery holder or small messages. For a complete set, choose Three recovery pairs.",
     "sign-keygen": "Share the .xspub to verify signatures and keep the .xskey private. For encrypting a file, choose File encryption instead.",
     "seal": "Encrypt up to 16 MiB as an XSB message. For larger files, choose Files.",
@@ -313,6 +318,7 @@ def _suggest_copy(source):
 
 class Worker(QThread):
     asked = Signal(str)
+    progress = Signal(str)
     result = Signal(bool, str)
 
     def __init__(self, argv, content):
@@ -330,6 +336,7 @@ class Worker(QThread):
 
     def run(self):
         token = cli._prompt.set(self.ask)
+        status = cli._progress.set(self.progress.emit)
         try:
             name = self.argv[0]
             if name == "random":
@@ -373,6 +380,7 @@ class Worker(QThread):
                 False, "Cannot finish. Check the input, supported format and credentials."
             )
         finally:
+            cli._progress.reset(status)
             cli._prompt.reset(token)
             self.content = ""
 
@@ -630,12 +638,15 @@ class Window(QMainWindow):
         self.controls = []
         self.rows = {}
         self.suggestion = ""
-        self.helper.setVisible(cmd in ("armour", "backup", "encrypt", "seal"))
+        self.helper.setVisible(
+            cmd in ("armour", "backup", "encrypt", "seal", "recovery-keygen")
+        )
         self.helper.setText(
             {
                 "armour": "+  Create file keys",
                 "backup": "+  Create file keys",
                 "encrypt": "+  Create recovery set",
+                "recovery-keygen": "Apply A to all",
                 "seal": "+  Create message keys",
             }.get(cmd, "")
         )
@@ -649,6 +660,10 @@ class Window(QMainWindow):
             title = LABELS.get(name, name)
             if name == PRE[0]:
                 title = "Save as"
+            if name.startswith("Private key "):
+                title = "First private key" if name.endswith("A") else "Second private key"
+            if name.startswith("Part "):
+                title = "First part" if name.endswith("A") else "Second part"
             if name == "--to":
                 title = "Public key"
             if name == "--identity" and cmd == "backup":
@@ -731,7 +746,7 @@ class Window(QMainWindow):
                     "check": "Choose the same context text used during encryption. Leave it empty if none was used.",
                     "unarmour": "Keep the encrypted copy until you have opened the restored file in its original application.",
                     "hybrid-keygen": "Choose a private folder. Anyone with the public file can create an encrypted copy. Only the matching private file can unlock it.",
-                    "recovery-keygen": "Example     /     A base name of family creates family-A.pub, family-A.key and matching pairs for B and C. Move the three private files to separate locations.",
+                    "recovery-keygen": "Use separate devices or accounts. For passkeys, match the holder and set code in the browser. Choosing both requires both factors every time.",
                 }[cmd],
                 "note",
             )
@@ -868,7 +883,18 @@ class Window(QMainWindow):
             ready = all(fields["Public key " + k].text() for k in "ABC")
             self.show_step(0 if not fields[IN[0]].text() else 2 if ready else 1)
             text = "Simulated phases   ·   Post-quantum ML-KEM-1024   ·   ChaCha20-Poly1305"
-        elif cmd in ("verify", "decrypt", "recovery-keygen", "keygen"):
+        elif cmd == "recovery-keygen":
+            modes = [fields[f"--protect-{c}"].currentData() for c in "abc"]
+            devices = sum(m != "phrase" for m in modes)
+            text = [
+                "Three passphrases. Use a different long passphrase for each holder.",
+                "One passkey. The other two holders can recover together without a device.",
+                "Two passkeys. Every recovery pair needs at least one passkey.",
+                "Three passkeys. Every recovery pair needs two different passkeys.",
+            ][devices]
+            if devices:
+                text += " A browser and passkey provider with PRF support are required."
+        elif cmd in ("verify", "decrypt", "keygen"):
             text = "ML-KEM-1024   ·   Post-quantum key protection. Share only .pub files. Keep each holder’s .key separate."
         elif cmd == "hybrid-keygen":
             text = "X-Wing   ·   Hybrid post-quantum protection with ML-KEM-768 and X25519."
@@ -878,8 +904,31 @@ class Window(QMainWindow):
             text = "Keep an independent backup and test recovery before relying on the copy."
         self.result.setText(text)
 
+    def select_kit_pair(self, index):
+        """Offer all three pairs only for the set just created in this window."""
+        pairs = ("AB", "BC", "AC")
+        self.next_pair = (index + 1) % len(pairs)
+        target = dict(self.controls)
+        for slot, holder in zip("AB", pairs[index], strict=True):
+            target["Private key " + slot].setText(f"{self.kit}-{holder}.key")
+        a, b = pairs[index]
+        c, d = pairs[self.next_pair]
+        self.helper.setText(f"Use keys {c} + {d}")
+        self.helper.show()
+        self.result.setText(
+            f"Keys {a} and {b} selected. Verify, then try another pair to check all three holders."
+        )
+
     def create_keys(self):
         cmd = self.command
+        if cmd == "verify" and self.kit:
+            self.select_kit_pair(self.next_pair)
+            return
+        if cmd == "recovery-keygen":
+            fields = dict(self.controls)
+            for c in "bc":
+                fields[f"--protect-{c}"].setCurrentIndex(fields["--protect-a"].currentIndex())
+            return
         page = self.page
         old = {k: field_text(v) for k, v in self.controls}
         self.show_page(
@@ -904,11 +953,8 @@ class Window(QMainWindow):
                 target["Part " + letter].setText(f"{prefix}.{i}.xsiar")
             target["--original"].setText(fields[IN[0]])
             if kit and all(fields["Public key " + c] == f"{kit}-{c}.pub" for c in "ABC"):
-                for c in "AB":
-                    target["Private key " + c].setText(f"{kit}-{c}.key")
-                self.result.setText(
-                    "Keys A and B from your new set are selected. Verify now, then store each private key separately."
-                )
+                self.kit = kit
+                self.select_kit_pair(0)
                 return
             self.result.setText(
                 "Select any two private .key files from this set, then verify against the original."
@@ -1073,6 +1119,7 @@ class Window(QMainWindow):
                 }
         self.worker = Worker(args, content)
         self.worker.asked.connect(self.prompt)
+        self.worker.progress.connect(self.result.setText)
         self.worker.result.connect(self.done)
         self.worker.finished.connect(self.ready)
         self.panel.setEnabled(False)

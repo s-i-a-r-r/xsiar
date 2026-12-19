@@ -1,6 +1,6 @@
 # Security policy
 
-The internal review of XSIAR 0.6.0 covers implementation and packaging. Independent cryptographic review, platform signing and deployment approval remain open. Keep a separate working backup until you verify recovery.
+The internal review of XSIAR 0.7.0 covers implementation and packaging. Independent cryptographic review, platform signing and deployment approval remain open. Keep a separate working backup until you verify recovery.
 
 ## Which protection did you choose?
 

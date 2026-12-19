@@ -5,7 +5,7 @@
   <a href="README.md#quick-start">Try XSIAR</a> ·
   <a href="START-HERE.md">Desktop guide</a> ·
   <a href="docs/COOKBOOK.md">Command examples</a> ·
-  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.6.0">Release 0.6.0</a>
+  <a href="https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0">Release 0.7.0</a>
 </p>
 
 **Build with XCQE** · [Core encryption file](src/xsiar/xcqe.py) · [Integration guide](docs/XCQE.md) · [SQLite](examples/xcqe_sqlite.py) · [Node.js](examples/xcqe_node.mjs)

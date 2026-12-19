@@ -1,14 +1,14 @@
-# XSIAR 0.6.0 downloads
+# XSIAR 0.7.0 downloads
 
-[GitHub release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.6.0) · [PyPI](https://pypi.org/project/xsiar/0.6.0/) · [Checks](VALIDATION.md)
+[GitHub release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) · [PyPI](https://pypi.org/project/xsiar/0.7.0/) · [Checks](VALIDATION.md)
 
-Download **XSIAR-0.6.0.zip** and **SHA256SUMS.txt** from the release. Compare the entire SHA-256 value for the ZIP before extracting. A matching checksum detects accidental changes. The desktop launchers are unsigned.
+Download **XSIAR-0.7.0.zip** and **SHA256SUMS.txt** from the release. Compare the entire SHA-256 value for the ZIP before extracting. A matching checksum detects accidental changes. The desktop launchers are unsigned.
 
 | Platform | Command |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash .\XSIAR-0.6.0.zip -Algorithm SHA256` |
-| macOS | `shasum -a 256 XSIAR-0.6.0.zip` |
-| Linux | `sha256sum XSIAR-0.6.0.zip` |
+| Windows PowerShell | `Get-FileHash .\XSIAR-0.7.0.zip -Algorithm SHA256` |
+| macOS | `shasum -a 256 XSIAR-0.7.0.zip` |
+| Linux | `sha256sum XSIAR-0.7.0.zip` |
 
 After extraction, open **START-HERE.txt**. Each launcher contains the checked wheel. The source archive and Python wheel are separate downloads.
 

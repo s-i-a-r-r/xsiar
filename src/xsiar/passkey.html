@@ -32,21 +32,26 @@ const stop = async msg => {
   el("status").textContent = msg;
   try {await post("/cancel");} catch { /* expired */ }
 };
-el("cancel").onclick=()=>stop("Cancelled. Return to the terminal.");
+el("cancel").onclick=()=>stop("Cancelled. Return to XSIAR.");
 (async () => {
   if (!token || !isSecureContext || !window.PublicKeyCredential)
     return stop("Open a fresh verification window in a WebAuthn browser.");
   options=await (await post("/request")).json();
   el("title").textContent=options.id ? "Unlock a private key" : "Create a passkey";
+  if (options.enrollment) {
+    const [holder, code] = options.enrollment.split("-");
+    el("title").textContent="Create a passkey for holder " + holder;
+    el("intro").textContent="Recovery set " + code + " · Check this code in XSIAR. Choose holder " + holder + "’s device or passkey account. Each holder needs a separate credential.";
+  }
   el("go").textContent=options.id ? "Verify with device" : "Create and verify";
   el("go").disabled=false;
-})().catch(()=>stop("Session expired. Start again in the terminal."));
+})().catch(()=>stop("Session expired. Start again in XSIAR."));
 el("go").onclick=async()=>{
   el("go").disabled=true;
   try {
     let id=un64(options.id);
     if (!id.length) {
-      const label="XSIAR "+options.user.slice(0,8);
+      const label="XSIAR "+(options.enrollment || options.user.slice(0,8));
       const reg=await navigator.credentials.create({publicKey:{
         rp:{id:"localhost",name:"XSIAR local"},user:{id:un64(options.user),name:label,displayName:label},
         challenge:random(),pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
@@ -65,7 +70,7 @@ el("go").onclick=async()=>{
       return stop("Verified PRF output is unavailable. Use a compatible authenticator.");
     await post("/result",{id:b64(id),value:b64(prf)});
     el("cancel").disabled=true;
-    el("status").textContent="Device verified. Return to the terminal for the final result.";
+    el("status").textContent="Device verified. Return to XSIAR for the next step.";
   } catch {
     await stop("Verification failed or was cancelled. Check passkey and PRF support.");
   }

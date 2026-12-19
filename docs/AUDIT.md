@@ -1,16 +1,17 @@
-# XSIAR 0.6.0 implementation review
+# XSIAR 0.7.0 implementation review
 
 19 December 2026
 
 ## Release decision
 
-Version 0.6.0 is a software release. Deployment approval and independent review remain open. This review covers the implementation and its packaging. The authoring environment also performed the review, so it cannot supply independent assurance.
+Version 0.7.0 is a software release. Deployment approval and independent review remain open. This review covers the implementation and its packaging. The authoring environment also performed the review, so it cannot supply independent assurance.
 
 ## Changes checked
 
 | Area | Change | Verification |
 | --- | --- | --- |
 | XCQE | Separate the record profile and authenticate a mandatory external binding. | Wrong row, missing context, profile substitution, standalone interoperability and repair |
+| Three-holder setup | Keep the key envelope format and enforce each selected policy. Reject reused credential IDs in the set. | Mixed-policy recovery, interrupted enrollment and simulated WebAuthn checks. Physical devices still require testing. |
 | Split recovery | Authenticate stream identity, order and length. | Frame extraction, reordering, truncation, altered phase data and all nine pairings |
 | File input | Check the open file and its path for changes. Reject final-component symbolic links. | Replacement, mutation during verification, symlink and failed disk sync cases |
 | Vault | Build new databases and backups in a private staging directory. Check the database and link the result only on success. | Damaged database, existing output, normal backup and retrieval |

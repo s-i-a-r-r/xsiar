@@ -6,22 +6,26 @@
 
 **Protect files and key exports with two-of-three recovery or a single Armour copy.**
 
-**Build with XCQE** · [Core encryption file](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/src/xsiar/xcqe.py) · [Integration guide](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/docs/XCQE.md) · [SQLite](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/examples/xcqe_sqlite.py) · [Node.js](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/examples/xcqe_node.mjs)
+**Build with XCQE** · [Core encryption file](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/src/xsiar/xcqe.py) · [Integration guide](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/docs/XCQE.md) · [SQLite](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/examples/xcqe_sqlite.py) · [Node.js](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/examples/xcqe_node.mjs)
 
-XSIAR combines three ideas in one [file format](https://github.com/s-i-a-r-r/xsiar/blob/v0.6.0/docs/FORMAT.md). The cubic phase calculation and three-carrier model produce an authenticated table. The recovered symbols enter the file key derivation. Pairwise ML-KEM-1024 secrets let two holders unlock that key. ChaCha20-Poly1305 encrypts the data. The first two calculations run as a classical simulation. The post-quantum component is ML-KEM. The custom combination has no independent security proof.
+XSIAR combines three ideas in one [file format](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/docs/FORMAT.md). The cubic phase calculation and three-carrier model produce an authenticated table. The recovered symbols enter the file key derivation. Pairwise ML-KEM-1024 secrets let two holders unlock that key. ChaCha20-Poly1305 encrypts the data. The first two calculations run as a classical simulation. The post-quantum component is ML-KEM. The custom combination has no independent security proof.
 
 XSIAR runs locally with Python 3.11 or later and cryptography 51.0.1 or later. It includes a terminal program and an optional Qt desktop interface.
 
-Install the desktop extra with `python -m pip install "xsiar[gui,ssh,capture]==0.6.0"` and start it with `xsiar gui`.
+Install the desktop extra with `python -m pip install "xsiar[gui,ssh,capture]==0.7.0"` and start it with `xsiar gui`.
 
-[Download XSIAR 0.6.0 for Windows, macOS or Linux](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.6.0). The unsigned launchers download the runtime on first use.
+[Download XSIAR 0.7.0 for Windows, macOS or Linux](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0). The unsigned launchers download the runtime on first use.
 
 Keep independent backups and verify recovery. Independent cryptographic review is still pending.
+
+## Create three protected recovery pairs
+
+Use `xsiar recovery-keygen team --protect passkey` to enroll three distinct credentials. To require an extra passphrase on B and a passphrase alone on C, add `--protect-b both --protect-c phrase`. Each device prompt needs a compatible local WebAuthn PRF provider and explicit user approval. Keep the private files and matching factors. [Recovery setup](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/docs/PASSKEYS.md)
 
 ## Try it without creating files
 
 ```bash
-python -m pip install "xsiar[ssh]==0.6.0"
+python -m pip install "xsiar[ssh]==0.7.0"
 xsiar demo
 ```
 

@@ -1,5 +1,11 @@
 # Change history
 
+## 0.7.0 · Guided passkey enrollment
+
+- Set separate protection for A, B and C in one desktop or terminal operation. Apply a common policy to all three without reusing credentials.
+- Identify the holder and set in browser prompts, reject duplicate credential IDs and clean up staged files on cancellation.
+- Check all holder pairs from the verification screen. Existing files, keys and XCQE profiles remain compatible.
+
 ## 0.6.0 · XCQE for applications
 
 - Publish XSIAR Core Quantum Encryption as one reusable Python file shared by desktop recovery and application code.

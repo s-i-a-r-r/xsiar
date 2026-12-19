@@ -139,6 +139,13 @@ def policy(data: bytes, *, domain: bytes = MAGIC, seed_size: int = 64) -> int:
     return mode
 
 
+def recovery_credential(data: bytes) -> bytes:
+    """Read the credential ID of a newly generated device-protected envelope."""
+    if not policy(data) & 2:
+        raise XsiarError("A device credential was required.")
+    return data[55 : 55 + int.from_bytes(data[53:55], "big")]
+
+
 def unlock(
     data: bytes, *, passphrase: str | None = None, passkey: Provider | None = None
 ) -> Private:

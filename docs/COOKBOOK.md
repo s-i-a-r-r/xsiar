@@ -198,6 +198,10 @@ xsiar verify rebuilt.1.xsiar tutorial.2.xsiar alice.key carol.key
 
 Repair checks the packet checksum. It cannot establish authenticity. Verify the repaired set with two keys and separately confirm sender identity. See the [recovery checklist](RECOVERY.md).
 
+## Create three keys together
+
+Run `xsiar recovery-keygen family --protect passkey` for three passkeys. Add `--protect-b both` if holder B should also enter a passphrase. See [all holder policies](PASSKEYS.md#three-holders-in-one-setup).
+
 ## Unlock a key
 
 | Protection | Command | Best fit |

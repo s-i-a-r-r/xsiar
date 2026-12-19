@@ -8,8 +8,10 @@ import tempfile
 import warnings
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
+from functools import partial
 from itertools import combinations
 from pathlib import Path
+from secrets import token_hex
 
 from cryptography.exceptions import UnsupportedAlgorithm
 
@@ -32,7 +34,7 @@ from . import (
     unlock,
 )
 from ._files import stable_input
-from .keys import MAX_KEY, policy
+from .keys import MAX_KEY, policy, recovery_credential
 from .xcqe import LIMIT, OVERHEAD, PART_HEADER
 
 PART_LIMIT = PART_HEADER + (LIMIT + OVERHEAD + 1) // 2
@@ -102,6 +104,15 @@ def _staged(paths):
 
 
 _prompt = ContextVar("prompt", default=None)
+_progress = ContextVar("progress", default=None)
+MODES = {"phrase": 1, "passkey": 2, "both": 3}
+
+
+def _notice(message):
+    if callback := _progress.get():
+        callback(message)
+    else:
+        print(message, file=sys.stderr)
 
 
 def _ask(prompt):
@@ -118,16 +129,18 @@ def _ask(prompt):
             ) from exc
 
 
-def _factors(mode, label, creating=False):
+def _factors(mode, label, creating=False, *, enrollment=None):
     options = {}
     if mode & 1:
         phrase = _ask(f"Passphrase for {label!r}: ")
-        if creating and phrase != _ask("Repeat passphrase: "):
+        if creating and phrase != _ask(f"Repeat passphrase for {label!r}: "):
             raise XsiarError("Passphrases differ.")
         options["passphrase"] = phrase
     if mode & 2:
-        print(f"Continue in the local browser for {label!r}.", file=sys.stderr)
-        options["passkey"] = browser_passkey
+        _notice(f"Continue in your browser for {label!r}.")
+        options["passkey"] = (
+            partial(browser_passkey, enrollment=enrollment) if enrollment else browser_passkey
+        )
     return options
 
 
@@ -192,6 +205,18 @@ def _parser():
     sub.add_parser("fingerprint", help="print a public key fingerprint").add_argument("public")
     kit = sub.add_parser("recovery-keygen", help="create protected recovery pairs A, B and C")
     kit.add_argument("prefix")
+    kit.add_argument(
+        "--protect",
+        choices=MODES,
+        default="phrase",
+        help="default for all three holders (default: phrase)",
+    )
+    for letter in "ABC":
+        kit.add_argument(
+            f"--protect-{letter.lower()}",
+            choices=MODES,
+            help=f"override protection for holder {letter}",
+        )
     e = sub.add_parser("encrypt", help="write PREFIX.1.xsiar through PREFIX.3.xsiar")
     e.add_argument("input")
     e.add_argument("prefix")
@@ -308,10 +333,63 @@ def _ssh(a):
         source = _read(a.source, MAX_KEY)
         current = _ask("Original OpenSSH passphrase (empty if unencrypted): ")
         sk = ssh.import_identity(source, password=current.encode() or None)
-    mode = {"phrase": 1, "passkey": 2, "both": 3}[a.protect]
+    mode = MODES[a.protect]
     blob = ssh.protect_identity(sk, **_factors(mode, private, True))
     _publish([(private, blob), (public, ssh.public_line(sk))])
     print(f"Created {private!r} and {public!r}. Share only the .pub file.")
+
+
+def _recovery_set(a):
+    names = [f"{a.prefix}-{letter}" for letter in "ABC"]
+    paths = [name + ext for name in names for ext in (".key", ".pub")]
+    if any(os.path.lexists(p) for p in paths):
+        raise XsiarError("A recovery key already exists. Choose a new set name.")
+    modes = [MODES[getattr(a, "protect_" + c) or a.protect] for c in "abc"]
+    credentials = set()
+    if sum(bool(mode & 2) for mode in modes) == 1:
+        _notice("The two passphrase-only holders can recover together without a passkey.")
+    code = token_hex(4)
+    # Check the destination before starting enrollment. Stage all six outputs
+    # together so a rejected or interrupted holder does not publish a partial set.
+    attempted = False
+    try:
+        with _staged(paths) as outputs:
+            for i, mode in enumerate(modes):
+                holder = "ABC"[i]
+                enrollment = f"{holder}-{code}" if mode & 2 else None
+                label = f"Holder {holder} ({i + 1} of 3)"
+                if enrollment:
+                    label += f" · set {code}"
+                _notice(f"{label} · Preparing recovery key")
+                k = generate_key()
+                options = _factors(mode, label, True, enrollment=enrollment)
+                attempted |= bool(enrollment)
+                protected = lock(k, **options)
+                del options
+                if enrollment:
+                    credential = recovery_credential(protected)
+                    if credential in credentials:
+                        raise XsiarError(
+                            "The same passkey was returned twice. Use a different passkey for every holder."
+                        )
+                    credentials.add(credential)
+                outputs[2 * i].write(protected)
+                outputs[2 * i + 1].write(public_pem(k.public_key()))
+                del k
+    except KeyboardInterrupt:
+        if attempted:
+            _notice(
+                f"Setup interrupted. Your provider may retain unused passkeys for set {code}."
+            )
+        raise
+    except (XsiarError, OSError) as exc:
+        warning = (
+            f" Your provider may retain unused passkeys for set {code}." if attempted else ""
+        )
+        raise XsiarError(f"Recovery setup stopped. {exc}{warning}") from exc
+    print(
+        "Saved three .pub and three .key files. Keep each private key with its holder. Verify recovery before relying on the set."
+    )
 
 
 def _run(a):
@@ -322,7 +400,7 @@ def _run(a):
 
         blob = _read(a.existing, MAX_KEY)
         if blob.startswith(signatures.DOMAIN):
-            mode = {"phrase": 1, "passkey": 2, "both": 3}[a.protect]
+            mode = MODES[a.protect]
             options = _factors(signatures.policy(blob), a.existing)
             signer = signatures._unlock(blob, **options)
             updated = signatures._protect(signer, **_factors(mode, a.output, True))
@@ -331,7 +409,7 @@ def _run(a):
             return
     if a.cmd == "relock" and blob.startswith(hybrid.DOMAIN):
         seed = commands._load(a.existing)
-        mode = {"phrase": 1, "passkey": 2, "both": 3}[a.protect]
+        mode = MODES[a.protect]
         _publish([(a.output, hybrid.protect(seed, **_factors(mode, a.output, True)))])
         print("Hybrid key reprotected. Old copies remain valid.")
         return
@@ -341,7 +419,7 @@ def _run(a):
         return _ssh(a)
     if a.cmd == "relock" and blob.startswith(ssh.DOMAIN):
         sk = _ssh_load(a.existing)
-        mode = {"phrase": 1, "passkey": 2, "both": 3}[a.protect]
+        mode = MODES[a.protect]
         protected = ssh.protect_identity(sk, **_factors(mode, a.output, True))
         _publish([(a.output, protected)])
         print("Reprotected SSH identity. The original copy remains valid.")
@@ -354,7 +432,7 @@ def _run(a):
         fresh = a.cmd == "keygen"
         sk = generate_key() if fresh else _load(a.existing)
         path = a.prefix + ".key" if fresh else a.output
-        mode = {"phrase": 1, "passkey": 2, "both": 3}[a.protect]
+        mode = MODES[a.protect]
         protected = lock(sk, **_factors(mode, path, True))
         outputs = [(path, protected)]
         if fresh:
@@ -364,20 +442,7 @@ def _run(a):
         if not fresh:
             print("Verify the new file. The old key remains valid.")
     elif a.cmd == "recovery-keygen":
-        files = []
-        names = [f"{a.prefix}-{k}" for k in "ABC"]
-        if any(os.path.lexists(n + ext) for n in names for ext in [".key", ".pub"]):
-            raise XsiarError("A recovery key already exists. Choose a new set name.")
-        for name in names:
-            k = generate_key()
-            protected = lock(k, **_factors(1, name + ".key", True))
-            files.extend(
-                [(name + ".key", protected), (name + ".pub", public_pem(k.public_key()))]
-            )
-        _publish(files)
-        print(
-            "Saved three .pub and three .key files. Move each protected private key to its own holder."
-        )
+        _recovery_set(a)
     elif a.cmd == "encrypt":
         try:
             pk = [load_public(_read(path, MAX_KEY)) for path in a.public]

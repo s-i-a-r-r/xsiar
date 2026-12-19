@@ -13,6 +13,47 @@ XSIAR needs a verified, repeatable secret to unlock a private key. A device sayi
 
 **Face ID is a possible device prompt, not a guaranteed mode.** XSIAR cannot select or prove which biometric was used, block an authenticator's PIN fallback, or access the enrolled template. A numeric PIN entered directly into XSIAR is unsupported. The device handles PIN attempts.
 
+## Three holders in one setup
+
+Open **Files → Create recovery set** or **Keys → Three recovery pairs**. Choose a base name in a private folder. Set each holder separately or select **Device passkey** for A and click **Apply A to all**. This copies the protection choice only. The default remains a passphrase for each key.
+
+![Desktop recovery set with a passkey for A, both factors for B and a passphrase for C](images/recovery-set.png)
+
+1. Click **Create three pairs**. XSIAR prompts for A, then B, then C. Each holder sets a separate passphrase if selected. With **Passphrase + device passkey**, the holder needs both factors at every unlock.
+2. For each passkey, check that the newly opened tab uses `localhost`. Match the holder letter and eight-character set code against XSIAR. Choose **Create and verify** and approve the device requests. Do not share the verification URL. The code helps identify this set and is not a secret or proof of origin.
+3. After the final confirmation in XSIAR, click **Use these three keys**. This fills the public key fields. Protect a disposable file, then click **Verify two parts**. Check A+B, then **Use keys B + C** and **Use keys A + C**, verifying each selection.
+4. Preserve all three private key files separately with their holders. The passkey alone cannot recreate a missing file. The one-computer setup initially writes all six files to the same directory. For independent generation on separate computers, use the single-holder flow below and exchange only verified public keys.
+
+### Terminal examples
+
+Run one example at a time. Each uses a fresh base name.
+
+```sh
+xsiar recovery-keygen team --protect passkey
+xsiar recovery-keygen office --protect both
+xsiar recovery-keygen archive --protect-a passkey --protect-b both --protect-c phrase
+xsiar recovery-keygen group --protect passkey --protect-c phrase
+```
+
+The default `--protect` policy applies to all holders unless a holder flag overrides it. A passkey prompt cannot run unattended. No supported device means that enrollment stops. XSIAR never silently changes the policy.
+
+| Protection choices | Effect on any two-holder recovery |
+| --- | --- |
+| A passkey, B and C passphrase | B and C together need no device. |
+| A passkey, B both, C passphrase | Every pair needs at least one passkey. |
+| A, B and C passkey | Every pair needs two distinct passkeys. |
+| A, B and C both | Every pair needs two passkeys and the two matching passphrases. |
+
+XSIAR rejects a repeated credential ID in a new set. It cannot tell whether distinct credentials live on the same device or synced account. Use separate devices or accounts for independent recovery.
+
+### If setup stops
+
+XSIAR stages the six files and publishes them only after all holders complete setup. Cancellation or a provider error clears the staged files under normal conditions. An operating-system crash may leave temporary files. A browser may retain a passkey even when setup fails. Use the holder and set code to identify an unused entry. Confirm it is unrelated to any working backup before removing it. If a destination already exists, use a fresh name.
+
+### Already have keys?
+
+New keys cannot unlock existing backups. To keep your current public keys, use **Keys → Change key protection** separately for each private key. Save each to a new path and verify the replacement pair before relying on it. Older copies retain their original policy.
+
 ## Enrollment
 
 1. Run `xsiar keygen holder --protect both` on your trusted desktop. Choose a long unique passphrase.

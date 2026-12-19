@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication, QComboBox, QInputDialog
 
-from xsiar import armour, challenge, hybrid
+from xsiar import armour, challenge, cli, hybrid, keys
 from xsiar.desktop import PAGES, Window
 
 
@@ -81,10 +81,46 @@ def main():
             run("keygen", k, "phrase")
         run("fingerprint", "a.pub")
         run("relock", "b.key", "d.key", "phrase")
-        run("recovery-keygen", "holders")
+        run("recovery-keygen", "holders", "phrase", "phrase", "phrase")
         w.compare.click()
         for letter in "ABC":
             assert dict(w.controls)["Public key " + letter].text() == f"holders-{letter}.pub"
+        # Exercise the guided protection controls and a mixed-policy set.
+        w.show_page("Keys", "recovery-keygen")
+        fields = dict(w.controls)
+        fields["--protect-a"].setCurrentIndex(fields["--protect-a"].findData("passkey"))
+        assert "without a device" in w.result.text()
+        w.helper.click()
+        assert "Three passkeys" in w.result.text()
+        assert all(fields[f"--protect-{h}"].currentData() == "passkey" for h in "abc")
+        fields["--protect-c"].setCurrentIndex(0)
+        assert "at least one passkey" in w.result.text()
+
+        def device(cid, salt, *, enrollment=None):
+            cid = cid or enrollment.encode()
+            return cid, sha256(cid + salt).digest()
+
+        with patch.object(cli, "browser_passkey", device):
+            run("recovery-keygen", "mixed", "passkey", "both", "phrase")
+            assert [keys.policy(Path(f"mixed-{c}.key").read_bytes()) for c in "ABC"] == [
+                2,
+                3,
+                1,
+            ]
+            run("encrypt", "data", "mixed-part", "mixed-A.pub", "mixed-B.pub", "mixed-C.pub")
+            run(
+                "verify",
+                "mixed-part.1.xsiar",
+                "mixed-part.3.xsiar",
+                "mixed-A.key",
+                "mixed-B.key",
+                "data",
+            )
+            assert "match the original" in w.result.text()
+        with patch.object(cli, "browser_passkey", side_effect=cli.XsiarError("Cancelled.")):
+            run("recovery-keygen", "aborted", "phrase", "passkey", "both", expect=False)
+            assert "unused passkeys" in w.result.text() and not w.compare.isVisible()
+            assert not list(Path().glob("aborted*"))
         run("encrypt", "data", "part", "a.pub", "b.pub", "c.pub")
         pair = ["part.1.xsiar", "part.2.xsiar"]
         run("repair", "repaired", *pair)
