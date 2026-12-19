@@ -3,3 +3,9 @@
 ## Unreleased v3 reference
 
 Breaking change. All 2 to 32 named recipients must participate. Signed packets use hybrid recipient keys, hybrid signatures, a commitment and optional size padding. The CLI supports signed recipient lifetimes, rotation, revocation snapshots, optional passphrase factors and passkey-derived identities. See [migration](docs/MIGRATION.md). Earlier release history remains under the [0.7.0 tag](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/CHANGELOG.md).
+
+### Desktop, migration and integrations
+
+The desktop now uses the same v3 operations as the CLI. Added a signed-record XCQE writer and reader, local bridge, SQL and Node examples, signed packet vault, comparison, digest, detached signatures and selected historical importers. Replaced the network bootstrap launcher with packaged per-platform evaluation builds. The gui and ssh extras pin the tested Qt and bcrypt packages. Desktop builds pin PyInstaller and its supporting packages in desktop.lock. The [migration guide](docs/MIGRATION.md) lists changed commands and limits.
+
+V3 has no production release. The previous 0.7.0 downloads remain available.

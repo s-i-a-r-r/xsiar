@@ -1,43 +1,56 @@
+<p align="center"><img src="src/xsiar/icon.png" width="86" alt="XSIAR"></p>
+
 # XSIAR: Hybrid Post-Quantum File Encryption (All Keys Required)
 
-XSIAR encrypts files and database records for groups of 2 to 32 recipients. Every recipient key is required to read the data. The sender signs each packet using ML-DSA-65 and Ed25519. Recipients verify both signatures against an independently trusted public key before decryption.
+XSIAR encrypts files and database records locally for groups of 2 to 32 recipients. Every recipient key is required to open a copy. Use the desktop application, command line or the XCQE module for Python and other applications.
 
-**Not audited.** This v3 development branch is for evaluation with disposable data. The existing desktop release uses a different format. Do not replace your working installation with this build.
+[![Checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml/badge.svg?branch=main)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml)
+[![Desktop](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml/badge.svg?branch=main)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml)
+[![Published package](https://img.shields.io/pypi/v/xsiar?label=PyPI%20release)](https://pypi.org/project/xsiar/)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-00796b)](LICENSE)
 
-## Before you start
+**[Start here](START-HERE.md)** · [About](ABOUT.md) · [Commands](docs/COOKBOOK.md) · [Python API](docs/API.md) · [XCQE integration](docs/XCQE.md) · [Security](SECURITY.md)
 
-**Losing any one recipient key permanently loses access.** The same applies if you forget an additional passphrase. No administrator, developer or service can supply a missing key. Each owner is responsible for individual backups. Every extra copy needs protection. Read [No recovery](docs/NO_RECOVERY.md) and [Key management](docs/KEY_MANAGEMENT.md) before creating real keys.
+**Not audited.** Main contains the v3 evaluation build. Use disposable data. The [published 0.7.0 release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) uses different commands and file formats. Keep its [original guide](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/README.md) and application until you have tested your [migration](docs/MIGRATION.md).
 
-## Try a disposable file
+![XSIAR desktop with file selection, recipients, cipher and protection options](docs/images/desktop.png)
 
-Use a clean virtual environment with Python 3.11 or newer and the pinned Rust toolchain. Install the branch with `python -m pip install .` from the repository root. Create a sample named example.txt in a private folder. In that folder, run these five commands. Choose unique passphrases when prompted.
+## Before protecting a file
+
+**There is no recovery.** Losing one required key, its unlocking credential or an additional file passphrase permanently prevents decryption. Keep individual keys under separate control. Every extra copy needs protection. Check [key management](docs/KEY_MANAGEMENT.md) and the [access rule](docs/NO_RECOVERY.md).
+
+A signer certifies the public bundles and signs the file. The private signing key cannot replace any recipient. Exchange the signer’s verification key through an independent, trusted channel. Share each recipient’s .xpk file with the sender. Keep .xsk files with their holders.
+
+## Quick start
+
+Install the [v3 desktop or source package](START-HERE.md). In **Set up keys**, choose an empty directory and the method and expiry for each holder. The desktop fills in the new set automatically. Choose **Protect a file**, then **Verify a file** to compare the encrypted copy with the original.
+
+For the terminal, put a disposable note.txt in a private folder. This example uses two software keys. Choose different passwords when prompted.
 
 ```sh
 xsiar sign-keygen owner
 xsiar keygen alice --expires 90d
 xsiar keygen bob --expires 90d
-xsiar seal example.txt example.xs3 --to alice.xpk --to bob.xpk --sign owner.xsign
-xsiar unseal example.xs3 copy.txt --key alice.xsk --key bob.xsk --trust owner.xverify
+xsiar seal note.txt note.xs3 --to alice --to bob
+xsiar unseal note.xs3 copy.txt --key bob --key alice --trust owner
 ```
 
-Compare copy.txt to the original. The signing owner certifies both recipients in this example. In a real group, store private keys separately. Exchange only signed public bundles and authenticated verification keys. Use [passkeys](docs/PASSKEYS.md) where a compatible provider supports PRF.
-
-For three passkeys in one session, use `xsiar enroll-group team` after creating the signer. Read the [three-key example](docs/KEY_MANAGEMENT.md#three-keys-in-one-session) to mix browser, software and hardware passkey methods or set different expiry times. Generate a new local password using `xsiar password --words 16` in a private terminal.
+Compare copy.txt with note.txt. For three browser passkeys use [group enrollment](docs/PASSKEYS.md). The [cookbook](docs/COOKBOOK.md) covers migration, file comparison, signatures, local archives and password generation.
 
 ## What is protected
 
 | Property | How it works |
 | --- | --- |
-| Recipient access | Every recipient contributes an ML-KEM-1024 and X25519 exchange. All contributions enter the same key schedule. |
-| Content | ChaCha20-Poly1305 is the default. AES-256-GCM uses a separate suite ID. |
-| Origin | The CLI requires a trusted hybrid signer. Only the explicit unsigned research API omits attribution. |
-| Records | A required external context binds a record to a tenant, table, row, field and version. |
-| Size | Padding obscures exact size within a bucket. Recipient count, fingerprints and padded size remain visible. |
+| Recipient access | Each holder contributes an ML-KEM-1024 and X25519 exchange. The key schedule requires all contributions. |
+| File contents | ChaCha20-Poly1305 by default, or AES-256-GCM with matching bundles. Large files stream in 64 KiB chunks. |
+| File origin | The CLI checks both ML-DSA-65 and Ed25519 signatures against the trusted signer. |
+| Database fields | An application supplies the tenant, table, row, field and version. Moving a protected value changes its context. |
+| Metadata | Padding reduces size precision. Recipient count, fingerprints and the size bucket remain visible. |
 
-Use `xsiar inspect example.xs3` for an untrusted count. Use `xsiar verify example.xs3 --trust owner.xverify` for signature verification. Neither command needs private keys. The CLI streams large files and stages output before publication. Leave enough free space for temporary files.
+## Integrate with an application
 
-## Integration
+Import [xsiar.xcqe](src/xsiar/xcqe.py) from the installed package. Try the [SQLite example](examples/xcqe_sqlite.py), [write-only log example](examples/capture.py) or [Node.js bridge](examples/xcqe_node.mjs). The module delegates encryption to the same native core used by the desktop.
 
-The Python package exposes encrypt, decrypt, encrypt_record and decrypt_record. Small packets use the Rust implementation through PyO3. The Python reference supports independent compatibility tests. Raw keys have no expiry metadata. Use signed bundles and current revocation lists for policy enforcement. See [lifecycle](docs/KEY_LIFECYCLE.md), [migration](docs/MIGRATION.md), [format](docs/FORMAT.md), [design](docs/DESIGN.md) and [threat model](docs/THREAT_MODEL.md).
+[Format](docs/FORMAT.md) · [Design](docs/DESIGN.md) · [Threat model](docs/THREAT_MODEL.md) · [Validation](docs/VALIDATION.md) · [Release checklist](docs/RELEASE.md)
 
-Author s-i-a-r-r. Distributed under the [Apache License 2.0](LICENSE).
+Author s-i-a-r-r · [Apache License 2.0](LICENSE)
