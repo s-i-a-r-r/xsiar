@@ -34,3 +34,7 @@ Reproduce the large-file check after installing the built wheel in a clean virtu
 The first hosted run of M5c passed all nine Python and operating system jobs, Rust fuzzing and the dependency advisory and license check. The schedule and release-vetting jobs did not run on this push. A local Cargo Vet rerun still found 133 unvetted packages. The search of the other five registered review sources found no further direct matches. At least 35 dependency names have no matching record across the nine sources checked. No external trust grants were made.
 
 The wheel build uses cibuildwheel 4.4.0 with a separate hash-locked Python 3.12 environment. Each target builds a CPython 3.11 stable ABI package. Linux containers use digest-checked rustup 1.29.4 and the existing Rust version. Five build identifiers resolved locally. The workflow tests each installed wheel against the Python reference and prints its digest. It has no publication credentials.
+
+The first manylinux build requested formatter and linter components a second time during metadata generation. Rustup reported a conflict in cargo-fmt. Use the already installed, exact minimal release toolchain for wheel creation inside the containers. Formatting and Clippy remain mandatory in the separate check job.
+
+The Intel macOS linker recorded 10.12 while the original packaging target requested 10.9. Declare 10.12 for the Intel wheel to match the built library. Apple silicon keeps its native baseline. A deployment tag is not evidence of a full OS compatibility test.
