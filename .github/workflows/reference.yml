@@ -33,6 +33,8 @@ jobs:
         run: |
           cargo fmt --all --check
           cargo test --locked --workspace
+          cargo build --release --locked -p xsiar-cli
+          python tools/large_file.py 32 target/release/xsiar-cli
           cargo clippy --workspace --all-targets --locked -- -D warnings
           ruff check src tests tools
           ruff format --check src tests tools

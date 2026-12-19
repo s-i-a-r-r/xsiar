@@ -1244,6 +1244,7 @@ dependencies = [
 name = "xsiar-cli"
 version = "3.0.0-dev.0"
 dependencies = [
+ "sha2",
  "xsiar-core",
 ]
 

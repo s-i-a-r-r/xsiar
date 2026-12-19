@@ -31,6 +31,10 @@ def main() -> None:
                 name = node.value
             if isinstance(name, str) and forbidden.search(name):
                 raise SystemExit(str(p))
+    for p in Path("rust").rglob("*.rs"):
+        for line in p.read_text(encoding="utf8").splitlines():
+            if forbidden.search(line.split("//", 1)[0]):
+                raise SystemExit(str(p))
     for p in [Path("README.md"), *Path("docs").glob("*.md")]:
         if re.search(
             r"(?i)(--(threshold|escrow|recover-key|backup-recipient)|enable (threshold|escrow)|add a backup recipient)",

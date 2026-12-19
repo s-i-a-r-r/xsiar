@@ -509,9 +509,79 @@ pub struct Chunks {
     remaining: u64,
     opening: bool,
 }
+/// Validate a signed stream prefix and its size. No signature trust is inferred.
+pub fn stream_frame(start: &[u8]) -> R<(Frame<'_>, u64)> {
+    ensure(
+        start.len() >= 57
+            && start.starts_with(MAGIC)
+            && start[11] & 7 == 6
+            && start[11] < 32
+            && start[25..57] != [0; 32],
+    )?;
+    let count = usize::from(start[12]);
+    let suite = u16::from_be_bytes(arr(&start[9..11])?);
+    let pos = if start[11] & 8 != 0 { 80 } else { 57 };
+    let end = pos + 1632 * count;
+    ensure((2..=32).contains(&count) && matches!(suite, 1 | 2) && start.len() == end + 40)?;
+    if pos == 80 {
+        ensure(
+            (65536..=262144).contains(&u32::from_be_bytes(arr(&start[73..77])?))
+                && (3..=6).contains(&start[77])
+                && (4..=8).contains(&start[78])
+                && start[79] == 0,
+        )?;
+    }
+    for i in 1..count {
+        let at = pos + i * 1632;
+        ensure(start[at - 1632..at - 1600] < start[at..at + 32])?;
+    }
+    let frame = Frame {
+        suite,
+        count,
+        flags: start[11],
+        prefix: &start[..pos],
+        header: &start[..end],
+        start,
+        body: &[],
+        sig: &[],
+    };
+
+    let len = u64::from_be_bytes(arr(&start[end + 32..])?);
+    validate_stream_size(frame.flags, len)?;
+    Ok((frame, len))
+}
+/// Require a unique chunk layout. Actual padding is checked after decryption.
+fn validate_stream_size(flags: u8, len: u64) -> R<()> {
+    ensure((16..=65552u64 * (1 << 32)).contains(&len))?;
+    let tail = (len - 1) % 65552 + 1;
+    if flags & 16 != 0 {
+        ensure(tail >= 272 || (tail == 24 && len > 65552))
+    } else {
+        ensure(len == 16 || tail > 16)
+    }
+}
+/// Bind a streaming digest to its trusted signer. The caller must compute the exact transcript.
+pub fn verify_stream_digest(
+    start: &[u8],
+    trusted: &[Vec<u8>],
+    signature: &[u8],
+    digest: &[u8],
+) -> R<()> {
+    stream_frame(start)?;
+    ensure(digest.len() == 64)?;
+    let pk = trusted
+        .iter()
+        .find(|pk| hash(pk) == start[25..57])
+        .ok_or(Error)?;
+    verify_pair(pk, &[b"XSIAR/v3/sig", digest].concat(), signature)?;
+
+    Ok(())
+}
+
 impl Chunks {
     fn make(key: Secret<32>, header: &[u8], context: &[u8], len: u64, opening: bool) -> R<Self> {
-        ensure((16..=65552u64 * (1 << 32)).contains(&len) && context.len() <= 65536)?;
+        validate_stream_size(header[11], len)?;
+        ensure(context.len() <= 65536)?;
         Ok(Self {
             key,
             suite: u16::from_be_bytes(arr(&header[9..11])?),
@@ -552,58 +622,11 @@ impl Chunks {
         signature: &[u8],
         digest: &[u8],
     ) -> R<Self> {
-        ensure(
-            start.len() >= 57
-                && start.starts_with(MAGIC)
-                && start[11] & 7 == 6
-                && start[11] < 32
-                && digest.len() == 64,
-        )?;
-        let count = usize::from(start[12]);
-        let suite = u16::from_be_bytes(arr(&start[9..11])?);
-        let pos = if start[11] & 8 != 0 { 80 } else { 57 };
-        let end = pos + 1632 * count;
-        ensure(
-            (2..=32).contains(&count)
-                && identities.len() == count
-                && matches!(suite, 1 | 2)
-                && start.len() == end + 40,
-        )?;
-        if pos == 80 {
-            ensure(
-                (65536..=262144).contains(&u32::from_be_bytes(arr(&start[73..77])?))
-                    && (3..=6).contains(&start[77])
-                    && (4..=8).contains(&start[78])
-                    && start[79] == 0,
-            )?;
-        }
-        for i in 1..count {
-            let at = pos + i * 1632;
-            ensure(start[at - 1632..at - 1600] < start[at..at + 32])?;
-        }
-        let pk = trusted
-            .iter()
-            .find(|pk| hash(pk) == start[25..57])
-            .ok_or(Error)?;
-        verify_pair(pk, &[b"XSIAR/v3/sig", digest].concat(), signature)?;
-        let frame = Frame {
-            suite,
-            count,
-            flags: start[11],
-            prefix: &start[..pos],
-            header: &start[..end],
-            start,
-            body: &[],
-            sig: signature,
-        };
+        let (frame, len) = stream_frame(start)?;
+        verify_stream_digest(start, trusted, signature, digest)?;
+        ensure(identities.len() == frame.count)?;
         let key = opening_key(&frame, identities, pw)?;
-        Self::make(
-            key,
-            frame.header,
-            context,
-            u64::from_be_bytes(arr(&start[end + 32..])?),
-            true,
-        )
+        Self::make(key, frame.header, context, len, true)
     }
     /// Process the next block once. Block order is internal, including the final flag.
     pub fn step(&mut self, data: &[u8]) -> R<Vec<u8>> {
@@ -739,5 +762,35 @@ mod tests {
             assert!(open(&packet, &[&a, &b], &trust, b"c", false, None, false).is_err());
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod stream_tests {
+    use super::*;
+
+    /// Check canonical lengths and limits. This never allocates a large payload.
+    #[test]
+    fn lengths() {
+        for n in [
+            0,
+            1,
+            15,
+            65552 + 1,
+            65552 + 16,
+            65552u64 * (1 << 32) + 1,
+            u64::MAX,
+        ] {
+            assert!(validate_stream_size(6, n).is_err());
+        }
+        for n in [16, 17, 65552, 65552 + 17, 65552u64 * (1 << 32)] {
+            assert!(validate_stream_size(6, n).is_ok());
+        }
+        for n in [16, 24, 271, 65552 + 25] {
+            assert!(validate_stream_size(22, n).is_err());
+        }
+        for n in [272, 65552, 65552 + 24, 65552u64 * (1 << 32)] {
+            assert!(validate_stream_size(22, n).is_ok());
+        }
     }
 }
