@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import os
+import secrets
 import shutil
 import signal
 import socket
@@ -70,6 +71,7 @@ async def run_worker(profile, directory, admin, ssh):
         env={"SSH_AUTH_SOCK": os.environ["SSH_AUTH_SOCK"], "PATH": os.defpath,
              "SHELL": "/bin/sh", "LC_ALL": "C"},
     )
+    tor_token = secrets.token_hex(24).encode("ascii")
     clients = set()
     waiters = set()
     servers = []
@@ -80,7 +82,7 @@ async def run_worker(profile, directory, admin, ssh):
         if len(clients) >= 128:
             writer.close()
             return
-        task = asyncio.create_task(relay(reader, writer, directory, profile["sites"]))
+        task = asyncio.create_task(relay(reader, writer, directory, profile["sites"], tor_token))
         clients.add(task)
         task.add_done_callback(clients.discard)
 
@@ -114,7 +116,6 @@ async def run_worker(profile, directory, admin, ssh):
     finally:
         for server in servers:
             server.close()
-            await server.wait_closed()
         for task in clients | waiters:
             task.cancel()
         await asyncio.gather(*(clients | waiters), return_exceptions=True)
@@ -132,3 +133,5 @@ async def run_worker(profile, directory, admin, ssh):
             with contextlib.suppress(OSError):
                 await writer.drain()
             writer.close()
+        for server in servers:
+            await server.wait_closed()

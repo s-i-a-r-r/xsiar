@@ -46,9 +46,15 @@ class Origin(socketserver.StreamRequestHandler):
 
 class TorBoundary(socketserver.StreamRequestHandler):
     def handle(self):
-        if self.rfile.read(3) != b"\x05\x01\x00":
+        if self.rfile.read(3) != b"\x05\x01\x02":
             return
-        self.wfile.write(b"\x05\x00")
+        self.wfile.write(b"\x05\x02")
+        if self.rfile.read(7) != b"\x01\x05mogra":
+            return
+        n = self.rfile.read(1)[0]
+        if n != 48 or len(self.rfile.read(n)) != n:
+            return
+        self.wfile.write(b"\x01\x00")
         if self.rfile.read(4) != b"\x05\x01\x00\x03":
             return
         size = self.rfile.read(1)[0]
@@ -212,8 +218,23 @@ MaxSessions 0
             self.assertNotEqual(get(public).returncode, 0)
             ok(*start)
             self.assertEqual(get(public).stdout, "web-ok!")
-            # Close the actual established entry session, not only the listening daemon.
-            ok(*mogra("stop"))
+            # Drop this session's SSH transport while the SOCKS listener is active.
+            prefix = f"/tmp/mogra-{os.getuid()}/{room}/".encode()
+            transports = []
+            for path in Path("/proc").glob("[0-9]*/cmdline"):
+                try:
+                    cmd = path.read_bytes().split(b"\0")
+                except (FileNotFoundError, PermissionError, ProcessLookupError):
+                    continue
+                if b"-N" in cmd and any(arg.startswith(prefix) for arg in cmd):
+                    transports.append(int(path.parent.name))
+            self.assertEqual(len(transports), 1)
+            os.kill(transports[0], 15)
+            for _ in range(30):
+                if call(*mogra("status")).returncode:
+                    break
+                time.sleep(.1)
+            self.assertNotEqual(call(*mogra("status")).returncode, 0)
             terminate(daemons[0])
             self.assertNotEqual(call(*start).returncode, 0)
             self.assertNotEqual(get(public).returncode, 0)

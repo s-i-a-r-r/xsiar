@@ -14,7 +14,7 @@ Use three SSH servers you administer or have permission to use. To separate obse
 
 1. Install OpenSSH on each relay. Create a dedicated forwarding-only SSH account and a separate Ed25519 client identity per hop. Keep the three private keys on the client. Put the matching public key in the assigned account's `authorized_keys`.
 2. Enable local TCP forwarding for those accounts. Limit the entry account's `PermitOpen` to the middle IP and SSH port. Limit the middle account to the exit IP and SSH port. Set `MaxSessions 0`, disable agent and X11 forwarding, and apply the exit operator's egress firewall policy. The exit needs access to web destinations and its own Tor SOCKS port. Configure exit firewall rules to protect private services and cloud metadata even if a destination name resolves to an internal IP.
-3. On the exit, run a bootstrapped Tor client with `SocksPort 127.0.0.1:9050`. Keep this port private. The entry and middle need only OpenSSH. A Tor outage disables onion-backed connections while the ordinary web route can continue.
+3. On the exit, run a bootstrapped Tor client with `SocksPort 127.0.0.1:9050 IsolateSOCKSAuth`. Keep this port private. MOGRA sends fresh SOCKS isolation credentials for each room start so Tor can keep those rooms on separate circuits. The entry and middle need only OpenSSH. A Tor outage disables onion-backed connections while the ordinary web route can continue.
 4. Obtain each server's Ed25519 host key from its administrator through an authenticated channel. Use the first two fields of `/etc/ssh/ssh_host_ed25519_key.pub`. Take the first two fields from each user's matching client public key as well. Keep an SSH agent running on the client and load the three private keys using `ssh-add`.
 
 ### Install and configure

@@ -45,7 +45,7 @@ async def copy(reader, writer):
         await writer.drain()
 
 
-async def relay(client, reply, directory, sites):
+async def relay(client, reply, directory, sites, tor_token):
     remote = None
     negotiated = False
     established = False
@@ -71,10 +71,17 @@ async def relay(client, reply, directory, sites):
             if port == bytes(2):
                 raise ValueError("Invalid port")
             upstream, remote = await asyncio.open_unix_connection(directory / backend)
-            remote.write(b"\x05\x01\x00")
+            method = 2 if backend == "tor" else 0
+            remote.write(bytes([5, 1, method]))
             await remote.drain()
-            if await upstream.readexactly(2) != b"\x05\x00":
+            if await upstream.readexactly(2) != bytes([5, method]):
                 raise ValueError("Upstream authentication failed")
+            if method == 2:
+                # Opaque room credentials for Tor's IsolateSOCKSAuth.
+                remote.write(b"\x01\x05mogra" + bytes([len(tor_token)]) + tor_token)
+                await remote.drain()
+                if await upstream.readexactly(2) != b"\x01\x00":
+                    raise ValueError("Tor room isolation negotiation failed")
             remote.write(bytes([5, 1, 0, kind]) + dest + port)
             await remote.drain()
             ver, result, reserved, kind = await upstream.readexactly(4)
