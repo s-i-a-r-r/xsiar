@@ -64,7 +64,14 @@ Configure your browser for SOCKS5 at `127.0.0.1:17650` and enable **proxy DNS wh
 
 ### Add your first .xsmog site
 
-Host a Tor v3 onion service for your web application and take its address from the service operator. Add an entry such as `"portal.xsmog": "<your-56-character-v3-address>.onion"` under `sites`. Configure the site to accept `portal.xsmog` as an HTTP virtual host. For HTTPS, the certificate must cover that name and chain to a CA your client trusts. Keep certificate verification enabled. There is no global .xsmog registry. Two rooms can give the same name different meanings.
+To host a site, run your web application on a private listener such as `127.0.0.1:8080`. On the site operator's Tor host, add the following lines to its torrc and reload Tor. Run that web application on the same host as this Tor instance.
+
+```text
+HiddenServiceDir /var/lib/tor/mogra-portal/
+HiddenServicePort 80 127.0.0.1:8080
+```
+
+Take the v3 address from the generated `hostname` file inside that directory. Keep the site's private keys with the operator. Add an entry such as `"portal.xsmog": "<your-56-character-v3-address>.onion"` under `sites`. Configure the site to accept `portal.xsmog` as an HTTP virtual host. For HTTPS, the certificate must cover that name and chain to a CA your client trusts. Keep certificate verification enabled. There is no global .xsmog registry. Two rooms can give the same name different meanings.
 
 Validate the edited profile, seal a new packet and stop and restart the room with that packet. Then visit `http://portal.xsmog/` using the configured app. For a direct onion URL, use the site's real v3 hostname. MOGRA preserves the URL's original HTTP Host header and TLS server name.
 
@@ -76,6 +83,6 @@ OpenSSH provides the three nested transport encryption layers for application by
 
 ### Verify locally
 
-Run `python -m unittest discover -v -s services/mogra/tests` after installation on Linux with OpenSSH client/server, ssh-agent, curl and a usable local SSH account. The integration test creates temporary XSIAR and SSH keys, three separate sshd processes, a local HTTP origin and a SOCKS test endpoint in place of Tor. It tests the transport, naming and failure paths offline. The CI job also builds a private Tor network with Chutney, starts a v3 onion service and requests the origin by its onion hostname and a signed .xsmog alias. This exercises the real introduction and rendezvous protocol. Public relay deployments require separate validation.
+Run `python -m unittest discover -v -s services/mogra/tests` after installation on Linux with OpenSSH client/server, ssh-agent, curl and a usable local SSH account. The integration test creates temporary XSIAR and SSH keys, three separate sshd processes, a local HTTP origin and a SOCKS test endpoint in place of Tor. It tests the transport, naming and failure paths offline. The CI job also builds a private Tor network with Chutney, starts a v3 onion service and requests the origin by its onion hostname and a signed .xsmog alias. This exercises the real introduction and rendezvous protocol. The workflow also fetches a public HTTPS page through the three SSH relays. The operator still needs to validate the actual hosts used for a deployment.
 
 [OpenSSH configuration](https://man.openbsd.org/ssh_config) · [Tor onion address encoding](https://spec.torproject.org/rend-spec/encoding-onion-addresses.html) · [curl proxy options](https://curl.se/docs/manpage.html)

@@ -143,6 +143,8 @@ class LocalCircuit(unittest.TestCase):
                              f'localhost:{origin.server_address[1]} 127.0.0.1:{tor.server_address[1]}')
                 if i == 2 and live_hs:
                     permitted += f" 127.0.0.1:{live_tor_port}"
+                if i == 2 and os.environ.get("MOGRA_TEST_PUBLIC_WEB") == "1":
+                    permitted += " github.com:443"
                 config = d / f"sshd-{i}.conf"
                 config.write_text(f"""ListenAddress {ip}
 Port {ports[i]}
@@ -229,6 +231,11 @@ MaxSessions 0
                 seal()
             ok(*start)
             self.assertEqual(get(public).stdout, "web-ok!")
+            if os.environ.get("MOGRA_TEST_PUBLIC_WEB") == "1":
+                remote_page = get("https://github.com/robots.txt")
+                self.assertEqual(remote_page.returncode, 0, remote_page.stderr)
+                self.assertIn("user-agent:", remote_page.stdout.lower())
+                print("Fetched a public HTTPS website through the three-relay exit.")
             if live_hs:
                 deadline = time.monotonic() + 65
                 while True:

@@ -18,6 +18,7 @@ def check(ok, message):
 
 
 def name(value):
+    check(isinstance(value, str), "Expected a site name")
     value = value.removesuffix(".").lower()
     check(len(value) <= 253 and all(LABEL.fullmatch(s) for s in value.split(".")),
           "Invalid site name")
@@ -35,6 +36,7 @@ def onion(value):
 
 
 def public_key(value):
+    check(isinstance(value, str), "Expected an SSH public key")
     parts = value.split()
     check(len(parts) == 2 and parts[0] == "ssh-ed25519", "Expected an Ed25519 public key")
     data = base64.b64decode(parts[1], validate=True)
@@ -50,7 +52,12 @@ def port(value):
 
 def parse(raw):
     check(len(raw) <= 65536, "Profile exceeds 64 KiB")
-    obj = json.loads(raw)
+    def unique(entries):
+        result = dict(entries)
+        check(len(result) == len(entries), "Duplicate field in profile")
+        return result
+
+    obj = json.loads(raw, object_pairs_hook=unique)
     check(isinstance(obj, dict) and set(obj) == {"version", "listen_port", "tor_port", "relays", "sites"}
           and type(obj["version"]) is int and obj["version"] == 1, "Unknown profile format")
     port(obj["listen_port"])
