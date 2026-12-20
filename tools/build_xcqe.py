@@ -17,6 +17,7 @@ MODULES = (
     "keys",
     "keystore",
     "lifecycle",
+    "memory",
     "passkeys",
     "sign",
     "suites",

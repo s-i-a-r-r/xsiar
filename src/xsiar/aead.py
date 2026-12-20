@@ -9,7 +9,7 @@ LIMIT = 16 * 1024 * 1024
 CHUNK = 65536
 
 
-def cipher(suite: Suite, key: bytes) -> ChaCha20Poly1305 | AESGCM:
+def cipher(suite: Suite, key: bytes | bytearray) -> ChaCha20Poly1305 | AESGCM:
     """Select an authenticated cipher. Does not negotiate or infer algorithms."""
     require(isinstance(suite, Suite) and len(key) == 32)
     return AESGCM(key) if suite is Suite.AES256 else ChaCha20Poly1305(key)

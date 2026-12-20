@@ -7,7 +7,7 @@ publish=false
 cargo-fuzz=true
 [dependencies]
 libfuzzer-sys="=0.4.13"
-xsiar-core={path="../rust/xsiar-core",version="=0.8.0"}
+xsiar-core={path="../rust/xsiar-core",version="=0.8.1"}
 [workspace]
 [[bin]]
 name="packet"

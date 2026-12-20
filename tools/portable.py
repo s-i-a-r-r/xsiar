@@ -23,7 +23,7 @@ STEM = "xsiar-" + PROJECT["version"]
 WHEEL = STEM + "-py3-none-any.whl"
 SDIST = STEM + ".tar.gz"
 MODULES = """__init__ __main__ aead browser cli core errors fido files format generator gui kdf kem keys
-keystore legacy lifecycle migration passkeys reference_contributions reference_stream sign ssh suites
+keystore legacy lifecycle memory migration passkeys reference_contributions reference_stream sign ssh suites
 vault xcqe xcqe_bridge""".split()
 
 

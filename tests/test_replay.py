@@ -7,6 +7,7 @@ from unittest.mock import patch
 import xsiar as x
 from xsiar.format import parse
 from xsiar.kem import decapsulate
+from xsiar.memory import temporary
 from xsiar.sign import DPriv, EPriv
 
 
@@ -25,19 +26,20 @@ def test_replay():
         packet = bytes.fromhex(v["packet"])
         frame, _, sig = parse(packet)
         by_id = {k.public_key().fingerprint(frame.info.suite): k for k in keys}
-        exchanges = [
-            (ct, decapsulate(by_id[fp], frame.prefix, ct))
-            for fp, ct in zip(frame.info.fingerprints, frame.exchanges, strict=True)
-        ]
-        with (
-            patch("xsiar.core.token_bytes", return_value=frame.info.nonce),
-            patch("xsiar.kem.encapsulate", side_effect=exchanges),
-            patch.object(x.HybridSigningKey, "sign", return_value=sig),
-        ):
-            assert (
-                x.core.encrypt(
-                    b"test", [k.public_key() for k in keys], signer=s, suite=x.Suite(v["suite"])
+        with temporary() as work:
+            exchanges = [
+                (ct, decapsulate(by_id[fp], frame.prefix, ct, work))
+                for fp, ct in zip(frame.info.fingerprints, frame.exchanges, strict=True)
+            ]
+            with (
+                patch("xsiar.core.token_bytes", return_value=frame.info.nonce),
+                patch("xsiar.kem.encapsulate", side_effect=exchanges),
+                patch.object(x.HybridSigningKey, "sign", return_value=sig),
+            ):
+                assert (
+                    x.core.encrypt(
+                        b"test", [k.public_key() for k in keys], signer=s, suite=x.Suite(v["suite"])
+                    )
+                    == packet
                 )
-                == packet
-            )
         assert x.decrypt(packet, keys, trusted_signers=[s.public_key()]) == b"test"

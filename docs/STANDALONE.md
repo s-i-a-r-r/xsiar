@@ -30,7 +30,7 @@ From the repository root in a clean virtual environment, run the following comma
 ```sh
 python -m pip install -r requirements.lock
 python tools/build_xcqe.py
-python -m pip install dist/xcqe/xsiar_xcqe-0.8.0-py3-none-any.whl
+python -m pip install dist/xcqe/xsiar_xcqe-0.8.1-py3-none-any.whl
 python tools/check_xcqe.py
 ```
 

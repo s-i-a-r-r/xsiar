@@ -17,33 +17,33 @@ def test_platforms() -> None:
         "manylinux_2_17_x86_64.manylinux2014_x86_64",
         "musllinux_1_2_x86_64",
     ]
-    assert {target(f"xsiar-0.8.0-cp311-abi3-{p}.whl", "0.8.0") for p in platforms} == TARGETS
+    assert {target(f"xsiar-0.8.1-cp311-abi3-{p}.whl", "0.8.1") for p in platforms} == TARGETS
 
 
 @pytest.mark.parametrize(
     "filename",
     [
-        "xsiar-0.8.1-cp311-abi3-win_amd64.whl",
-        "xsiar-0.8.0-cp312-abi3-win_amd64.whl",
-        "xsiar-0.8.0-cp311-abi3-win_amd64.macosx_11_0_arm64.whl",
-        "xsiar-0.8.0-cp311-abi3-linux_x86_64.whl",
-        "xsiar-0.8.0-cp311-abi3-win32.whl",
+        "xsiar-0.8.2-cp311-abi3-win_amd64.whl",
+        "xsiar-0.8.1-cp312-abi3-win_amd64.whl",
+        "xsiar-0.8.1-cp311-abi3-win_amd64.macosx_11_0_arm64.whl",
+        "xsiar-0.8.1-cp311-abi3-linux_x86_64.whl",
+        "xsiar-0.8.1-cp311-abi3-win32.whl",
     ],
 )
 def test_wrong_product(filename: str) -> None:
     """Reject unexpected versions and targets before opening a package."""
     with pytest.raises(ValueError):
-        target(filename, "0.8.0")
+        target(filename, "0.8.1")
 
 
 def test_metadata() -> None:
     """Require a matching PyPI description, without publishing the example."""
     dist = importlib.metadata.distribution("xsiar")
     raw = dist.read_text("METADATA").replace("\r\n", "\n").encode()
-    metadata(raw, "0.8.0")
+    metadata(raw, "0.8.1")
     for bad in (
         raw + b"extra",
-        b"Version: 0.8.0\n" + raw,
+        b"Version: 0.8.1\n" + raw,
         raw.replace(b"xsiar", b"other", 1),
         raw.replace(b"cryptography==", b"cryptography>=", 1),
         raw.replace(b"Requires-Python:", b"X-Requires-Python:", 1),
@@ -51,7 +51,7 @@ def test_metadata() -> None:
         b"Provides-Extra: replacement\n" + raw,
     ):
         with pytest.raises(ValueError):
-            metadata(bad, "0.8.0")
+            metadata(bad, "0.8.1")
 
 
 def test_missing_products(tmp_path: Path) -> None:

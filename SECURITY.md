@@ -4,7 +4,8 @@ The XSIAR build on main has no independent security audit. Test with disposable 
 
 | Version | Status |
 | --- | --- |
-| main | 0.8.0 source. Publication pending. No independent audit. |
+| 0.8.1 and main | Current Python line. Native release review remains open. |
+| 0.8.0 | Update to 0.8.1 for automatic buffer cleanup. |
 | 0.7.0 | Separate existing release with different access rules |
 | Earlier formats | Selected migration fixtures only |
 

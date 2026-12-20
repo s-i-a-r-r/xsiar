@@ -14,6 +14,7 @@ from .format import MAGIC, PADDED, RECORD, SIGNED, Frame, HeaderInfo, parse, par
 from .kdf import schedule
 from .keys import HybridPrivateKey, HybridPublicKey
 from .keystore import factor, params
+from .memory import Buffers, temporary
 from .sign import HybridSigningKey, HybridVerifyKey
 from .suites import Suite
 
@@ -41,7 +42,8 @@ def _prepare(
     length: int,
     allow_unsigned: bool,
     passphrase: str | None,
-) -> tuple[Frame, bytes]:
+    out: Buffers,
+) -> tuple[Frame, bytearray]:
     """Derive a fresh key from all recipients. Does not validate external trust policy."""
     require(isinstance(suite, Suite) and 2 <= len(recipients) <= 32)
     if signer is None:
@@ -62,9 +64,12 @@ def _prepare(
         + (signer.public_key().fingerprint() if signer else bytes(32))
         + p
     )
-    exchanges = [kem.encapsulate(ids[fp], prefix) for fp in fps]
-    header = prefix + b"".join(fp + ct for fp, (ct, _) in zip(fps, exchanges, strict=True))
-    key, commit = schedule([s for _, s in exchanges], fps, header, factor(passphrase, p, True))
+    with temporary() as work:
+        exchanges = [kem.encapsulate(ids[fp], prefix, work) for fp in fps]
+        header = prefix + b"".join(fp + ct for fp, (ct, _) in zip(fps, exchanges, strict=True))
+        key, commit = schedule(
+            [s for _, s in exchanges], fps, header, out, factor(passphrase, p, work, True)
+        )
     return parse_start(header + commit + length.to_bytes(8, "big"), stream=bool(flags & 2)), key
 
 
@@ -86,24 +91,30 @@ def _check(
         _unsigned(allow)
 
 
-def _open_key(f: Frame, keys: Sequence[HybridPrivateKey], passphrase: str | None) -> bytes:
+def _open_key(
+    f: Frame, keys: Sequence[HybridPrivateKey], passphrase: str | None, out: Buffers
+) -> bytearray:
     """Require every distinct key and commitment. No AEAD or fallback is attempted."""
     info = f.info
     require(len(keys) == info.recipient_count)
     by_id = {k.public_key().fingerprint(info.suite): k for k in keys}
     require(tuple(sorted(by_id)) == info.fingerprints)
-    secrets = [
-        kem.decapsulate(by_id[fp], f.prefix, ct)
-        for fp, ct in zip(info.fingerprints, f.exchanges, strict=True)
-    ]
-    return _committed(f, secrets, passphrase)
+    with temporary() as work:
+        secrets = [
+            kem.decapsulate(by_id[fp], f.prefix, ct, work)
+            for fp, ct in zip(info.fingerprints, f.exchanges, strict=True)
+        ]
+        return _committed(f, secrets, passphrase, out)
 
 
-def _committed(f: Frame, secrets: list[bytes], passphrase: str | None) -> bytes:
+def _committed(
+    f: Frame, secrets: list[bytearray], passphrase: str | None, out: Buffers
+) -> bytearray:
     """Bind all contributions to the signed header. Does not decrypt."""
-    key, commit = schedule(
-        secrets, f.info.fingerprints, f.header, factor(passphrase, f.prefix[57:])
-    )
+    with temporary() as work:
+        key, commit = schedule(
+            secrets, f.info.fingerprints, f.header, out, factor(passphrase, f.prefix[57:], work)
+        )
     require(compare_digest(commit, f.commitment))
     return key
 
@@ -123,16 +134,18 @@ def _seal(
     require(isinstance(data, bytes) and len(data) <= LIMIT)
     c = _context(context, record)
     inner = pad_data(data) if pad else data
-    f, key = _prepare(
-        recipients,
-        signer,
-        suite,
-        (PADDED if pad else 0) | (RECORD if record else 0),
-        len(inner) + 16,
-        allow_unsigned,
-        passphrase,
-    )
-    body = cipher(suite, key).encrypt(f.info.nonce, inner, f.header + c)
+    with temporary() as active:
+        f, key = _prepare(
+            recipients,
+            signer,
+            suite,
+            (PADDED if pad else 0) | (RECORD if record else 0),
+            len(inner) + 16,
+            allow_unsigned,
+            passphrase,
+            active,
+        )
+        body = cipher(suite, key).encrypt(f.info.nonce, inner, f.header + c)
     sig = signer.sign(_statement(f.start, body, c)) if signer else b""
     return f.start + body + len(sig).to_bytes(2, "big") + sig
 
@@ -185,7 +198,7 @@ def verify(
     return f.info
 
 
-def _payload(f: Frame, key: bytes, body: bytes, c: bytes) -> bytes:
+def _payload(f: Frame, key: bytearray, body: bytes, c: bytes) -> bytes:
     """Release authenticated plaintext only. The caller checks signatures and commitment."""
     try:
         raw = cipher(f.info.suite, key).decrypt(f.info.nonce, body, f.header + c)
@@ -209,7 +222,8 @@ def _decrypt(
         c = _context(context, record)
         _check(f, sig, trust, _statement(f.start, body, c), allow)
         require(bool(f.info.flags & RECORD) == record)
-        return _payload(f, _open_key(f, keys, passphrase), body, c)
+        with temporary() as active:
+            return _payload(f, _open_key(f, keys, passphrase, active), body, c)
     except (AttributeError, ValueError, TypeError):
         fail()
 

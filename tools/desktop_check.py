@@ -84,6 +84,13 @@ def main() -> None:
         w.show_page(5)
         click()
         assert len(w.inputs["generated"].text().split("-")) == 16
+        assert w.secret_timer.isActive() and w.secret_timer.interval() == 60_000
+        w.secret_timer.setInterval(20)
+        click()
+        QTest.qWait(80)
+        assert not w.inputs["generated"].text()
+        assert not w.inputs["generated"].isUndoAvailable()
+        w.secret_timer.setInterval(60_000)
         w.choices["kind"].setCurrentIndex(1)
         w.flags["symbols"].setChecked(False)
         w.count.setValue(30)
@@ -94,7 +101,11 @@ def main() -> None:
         w.flags["upper"].setChecked(False)
         click()
         assert not w.inputs["generated"].text()
+        w.flags["lower"].setChecked(True)
+        click()
+        assert w.secret_timer.isActive()
         w.show_page(6)
+        assert not w.secret_timer.isActive()
         w.inputs["src"].setText(str(src))
         click()
         assert len(w.status.text()) == 64

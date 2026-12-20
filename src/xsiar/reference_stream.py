@@ -22,6 +22,7 @@ from .format import (
     trailer,
 )
 from .keys import HybridPrivateKey, HybridPublicKey
+from .memory import temporary
 from .sign import SIG_LEN, HybridSigningKey, HybridVerifyKey
 from .suites import Suite
 
@@ -60,40 +61,42 @@ def seal_stream(
 ) -> None:
     """Encrypt a bounded file in chunks. Caller handles atomic publication."""
     c = _context(context)
-    f, key = _prepare(
-        recipients,
-        signer,
-        suite,
-        STREAM | (PADDED if pad else 0),
-        _length(n, pad),
-        False,
-        passphrase,
-    )
-    box = cipher(suite, key)
-    dst.write(f.start)
-    h = sha512(f.start)
-    i = 0
-    remaining = n
-    while True:
-        if remaining >= CHUNK:
-            block = _read(src, CHUNK)
-            remaining -= CHUNK
-            last = not pad and remaining == 0
-            tail = b""
-        else:
-            block = _read(src, remaining)
-            if pad:
-                block = pad_data(block, True)
-            block, tail = block[:CHUNK], block[CHUNK:]
-            last = not tail
-        for part, final in ((block, last), (tail, True)) if tail else ((block, last),):
-            ct = box.encrypt(_nonce(f, i), part, f.header + c + bytes([final]))
-            dst.write(ct)
-            h.update(ct)
-            i += 1
-        if last or tail:
-            break
-    require(not src.read(1))
+    with temporary() as active:
+        f, key = _prepare(
+            recipients,
+            signer,
+            suite,
+            STREAM | (PADDED if pad else 0),
+            _length(n, pad),
+            False,
+            passphrase,
+            active,
+        )
+        box = cipher(suite, key)
+        dst.write(f.start)
+        h = sha512(f.start)
+        i = 0
+        remaining = n
+        while True:
+            if remaining >= CHUNK:
+                block = _read(src, CHUNK)
+                remaining -= CHUNK
+                last = not pad and remaining == 0
+                tail = b""
+            else:
+                block = _read(src, remaining)
+                if pad:
+                    block = pad_data(block, True)
+                block, tail = block[:CHUNK], block[CHUNK:]
+                last = not tail
+            for part, final in ((block, last), (tail, True)) if tail else ((block, last),):
+                ct = box.encrypt(_nonce(f, i), part, f.header + c + bytes([final]))
+                dst.write(ct)
+                h.update(ct)
+                i += 1
+            if last or tail:
+                break
+        require(not src.read(1))
     h.update(sha256(c).digest())
     sig = signer.sign(b"XSIAR/v3/sig" + h.digest())
     dst.write(len(sig).to_bytes(2, "big") + sig)
@@ -154,9 +157,9 @@ def open_stream(
 ) -> None:
     """Verify immutable ciphertext then decrypt privately. Caller publishes only on success."""
     c = _context(context)
-    with TemporaryFile() as snapshot:
+    with TemporaryFile() as snapshot, temporary() as active:
         f = _authenticate(src, trusted_signers, c, snapshot)
-        box = cipher(f.info.suite, _open_key(f, keys, passphrase))
+        box = cipher(f.info.suite, _open_key(f, keys, passphrase, active))
         snapshot.seek(0)
         left = f.info.ciphertext_len
         i = 0

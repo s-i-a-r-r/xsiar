@@ -41,10 +41,11 @@ class HybridPrivateKey:
     _x: XPriv
 
     @classmethod
-    def _from_seed(cls, seed: bytes) -> "HybridPrivateKey":
+    def _from_seed(cls, seed: bytes | bytearray) -> "HybridPrivateKey":
         """Import 96 bytes from a protected source. Does not check entropy."""
         require(len(seed) == 96)
-        return cls(MPriv.from_seed_bytes(seed[:64]), XPriv.from_private_bytes(seed[64:]))
+        with memoryview(seed) as view:
+            return cls(MPriv.from_seed_bytes(view[:64]), XPriv.from_private_bytes(view[64:]))
 
     def public_key(self) -> HybridPublicKey:
         """Return the matching public halves without exporting private bytes."""

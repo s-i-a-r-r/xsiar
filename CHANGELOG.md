@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.8.0 on main
+## 0.8.1
+
+- Automatically overwrite selected temporary secret buffers in the Python protocol, standalone XCQE, key storage and passkey derivation. Keys, file formats and encryption algorithms stay compatible.
+- Check cleanup using `xsiar memory-check` or the desktop self-test. The check covers one disposable buffer. [Limits and tests](docs/THREAT_MODEL.md#automatic-secret-cleanup).
+- Clear generated passphrases from the desktop field after 60 seconds, on navigation, when settings change and on window close. Clipboard copies remain outside the app.
+
+## 0.8.0
 
 XSIAR now uses the same product name in the desktop, documentation and build downloads. The package version follows the 0.7 release line. The packet format, encryption labels and key files are unchanged by this naming update.
 

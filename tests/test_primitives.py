@@ -5,19 +5,23 @@ from xsiar.errors import XsiarError
 from xsiar.kdf import schedule
 from xsiar.kem import decapsulate, encapsulate
 from xsiar.keys import HybridPublicKey, generate_keypair
+from xsiar.memory import temporary
 
 
 def test_exchange():
     k = generate_keypair()
     pk = k.public_key()
-    ct, s = encapsulate(pk, b"h")
-    assert s == decapsulate(k, b"h", ct)
-    assert s != decapsulate(k, b"X", ct)
-    assert schedule([s], (pk.fingerprint(),), ct) != schedule([s], (pk.fingerprint(),), ct + b"x")
-    with pytest.raises(XsiarError):
-        encapsulate(HybridPublicKey.load(pk.export_public()[:-32] + bytes(32)), b"h")
-    with pytest.raises(XsiarError):
-        decapsulate(k, b"h", ct[:-32] + bytes(32))
+    with temporary() as work:
+        ct, s = encapsulate(pk, b"h", work)
+        assert s == decapsulate(k, b"h", ct, work)
+        assert s != decapsulate(k, b"X", ct, work)
+        assert schedule([s], (pk.fingerprint(),), ct, work) != schedule(
+            [s], (pk.fingerprint(),), ct + b"x", work
+        )
+        with pytest.raises(XsiarError):
+            encapsulate(HybridPublicKey.load(pk.export_public()[:-32] + bytes(32)), b"h", work)
+        with pytest.raises(XsiarError):
+            decapsulate(k, b"h", ct[:-32] + bytes(32), work)
 
 
 def test_padding():

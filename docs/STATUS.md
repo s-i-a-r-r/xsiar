@@ -4,12 +4,14 @@
 
 ## Distribution scope
 
-| XSIAR 0.8.0 | Availability | Why choose it |
+| XSIAR 0.8.1 | Availability | Why choose it |
 | --- | --- | --- |
-| Python | [PyPI wheel and source](https://pypi.org/project/xsiar/0.8.0/#files) · [Publication checks](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493659) | Install the CLI, optional desktop and XCQE API from one package. The Python protocol uses `cryptography==51.0.1`. Python cannot guarantee secret erasure. |
-| Rust | [Core source](../rust/xsiar-core) · [Five platform wheels](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493651) · [Four desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/runs/50598109464) | Evaluate native memory handling and Python bindings that release the interpreter lock during core operations. The Rust extension clears selected buffers. Python copies can remain. |
+| Python | [PyPI wheel and source](https://pypi.org/project/xsiar/0.8.1/#files) · [Publication checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/release.yml?query=branch%3Amain) | Install the CLI, optional desktop and XCQE API from one package. The Python protocol uses `cryptography==51.0.1`. Some immutable copies can remain in memory. |
+| Rust | [Core source](../rust/xsiar-core) · [Five platform wheels](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml?query=branch%3Amain) · [Four desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain) | Evaluate native memory handling and Python bindings that release the interpreter lock during core operations. The Rust extension clears selected buffers. Python copies can remain. |
 
-Only the Python edition is published on PyPI. GitHub Actions downloads expire. The [compatibility checks](https://github.com/s-i-a-r-r/xsiar/actions/runs/50605649041) exchange keys, records, streams and contributions in both directions. They do not certify device support or establish a speed or encryption strength advantage for either edition.
+Only the Python edition is published on PyPI. GitHub Actions downloads expire. The [compatibility checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml?query=branch%3Amain) exchange keys, records, streams and contributions in both directions. They do not certify device support or establish a speed or encryption strength advantage for either edition.
+
+**New in 0.8.1.** [Automatic secret cleanup](THREAT_MODEL.md#automatic-secret-cleanup) overwrites selected working buffers and clears generated passphrases from the desktop field after 60 seconds. [Check your installation](../START-HERE.md#automatic-secret-cleanup). The 0.8.0 release predates this update.
 
 ## What works locally
 

@@ -4,7 +4,7 @@ Both [XSIAR editions](../README.md#choose-your-edition) include `xsiar.xcqe`. Us
 
 | Installation | Backend | Import |
 | --- | --- | --- |
-| [Python on PyPI](https://pypi.org/project/xsiar/0.8.0/) | Python with cryptography 51.0.1 | `from xsiar.xcqe import Binding, Reader, Writer` |
+| [Python on PyPI](https://pypi.org/project/xsiar/0.8.1/) | Python with cryptography 51.0.1 | `from xsiar.xcqe import Binding, Reader, Writer` |
 | [Rust build from GitHub](../START-HERE.md#rust-edition) | Compiled XSIAR core with Python bindings | `from xsiar.xcqe import Binding, Reader, Writer` |
 | [Standalone XCQE](STANDALONE.md) | Python library without the CLI or desktop | `from xsiar_xcqe import Binding, Reader, Writer` |
 

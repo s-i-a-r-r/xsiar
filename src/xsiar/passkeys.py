@@ -7,6 +7,7 @@ from secrets import compare_digest, token_bytes
 from .errors import require
 from .kdf import derive
 from .keys import HybridPrivateKey
+from .memory import temporary
 from .suites import Suite
 
 Provider = Callable[[bytes | None, bytes], tuple[bytes, bytes, int]]
@@ -27,11 +28,9 @@ def _request(
     credential, prf, flags = provider(cid, sha256(b"XSIAR/v3/passkey-salt" + key_id).digest())
     require(1 <= len(credential) <= 1023 and (cid is None or compare_digest(cid, credential)))
     require(flags & 5 == 5 and not (bound and flags & 8) and len(prf) == 32 and prf != bytes(32))
-    seed = bytearray(derive(prf, key_id, b"keygen", 96))
-    try:
-        return credential, _Derived._from_seed(bytes(seed))
-    finally:
-        seed[:] = bytes(96)
+    with temporary() as work:
+        seed = derive(prf, key_id, b"keygen", work, 96)
+        return credential, _Derived._from_seed(seed)
 
 
 def enroll(

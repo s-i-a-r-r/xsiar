@@ -22,26 +22,32 @@ XSIAR encrypts files and database records locally. Choose **2 to 32 recipient ke
 
 ## Choose your edition
 
-**For most users, start with Python.** Both editions use the same 0.8.0 file format, encryption algorithms and all-keys rule. You can [exchange files and records](https://github.com/s-i-a-r-r/xsiar/actions/runs/50605649041) between them with the same keys and context.
+**For most users, start with Python.** Both editions use the same file format, encryption algorithms and all-keys rule. You can [exchange files and records](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml?query=branch%3Amain) between them with the same keys and context.
 
-| XSIAR 0.8.0 | Python · Portable | Rust · Native core |
+| XSIAR 0.8.1 | Python · Portable | Rust · Native core |
 | --- | --- | --- |
-| Availability | **[Released on PyPI](https://pypi.org/project/xsiar/0.8.0/)** | **GitHub builds only** · [Source](rust/xsiar-core) · [Wheels](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493651) · [Desktop](https://github.com/s-i-a-r-r/xsiar/actions/runs/50598109464) |
+| Availability | **[Python on PyPI](https://pypi.org/project/xsiar/0.8.1/)** | **GitHub builds only** · [Source](rust/xsiar-core) · [Wheels](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml?query=branch%3Amain) · [Desktop](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain) |
 | Best for | Installing the app, scripting and adding XCQE to a Python project | Evaluating the compiled core or integrating it into a Rust project |
 | Main advantage | One XSIAR wheel across platforms. No local compiler when dependency wheels are available. | Clears selected secret buffers after use and lets other Python threads run during core operations. |
 | Platforms | Tested on Windows, macOS and Linux with Python 3.11–3.13 | Windows x64, macOS Intel and Apple silicon, Linux x64 |
-| Limits | Python cannot guarantee that secrets are erased from memory. | Python copies can remain. The [native release review](docs/STATUS.md) is still open. |
+| Limits | XSIAR overwrites selected temporary key buffers. Python and library copies may remain. | Python copies can remain. The [native release review](docs/STATUS.md) is still open. |
 
 Both offer the desktop, terminal and `xsiar.xcqe` API. The Rust edition uses a compiled extension inside the Python application. [Compare downloads and check your installation](START-HERE.md).
 
 > **No recovery.** Losing any required key, unlocking credential or additional file passphrase permanently locks the encrypted copy. Keep the original until you have reopened and compared the copy.
 
+## Automatic secret cleanup
+
+XSIAR 0.8.1 builds clear temporary key buffers automatically when an operation finishes or raises an error. The desktop also clears generated passphrases from the result field after 60 seconds. Run `xsiar memory-check` or choose **Run self-test** to check a disposable buffer. [What gets cleared](docs/THREAT_MODEL.md#automatic-secret-cleanup) · [Get the updated build](START-HERE.md#automatic-secret-cleanup)
+
+Upgrading from 0.8.0? Run `python -m pip install --upgrade "xsiar[gui]==0.8.1"` in your existing Python environment. No changes to keys or encrypted files are required.
+
 ## Install the Python edition
 
-Use a new Python 3.11+ virtual environment. For the terminal and library alone, install `xsiar==0.8.0` and skip the GUI command.
+Use a new Python 3.11+ virtual environment. For the terminal and library alone, install `xsiar==0.8.1` and skip the GUI command.
 
 ```sh
-python -m pip install "xsiar[gui]==0.8.0"
+python -m pip install "xsiar[gui]==0.8.1"
 xsiar demo
 xsiar gui
 ```

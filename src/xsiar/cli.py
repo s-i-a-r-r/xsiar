@@ -27,6 +27,7 @@ from .files import output, read, source, write
 from .format import FACTOR, MAX_OVERHEAD, STREAM, HeaderInfo
 from .keys import HybridPrivateKey, HybridPublicKey, generate_keypair
 from .lifecycle import DURATIONS, Bundle, expiry, issue, read_bundle, revocations, revoke
+from .memory import check_cleanup
 from .sign import HybridSigningKey, HybridVerifyKey, generate_signing_key
 from .suites import Suite
 
@@ -81,7 +82,7 @@ class Parser(argparse.ArgumentParser):
 def parser() -> Parser:
     """Expose only declared operations. No plaintext secrets on the command line."""
     root = Parser(prog="xsiar", description=NOTICE, allow_abbrev=False)
-    root.add_argument("--version", action="version", version="XSIAR 0.8.0")
+    root.add_argument("--version", action="version", version="XSIAR 0.8.1")
     sub = root.add_subparsers(dest="cmd", required=True)
 
     def add(name: str, *args: str) -> argparse.ArgumentParser:
@@ -127,6 +128,7 @@ def parser() -> Parser:
     )
     for name in ("gui", "demo", "system"):
         add(name)
+    sub.add_parser("memory-check", help="Verify automatic cleanup of a disposable secret buffer.")
     add("hash", "packet").add_argument(
         "--algorithm", choices=["sha256", "sha512", "sha3_256", "sha3_512"], default="sha256"
     )
@@ -628,6 +630,7 @@ def _migrate(a: Arg) -> None:
 
 def _self_test() -> None:
     """Check native operations with throwaway keys. Does not attest hardware or storage."""
+    check_cleanup()
     keys = [generate_keypair() for _ in range(3)]
     signer = generate_signing_key()
     trust = [signer.public_key()]
@@ -647,7 +650,7 @@ def _self_test() -> None:
                 continue
             fail()
     _say(
-        "Self-test passed. Both ciphers opened with all three keys. Missing keys and modified packets were rejected."
+        "Self-test passed. Temporary buffer cleared. Both ciphers required all three keys and rejected tampering."
     )
 
 
@@ -660,11 +663,16 @@ def _run(a: Arg) -> None:
         require(desktop() == 0)
     elif cmd == "system":
         _say(
-            "XSIAR 0.8.0",
+            "XSIAR 0.8.1",
             platform.system(),
             platform.machine(),
             "Python",
             platform.python_version(),
+        )
+    elif cmd == "memory-check":
+        check_cleanup()
+        _say(
+            "Automatic cleanup passed for a disposable buffer. Other copies are outside this check."
         )
     elif cmd == "demo":
         _self_test()

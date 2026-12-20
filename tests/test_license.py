@@ -9,7 +9,7 @@ from tools.license_check import check_metadata, check_repo, check_text
 
 def test_license_text() -> None:
     """Exercise both OS line endings and reject truncated text."""
-    assert check_repo(Path.cwd()) == "0.8.0"
+    assert check_repo(Path.cwd()) == "0.8.1"
     data = Path("LICENSE").read_bytes().replace(b"\r\n", b"\n")
     check_text(data.replace(b"\n", b"\r\n"))
     with pytest.raises(ValueError):

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from queue import Queue
 
-from PySide6.QtCore import QSize, Qt, QThread, Signal, Slot
+from PySide6.QtCore import QSize, Qt, QThread, QTimer, Signal, Slot
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent, QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
@@ -209,6 +209,11 @@ class Window(QMainWindow):
         self.rows: dict[str, QWidget] = {}
         self.unlock_choices: list[QComboBox] = []
         self.test_running = False
+        self.secret_timer = QTimer(self)
+        self.secret_timer.setSingleShot(True)
+        self.secret_timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.secret_timer.setInterval(60_000)
+        self.secret_timer.timeout.connect(self.clear_generated)
         self.methods: list[str] = []
         self.group_suite = "chacha"
         self.nav: list[QPushButton] = []
@@ -254,7 +259,7 @@ class Window(QMainWindow):
         self.test_button.setToolTip("Test both ciphers with temporary keys and a sample message.")
         self.test_button.clicked.connect(self.self_test)
         nav.addWidget(self.test_button)
-        nav.addWidget(label("   XSIAR  0.8.0", "version"))
+        nav.addWidget(label("   XSIAR  0.8.1", "version"))
         nav.addWidget(label("   Local file security", "version"))
         right = QVBoxLayout()
         layout.addLayout(right, 1)
@@ -404,6 +409,7 @@ class Window(QMainWindow):
             return
         for i, b in enumerate(self.nav):
             b.setChecked(i == index)
+        self.clear_generated()
         self.rows.clear()
         self.unlock_choices.clear()
         self.inputs.clear()
@@ -502,19 +508,19 @@ class Window(QMainWindow):
             ):
                 item = QCheckBox(text)
                 item.setChecked(True)
-                item.toggled.connect(self.inputs["generated"].clear)
+                item.toggled.connect(self.clear_generated)
                 self.flags[code] = item
                 groups.addWidget(item)
             card.addWidget(self.alphabet)
             self.alphabet.hide()
-            self.count.valueChanged.connect(self.inputs["generated"].clear)
-            self.choices["separator"].currentIndexChanged.connect(self.inputs["generated"].clear)
+            self.count.valueChanged.connect(self.clear_generated)
+            self.choices["separator"].currentIndexChanged.connect(self.clear_generated)
             clear = QPushButton("Clear result")
-            clear.clicked.connect(self.inputs["generated"].clear)
+            clear.clicked.connect(self.clear_generated)
             card.addWidget(clear)
             card.addWidget(
                 label(
-                    "Use a private screen. Save the value securely before leaving this page. The app does not retain a copy."
+                    "The result clears after 60 seconds or when you leave this page. Copies on your clipboard remain."
                 )
             )
         else:
@@ -789,6 +795,15 @@ class Window(QMainWindow):
             if self.mode == "verify":
                 self.verify_fields()
 
+    @Slot()
+    def clear_generated(self) -> None:
+        """Reset the visible result and undo history. Cannot clear external copies."""
+        self.secret_timer.stop()
+        field = self.inputs.get("generated")
+        if field is not None:
+            field.setText("")
+            self.status.setText("Result cleared.")
+
     @Slot(int)
     def password_format(self, index: int) -> None:
         """Match the generator bounds. No password is created on change."""
@@ -796,7 +811,7 @@ class Window(QMainWindow):
         self.count.setValue(48 if index else 16)
         self.rows["separator"].setVisible(index == 0)
         self.alphabet.setVisible(index != 0)
-        self.inputs["generated"].clear()
+        self.clear_generated()
 
     @Slot(str)
     def suggest(self, path: str) -> None:
@@ -918,7 +933,8 @@ class Window(QMainWindow):
             )
             self.inputs["generated"].setText(value)
             self.inputs["generated"].setCursorPosition(0)
-            self.status.setText("Generated locally. Select the result to copy.")
+            self.secret_timer.start()
+            self.status.setText("Generated locally. The result clears after 60 seconds.")
             return
         try:
             commands = self.commands()
@@ -1015,6 +1031,7 @@ class Window(QMainWindow):
         if self.job:
             event.ignore()
         else:
+            self.clear_generated()
             event.accept()
 
 

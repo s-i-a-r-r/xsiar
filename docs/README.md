@@ -3,7 +3,7 @@
 [![Checks on main](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml/badge.svg?branch=main&event=push)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-00796b)](../LICENSE)
 
-**[Python or Rust?](../README.md#choose-your-edition)** Install [Python 0.8.0 from PyPI](../START-HERE.md#python-edition) or evaluate the [Rust builds on GitHub](../START-HERE.md#rust-edition). Both editions require all recipient keys. If you use 0.7.0, keep its [original instructions](https://github.com/s-i-a-r-r/xsiar/tree/v0.7.0/docs) for migration.
+**[Python or Rust?](../README.md#choose-your-edition)** Install [Python 0.8.1 from PyPI](../START-HERE.md#python-edition) or evaluate the [Rust builds on GitHub](../START-HERE.md#rust-edition). Both editions require all recipient keys. If you use 0.7.0, keep its [original instructions](https://github.com/s-i-a-r-r/xsiar/tree/v0.7.0/docs) for migration.
 
 | I want to | Start here |
 | --- | --- |

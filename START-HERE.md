@@ -2,11 +2,11 @@
 
 [Compare editions](README.md#choose-your-edition) · [Install the Python edition](#python-edition) · [Try Rust](#rust-edition) · [Identify your installation](#check-your-edition)
 
-**Moving from 0.7.0?** Keep your [original installation](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md), keys and files. Follow the [migration guide](docs/MIGRATION.md) in a separate environment. Both 0.8.0 editions require every selected recipient.
+**Moving from 0.7.0?** Keep your [original installation](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md), keys and files. Follow the [migration guide](docs/MIGRATION.md) in a separate environment. Both 0.8.1 editions require every selected recipient.
 
 ## Python edition
 
-**Available on [PyPI](https://pypi.org/project/xsiar/0.8.0/)** as a universal XSIAR wheel and source archive. Choose this for a straightforward install with the desktop, terminal or Python library. The package uses `cryptography==51.0.1`. Its dependencies must support your platform. [Installation checks](https://github.com/s-i-a-r-r/xsiar/actions/runs/50605649041) cover Python 3.11, 3.12 and 3.13 on Windows, macOS and Linux.
+**Available on [PyPI](https://pypi.org/project/xsiar/0.8.1/)** as a universal XSIAR wheel and source archive. Choose this for a straightforward install with the desktop, terminal or Python library. The package uses `cryptography==51.0.1`. Its dependencies must support your platform. [Installation checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml?query=branch%3Amain) cover Python 3.11, 3.12 and 3.13 on Windows, macOS and Linux.
 
 With Python 3.11 or later, create a fresh environment in a new folder. Run the commands for your system.
 
@@ -14,7 +14,7 @@ With Python 3.11 or later, create a fresh environment in a new folder. Run the c
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install "xsiar[gui]==0.8.0"
+.\.venv\Scripts\python.exe -m pip install "xsiar[gui]==0.8.1"
 .\.venv\Scripts\xsiar.exe demo
 .\.venv\Scripts\xsiar.exe gui
 ```
@@ -23,18 +23,18 @@ py -m venv .venv
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install "xsiar[gui]==0.8.0"
+.venv/bin/python -m pip install "xsiar[gui]==0.8.1"
 .venv/bin/xsiar demo
 .venv/bin/xsiar gui
 ```
 
-For the terminal and library, replace `xsiar[gui]==0.8.0` with `xsiar==0.8.0` and omit the last line. For other optional features see the [package guide](portable/README.md). [Start using the app](#start-without-extra-equipment).
+For the terminal and library, replace `xsiar[gui]==0.8.1` with `xsiar==0.8.1` and omit the last line. For other optional features see the [package guide](portable/README.md). [Start using the app](#start-without-extra-equipment).
 
 ## Rust edition
 
-**Available as [source](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) and GitHub Actions builds for evaluation.** PyPI 0.8.0 contains the Python edition only. The [Rust core](rust/xsiar-core) clears selected secret buffers, including the Argon2 working memory. Its [Python bindings](rust/xsiar-py) release the interpreter lock during core operations. The Python interface can still retain copies of secrets.
+**Available as [source](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) and GitHub Actions builds for evaluation.** PyPI 0.8.1 contains the Python edition only. The [Rust core](rust/xsiar-core) clears selected secret buffers, including the Argon2 working memory. Its [Python bindings](rust/xsiar-py) release the interpreter lock during core operations. The Python interface can still retain copies of secrets.
 
-| Platform | [Native wheel builds](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493651) | [Desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/runs/50598109464) |
+| Platform | [Native wheel builds](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml?query=branch%3Amain) | [Desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain) |
 | --- | --- | --- |
 | Windows x64 | `win_amd64` | Windows x64 |
 | macOS Apple silicon | `macosx_arm64` | Apple silicon |
@@ -68,9 +68,23 @@ xsiar gui
 
 For a wheel without a compiler, install a compatible wheel from the [wheel workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml) and its separately pinned desktop dependencies. See [build instructions](CONTRIBUTING.md).
 
+## Automatic secret cleanup
+
+This feature runs automatically in 0.8.1. Upgrading from 0.8.0 requires no changes to your keys or packets. In the environment where you installed XSIAR, run the following commands. Omit `[gui]` for a terminal-only installation.
+
+```sh
+python -m pip install --upgrade "xsiar[gui]==0.8.1"
+python -m xsiar --version
+python -m xsiar memory-check
+```
+
+For the Rust desktop, use the [desktop workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain) and follow the [desktop verification steps](#run-the-desktop-build). Select **Run self-test** and look for **Temporary buffer cleared**.
+
+The desktop generator clears the displayed value after 60 seconds, when settings change, on navigation or when you close the window. **Clear result** removes it immediately. Store a new passphrase securely before using it. Clipboard copies are separate. [Read the cleanup limits](docs/THREAT_MODEL.md#automatic-secret-cleanup).
+
 ## Check your edition
 
-Both editions report `0.8.0` and use the same package name. Install them in separate environments. For a Python installation, run these commands with that environment’s Python interpreter. On Windows use `.\.venv\Scripts\python.exe` in place of `python`. On macOS and Linux use `.venv/bin/python`.
+Both editions report `0.8.1` and use the same package name. Install them in separate environments. For a Python installation, run these commands with that environment’s Python interpreter. On Windows use `.\.venv\Scripts\python.exe` in place of `python`. On macOS and Linux use `.venv/bin/python`.
 
 ```sh
 python -m xsiar --version
@@ -78,7 +92,7 @@ python -c "import xsiar.api as api; print('Rust' if hasattr(api, '_native') else
 python -m xsiar demo
 ```
 
-The second command identifies the loaded 0.8.0 message backend. It cannot verify a download’s origin. The packaged desktop archives listed above use the Rust core.
+The second command identifies the loaded 0.8.1 message backend. It cannot verify a download’s origin. The packaged desktop archives listed above use the Rust core.
 
 ## Start without extra equipment
 
