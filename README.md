@@ -56,15 +56,11 @@ xsiar gui
 
 **[Start with installation](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-05-Install-and-run-your-first-test.mp4)** · [All videos, transcripts and commands](docs/videos/README.md) · [Offline playlist](docs/videos/XSIAR.m3u8)
 
-Choose a lesson below or follow the four desktop walkthroughs in order. Each video has English subtitles on screen and a separate SRT file.
+Select any animated preview to open the full video. Each guide includes English subtitles and a separate caption file. New to XSIAR? Start with guide 05, then follow 01–03.
 
-| Task | Watch |
-| --- | --- |
-| Set up the app | [Install and test](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-05-Install-and-run-your-first-test.mp4) · [Passphrases](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-06-Generate-a-private-passphrase.mp4) · [Passkeys](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-07-Enroll-and-check-passkeys.mp4) · [USB and NFC](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-08-USB-NFC-and-device-checks.mp4) |
-| Protect files | [Sign and verify](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-09-Hash-sign-and-verify-files.mp4) · [Create keys](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-10-Create-and-share-holder-keys.mp4) · [Seal and open](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-11-Protect-and-restore-a-test-file.mp4) · [Context and passwords](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-12-Add-context-and-a-file-password.mp4) |
-| Manage access | [Rotate and revoke](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-13-Rotate-keys-and-retire-old-ones.mp4) · [Vault](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-14-Store-packets-in-a-local-vault.mp4) · [Contributions](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-15-Collect-separate-contributions.mp4) |
-| Move and automate | [Older files](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-16-Migrate-older-encrypted-files.mp4) · [OpenSSH](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-17-Protect-an-OpenSSH-export.mp4) · [Streaming and batch jobs](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-18-Stream-files-and-automate-jobs.mp4) |
-| Build an integration | [Python](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-19-Encrypt-messages-in-Python.mp4) · [Stream API](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-20-Stream-through-the-Python-API.mp4) · [XCQE and SQLite](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-21-Protect-a-database-field-with-XCQE.mp4) · [Node.js and standalone](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-22-Use-Node-js-or-standalone-XCQE.mp4) · [Rust evaluation](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-23-Try-the-native-Rust-build.mp4) |
+[Desktop](#desktop-essentials) · [Passphrases and devices](#setup-and-devices) · [Files and keys](#files-and-keys) · [Migration and automation](#migration-and-automation) · [Developer tools](#developer-tools)
+
+### Desktop essentials
 
 | **01 · Set up three keys** | **02 · Protect a file** |
 | :--- | :--- |
@@ -75,6 +71,64 @@ Choose a lesson below or follow the four desktop walkthroughs in order. Each vid
 | :--- | :--- |
 | [![Verify and open, captioned walkthrough](docs/videos/XSIAR-03-Verify-and-open.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-03-Verify-and-open.mp4) | [![Migrate an export, captioned walkthrough](docs/videos/XSIAR-04-Migrate-an-export.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-04-Migrate-an-export.mp4) |
 | [▶ MP4 · 41 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-03-Verify-and-open.mp4) · [Captions](docs/videos/XSIAR-03-Verify-and-open.srt) | [▶ MP4 · 33 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-04-Migrate-an-export.mp4) · [Captions](docs/videos/XSIAR-04-Migrate-an-export.srt) |
+
+### Setup and devices
+
+| **05 · Install and run your first test** | **06 · Generate a private passphrase** |
+| :--- | :--- |
+| [![Install and run your first test, captioned walkthrough](docs/videos/XSIAR-05-Install-and-run-your-first-test.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-05-Install-and-run-your-first-test.mp4) | [![Generate a private passphrase, captioned walkthrough](docs/videos/XSIAR-06-Generate-a-private-passphrase.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-06-Generate-a-private-passphrase.mp4) |
+| [▶ MP4 · 37 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-05-Install-and-run-your-first-test.mp4) · [Captions](docs/videos/XSIAR-05-Install-and-run-your-first-test.srt) | [▶ MP4 · 36 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-06-Generate-a-private-passphrase.mp4) · [Captions](docs/videos/XSIAR-06-Generate-a-private-passphrase.srt) |
+
+| **07 · Enroll and check passkeys** | **08 · USB, NFC and device checks** |
+| :--- | :--- |
+| [![Enroll and check passkeys, captioned walkthrough](docs/videos/XSIAR-07-Enroll-and-check-passkeys.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-07-Enroll-and-check-passkeys.mp4) | [![USB, NFC and device checks, captioned walkthrough](docs/videos/XSIAR-08-USB-NFC-and-device-checks.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-08-USB-NFC-and-device-checks.mp4) |
+| [▶ MP4 · 46 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-07-Enroll-and-check-passkeys.mp4) · [Captions](docs/videos/XSIAR-07-Enroll-and-check-passkeys.srt) | [▶ MP4 · 39 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-08-USB-NFC-and-device-checks.mp4) · [Captions](docs/videos/XSIAR-08-USB-NFC-and-device-checks.srt) |
+
+### Files and keys
+
+| **09 · Hash, sign and verify files** | **10 · Create and share holder keys** |
+| :--- | :--- |
+| [![Hash, sign and verify files, captioned walkthrough](docs/videos/XSIAR-09-Hash-sign-and-verify-files.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-09-Hash-sign-and-verify-files.mp4) | [![Create and share holder keys, captioned walkthrough](docs/videos/XSIAR-10-Create-and-share-holder-keys.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-10-Create-and-share-holder-keys.mp4) |
+| [▶ MP4 · 40 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-09-Hash-sign-and-verify-files.mp4) · [Captions](docs/videos/XSIAR-09-Hash-sign-and-verify-files.srt) | [▶ MP4 · 42 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-10-Create-and-share-holder-keys.mp4) · [Captions](docs/videos/XSIAR-10-Create-and-share-holder-keys.srt) |
+
+| **11 · Protect and restore a test file** | **12 · Add context and a file password** |
+| :--- | :--- |
+| [![Protect and restore a test file, captioned walkthrough](docs/videos/XSIAR-11-Protect-and-restore-a-test-file.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-11-Protect-and-restore-a-test-file.mp4) | [![Add context and a file password, captioned walkthrough](docs/videos/XSIAR-12-Add-context-and-a-file-password.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-12-Add-context-and-a-file-password.mp4) |
+| [▶ MP4 · 32 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-11-Protect-and-restore-a-test-file.mp4) · [Captions](docs/videos/XSIAR-11-Protect-and-restore-a-test-file.srt) | [▶ MP4 · 49 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-12-Add-context-and-a-file-password.mp4) · [Captions](docs/videos/XSIAR-12-Add-context-and-a-file-password.srt) |
+
+| **13 · Rotate keys and retire old ones** | **14 · Store packets in a local vault** |
+| :--- | :--- |
+| [![Rotate keys and retire old ones, captioned walkthrough](docs/videos/XSIAR-13-Rotate-keys-and-retire-old-ones.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-13-Rotate-keys-and-retire-old-ones.mp4) | [![Store packets in a local vault, captioned walkthrough](docs/videos/XSIAR-14-Store-packets-in-a-local-vault.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-14-Store-packets-in-a-local-vault.mp4) |
+| [▶ MP4 · 39 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-13-Rotate-keys-and-retire-old-ones.mp4) · [Captions](docs/videos/XSIAR-13-Rotate-keys-and-retire-old-ones.srt) | [▶ MP4 · 38 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-14-Store-packets-in-a-local-vault.mp4) · [Captions](docs/videos/XSIAR-14-Store-packets-in-a-local-vault.srt) |
+
+### Migration and automation
+
+| **15 · Collect separate contributions** | **16 · Migrate older encrypted files** |
+| :--- | :--- |
+| [![Collect separate contributions, captioned walkthrough](docs/videos/XSIAR-15-Collect-separate-contributions.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-15-Collect-separate-contributions.mp4) | [![Migrate older encrypted files, captioned walkthrough](docs/videos/XSIAR-16-Migrate-older-encrypted-files.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-16-Migrate-older-encrypted-files.mp4) |
+| [▶ MP4 · 37 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-15-Collect-separate-contributions.mp4) · [Captions](docs/videos/XSIAR-15-Collect-separate-contributions.srt) | [▶ MP4 · 46 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-16-Migrate-older-encrypted-files.mp4) · [Captions](docs/videos/XSIAR-16-Migrate-older-encrypted-files.srt) |
+
+| **17 · Protect an OpenSSH export** | **18 · Stream files and automate jobs** |
+| :--- | :--- |
+| [![Protect an OpenSSH export, captioned walkthrough](docs/videos/XSIAR-17-Protect-an-OpenSSH-export.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-17-Protect-an-OpenSSH-export.mp4) | [![Stream files and automate jobs, captioned walkthrough](docs/videos/XSIAR-18-Stream-files-and-automate-jobs.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-18-Stream-files-and-automate-jobs.mp4) |
+| [▶ MP4 · 36 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-17-Protect-an-OpenSSH-export.mp4) · [Captions](docs/videos/XSIAR-17-Protect-an-OpenSSH-export.srt) | [▶ MP4 · 37 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-18-Stream-files-and-automate-jobs.mp4) · [Captions](docs/videos/XSIAR-18-Stream-files-and-automate-jobs.srt) |
+
+### Developer tools
+
+| **19 · Encrypt messages in Python** | **20 · Stream through the Python API** |
+| :--- | :--- |
+| [![Encrypt messages in Python, captioned walkthrough](docs/videos/XSIAR-19-Encrypt-messages-in-Python.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-19-Encrypt-messages-in-Python.mp4) | [![Stream through the Python API, captioned walkthrough](docs/videos/XSIAR-20-Stream-through-the-Python-API.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-20-Stream-through-the-Python-API.mp4) |
+| [▶ MP4 · 49 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-19-Encrypt-messages-in-Python.mp4) · [Captions](docs/videos/XSIAR-19-Encrypt-messages-in-Python.srt) | [▶ MP4 · 33 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-20-Stream-through-the-Python-API.mp4) · [Captions](docs/videos/XSIAR-20-Stream-through-the-Python-API.srt) |
+
+| **21 · Protect a database field with XCQE** | **22 · Use Node.js or standalone XCQE** |
+| :--- | :--- |
+| [![Protect a database field with XCQE, captioned walkthrough](docs/videos/XSIAR-21-Protect-a-database-field-with-XCQE.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-21-Protect-a-database-field-with-XCQE.mp4) | [![Use Node.js or standalone XCQE, captioned walkthrough](docs/videos/XSIAR-22-Use-Node-js-or-standalone-XCQE.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-22-Use-Node-js-or-standalone-XCQE.mp4) |
+| [▶ MP4 · 48 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-21-Protect-a-database-field-with-XCQE.mp4) · [Captions](docs/videos/XSIAR-21-Protect-a-database-field-with-XCQE.srt) | [▶ MP4 · 44 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-22-Use-Node-js-or-standalone-XCQE.mp4) · [Captions](docs/videos/XSIAR-22-Use-Node-js-or-standalone-XCQE.srt) |
+
+| **23 · Try the native Rust build** |
+| :--- |
+| [![Try the native Rust build, captioned walkthrough](docs/videos/XSIAR-23-Try-the-native-Rust-build.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-23-Try-the-native-Rust-build.mp4) |
+| [▶ MP4 · 43 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-23-Try-the-native-Rust-build.mp4) · [Captions](docs/videos/XSIAR-23-Try-the-native-Rust-build.srt) |
 
 ## 🧭 Choose your next step
 
