@@ -1,7 +1,7 @@
 //! XSIAR reference-compatible signed messages. No filesystem or network access.
 #![forbid(unsafe_code)]
 use aes_gcm::Aes256Gcm;
-use argon2::{Algorithm, Argon2, Params, Version};
+use argon2::{Algorithm, Argon2, Block, Params, Version};
 use chacha20poly1305::{
     ChaCha20Poly1305, KeyInit,
     aead::{Aead, Payload},
@@ -167,9 +167,21 @@ fn schedule(z: &[Secret<32>], header: &[u8], password: Option<&str>) -> R<(Secre
             Some(32),
         )
         .map_err(|_| Error)?;
+        // Own the scratch space so every initialized block is wiped on return,
+        // including error paths. The header parser already bounds memory costs.
+        let blocks = params.block_count();
+        ensure(blocks <= 262_144)?;
+        let mut scratch = Zeroizing::new(Vec::<Block>::new());
+        scratch.try_reserve_exact(blocks).map_err(|_| Error)?;
+        scratch.resize(blocks, Block::new());
         let password = Zeroizing::new(pw.nfc().collect::<String>());
         Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
-            .hash_password_into(password.as_bytes(), &header[57..73], &mut extra.0)
+            .hash_password_into_with_memory(
+                password.as_bytes(),
+                &header[57..73],
+                &mut extra.0,
+                scratch.as_mut_slice(),
+            )
             .map_err(|_| Error)?;
         ikm.extend_from_slice(&extra.0);
     }

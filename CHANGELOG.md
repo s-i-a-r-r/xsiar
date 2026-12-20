@@ -6,6 +6,11 @@ XSIAR now uses the same product name in the desktop, documentation and build dow
 
 Breaking change. All 2 to 32 named recipients must participate. Signed packets use hybrid recipient keys, hybrid signatures, a commitment and optional size padding. The CLI supports signed recipient lifetimes, rotation, revocation snapshots, optional passphrase factors and passkey-derived identities. See [migration](docs/MIGRATION.md). Earlier release history remains under the [0.7.0 tag](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/CHANGELOG.md).
 
+### Native memory and package checks
+
+- Clear the Rust Argon2id working buffer when the file passphrase operation returns. Preserve the existing parameters, wire format and operating system randomness. Disable unused default features on the pinned Argon2, ML-DSA and AEAD crates. This removes password-hash and phc from both locks without upgrading dependencies.
+- Check the five target dependency graphs in addition to full workspace vetting. Reject unexpected installer dependencies and inconsistent checksum manifests. Fix the publisher working directory and compare index records with the reviewed files after publication.
+
 ### Protocol checks
 
 - Include [runnable ProVerif models](docs/FORMAL.md) in the source release. Check signed packets, the key schedule and commitment on pushes and require the full matrix for publication. No wire changes.

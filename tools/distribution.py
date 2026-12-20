@@ -47,6 +47,23 @@ def metadata(raw: bytes, version: str) -> None:
     """Check package identity and description. Does not validate marketing claims."""
     message = BytesParser().parsebytes(raw)
     check(message.get_all("Name") == ["xsiar"] and message.get_all("Version") == [version])
+    project = tomllib.loads(Path("pyproject.toml").read_text("utf8"))["project"]
+    check(message.get_all("Requires-Python") == [project["requires-python"]])
+    extras = project["optional-dependencies"]
+    check(sorted(message.get_all("Provides-Extra", [])) == sorted(extras))
+    requirements = list(project["dependencies"])
+    for extra, entries in extras.items():
+        requirements.extend(f"{dep} ; extra == '{extra}'" for dep in entries)
+    # Maturin normalizes project names to lowercase. Only allow exact version pins.
+    check(
+        all(
+            re.fullmatch(r"[a-zA-Z0-9._-]+==[0-9]+(?:[.][0-9]+)*(?: ; extra == '[a-z0-9-]+')?", dep)
+            for dep in requirements
+        )
+    )
+    check(
+        sorted(message.get_all("Requires-Dist", [])) == sorted(dep.lower() for dep in requirements)
+    )
     text = message.get_payload(decode=True)
     if not isinstance(text, bytes):
         raise ValueError("Invalid package description")
@@ -135,7 +152,7 @@ def source(path: Path, version: str) -> None:
 def verify(folder: Path, mode: str) -> None:
     """Reject missing, duplicated and unexpected products. Never authorize publication."""
     version = tomllib.loads(Path("pyproject.toml").read_text("utf8"))["project"]["version"]
-    paths = sorted(folder.iterdir())
+    paths = sorted(folder.iterdir(), key=lambda p: p.name)
     check(all(p.is_file() and not p.is_symlink() for p in paths))
     if mode == "wheel":
         check(len(paths) == 1)

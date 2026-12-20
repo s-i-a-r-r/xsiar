@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/wheels.yml'
+      - '.github/workflows/release.yml'
       - 'tools/wheel-rust.sh'
       - 'pyproject.toml'
       - 'wheels.lock'
@@ -113,7 +114,17 @@ jobs:
           python -m build --no-isolation --sdist
           python tools/license_check.py dist/*
           python tools/distribution.py dist release > SHA256SUMS
-          (cd dist && sha256sum --check --strict ../SHA256SUMS)
+      - name: Match every downloaded file to the reviewed checksums
+        shell: bash
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          test "$(find . -mindepth 1 | wc -l)" -eq 6
+          test "$(find . -maxdepth 1 -type f -name 'xsiar-*.whl' | wc -l)" -eq 5
+          test "$(find . -maxdepth 1 -type f -name 'xsiar-*.tar.gz' | wc -l)" -eq 1
+          sha256sum -- xsiar-* | cmp - ../SHA256SUMS
+          sha256sum --check --strict ../SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: XSIAR-source

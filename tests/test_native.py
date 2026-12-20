@@ -57,3 +57,22 @@ def test_contribution_compatibility():
             )
             with pytest.raises(x.XsiarError):
                 reader.combine_contributions(packet, blobs[:-1], c, trusted_signers=trust)
+
+
+def test_passphrase_factor_interop():
+    """Check normalized input and failure handling. Cannot observe memory after release."""
+    keys = [x.generate_keypair() for _ in range(2)]
+    sign = x.generate_signing_key()
+    pk = [k.public_key() for k in keys]
+    trust = [sign.public_key()]
+    for writer, reader in ((x, core), (core, x)):
+        packet = writer.encrypt(
+            b"scratch buffer", pk, signer=sign, passphrase="cafe\u0301 example phrase"
+        )
+        assert (
+            reader.decrypt(packet, keys, trusted_signers=trust, passphrase="café example phrase")
+            == b"scratch buffer"
+        )
+        for phrase in (None, "different phrase"):
+            with pytest.raises(x.XsiarError):
+                reader.decrypt(packet, keys, trusted_signers=trust, passphrase=phrase)

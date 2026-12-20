@@ -73,9 +73,7 @@ num-bigint,0.4.8,transitive,none,missing safe-to-deploy,c89e69e7e0f03bea5ef08013
 num-integer,0.1.47,transitive,none,missing safe-to-deploy,7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b
 num-traits,0.2.19,transitive,custom-build,covered,071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841
 once_cell,1.21.4,transitive,none,missing safe-to-deploy,9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50
-password-hash,0.6.1,transitive,none,missing safe-to-deploy,aab41826031698d6ffcd9cff78ef56ef998e39dc7e5067cdfebe373842d4723b
 pastey,0.2.3,transitive,proc-macro,covered,2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4
-phc,0.6.1,transitive,none,missing safe-to-deploy,44dc769b75f93afdddd8c7fa12d685292ddeff1e66f7f0f3a234cf1818afe892
 pin-project-lite,0.2.19,transitive,none,missing safe-to-deploy,f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe
 pkcs8,0.11.0,transitive,none,missing safe-to-deploy,451913da69c775a56034ea8d9003d27ee8948e12443eae7c038ba100a4f21cb7
 pkg-config,0.3.34,transitive,none,covered,f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548

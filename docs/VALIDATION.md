@@ -9,7 +9,7 @@ Use disposable data while the release review is open. No independent audit, hard
 | Legacy | Disposable password Armour, X-Wing Armour and password XSB samples created by the 0.7 implementation returned identical bytes after conversion. Coverage of old formats is selective. |
 | Large files | The earlier [large file measurement](STAGES.md) covered just over 1 GiB. No 1 TiB result is claimed. The protocol limit is 2³² chunks including any encoded tail. Filesystem and available storage impose other limits. |
 | Passkeys | Chromium virtual credentials exercised enrollment, repeat derivation and rejection. Three virtual authenticators opened a packet in reverse order. Physical authenticator and device-level checks remain open. |
-| Dependency review | [The register](../supply-chain/README.md) records 115 unresolved packages. A matching archive hash does not establish review coverage. |
+| Dependency review | [The register](../supply-chain/README.md) records 113 unresolved packages. A matching archive hash does not establish review coverage. |
 | Packaging | A headless Linux application smoke test passed. A wheel built twice on one host matched after normalization. Different build hosts produced different digests. Signing and reproducibility are separate release checks. |
 
 [Live checks](https://github.com/s-i-a-r-r/xsiar/actions) · [Test fixtures](../tests/vectors/README.md) · [Review notes](SELF_REVIEW.md) · [Disclosure](../SECURITY.md)
@@ -20,6 +20,6 @@ The separate Python library passed both signed fixtures and exchanged records an
 
 ## Internal release review, 20 December 2026
 
-The dependency register continues to block production. The Rust advisory scan also reported [RUSTSEC-2026-0173](https://rustsec.org/advisories/RUSTSEC-2026-0173) for the unmaintained proc-macro-error2 2.0.1. The all-target dependency tree reaches it through hax-lib-macros. It did not appear in the active Linux target tree. Track the upstream dependency and repeat the review on each supported target. This is a maintenance warning. It does not establish a vulnerability in XSIAR.
+The dependency register continues to block production. The Rust advisory scan also reported [RUSTSEC-2026-0173](https://rustsec.org/advisories/RUSTSEC-2026-0173) for the unmaintained proc-macro-error2 2.0.1. The all-target dependency tree reaches it through hax-lib-macros. The [target check](../tools/target_review.py) found it absent from all five default Python wheel build graphs. These Cargo graphs describe selected dependencies and do not establish binary contents. Track the upstream dependency and repeat the review on each supported target. This is a maintenance warning. It does not establish a vulnerability in XSIAR.
 
 The release workflow now verifies the contents of distributions and compares checksums in the publisher job. The desktop lock is included in dependency scanning. See the [distribution checks](RELEASE.md#distribution-checks) and the live workflow results before relying on a particular build.

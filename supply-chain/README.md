@@ -1,8 +1,12 @@
 # XSIAR dependency review register
 
-This register tracks the locked Rust workspace for main. The current review is incomplete. All 133 external crate archives matched their Cargo.lock SHA-256 digests. Cargo Vet accepted evidence for 18 packages. 115 require further review, including 14 of 15 direct dependencies. The 115 are evidence gaps, not findings of vulnerable code.
+This register tracks the locked Rust workspace for main. The current review is incomplete. All 131 external crate archives matched their Cargo.lock SHA-256 digests. Cargo Vet accepted evidence for 18 packages. 113 require further review, including 14 of 15 direct dependencies. The 113 are evidence gaps, not findings of vulnerable code.
 
 [review.csv](review.csv) records each crate, version, direct or transitive relationship, declared build scripts or procedural macros, missing criteria and checksum. It includes all target platforms. A build script entry indicates capability. It does not mean that the script ran on a particular host. The fuzz workspace has a separate lock and is outside this register.
+
+## Release targets
+
+Run `python tools/target_review.py` after fetching the lock. It checks normal and build dependencies of the Python extension on the two Linux targets, both Macs and Windows x64. It rejects proc-macro-error2, unused PKCS#8 support and the unused password string encoders. It also requires the primary algorithm, randomness and memory clearing dependencies. Cargo Vet continues to check the entire workspace lock, including conditional packages. A clean target check never waives an outstanding review.
 
 ## Reproduce the result
 

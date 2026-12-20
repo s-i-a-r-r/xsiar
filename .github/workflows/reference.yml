@@ -66,6 +66,8 @@ jobs:
       - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
           cargo fmt --all --check
+          cargo fetch --locked
+          python tools/target_review.py
           cargo test --locked --workspace
           cargo build --release --locked -p xsiar-cli
           python tools/large_file.py 32 target/release/xsiar-cli
