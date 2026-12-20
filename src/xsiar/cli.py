@@ -500,8 +500,9 @@ def _seal(a: Arg, src: BinaryIO, dst: BinaryIO, phrase: str | None) -> None:
 def _info(f: HeaderInfo, verified: bool) -> None:
     """Report count and visible identifiers. No private-key diagnostics."""
     state = "Verified signatures" if verified else "Unverified metadata"
+    cipher = "ChaCha20-Poly1305" if f.suite == Suite.CHACHA else "AES-256-GCM"
     _say(
-        f"{state}. All {f.recipient_count} recipient keys required. Suite {int(f.suite)}. Extra passphrase {'required' if f.flags & FACTOR else 'absent'}."
+        f"{state}. All {f.recipient_count} recipient keys required. {cipher}. Extra passphrase {'required' if f.flags & FACTOR else 'absent'}."
     )
     if _report.get() is None:
         _say("Signer", f.signer_fp.hex())
@@ -537,6 +538,9 @@ def _packet(a: Arg, src: BinaryIO, dst: BinaryIO | None) -> None:
             else f.recipient_count
         )
     )
+    if _dialog.get() and a.cmd in ("unseal", "check"):
+        # Only prompt when the trusted signature authenticates the extra factor.
+        a.passphrase = bool(f.flags & FACTOR)
     keys = _keys(a)
     if a.cmd == "decapsulate-contribution":
         require(not streaming and len(keys) == len(a.to) == 1)
@@ -622,6 +626,31 @@ def _migrate(a: Arg) -> None:
     _say("Verified the new packet against the source.")
 
 
+def _self_test() -> None:
+    """Check native operations with throwaway keys. Does not attest hardware or storage."""
+    keys = [generate_keypair() for _ in range(3)]
+    signer = generate_signing_key()
+    trust = [signer.public_key()]
+    for suite in Suite:
+        packet = core.encrypt(b"demo", [k.public_key() for k in keys], signer=signer, suite=suite)
+        require(core.verify(packet, trust).recipient_count == 3)
+        require(core.decrypt(packet, keys[::-1], trusted_signers=trust) == b"demo")
+        for sample, supplied in (
+            (packet, keys[:2]),
+            (packet, keys[1:]),
+            (packet, keys[::2]),
+            (packet[:-1] + bytes([packet[-1] ^ 1]), keys),
+        ):
+            try:
+                core.decrypt(sample, supplied, trusted_signers=trust)
+            except XsiarError:
+                continue
+            fail()
+    _say(
+        "Self-test passed. Both ciphers opened with all three keys. Missing keys and modified packets were rejected."
+    )
+
+
 def _run(a: Arg) -> None:
     """Dispatch CLI operations through protected file I/O. No network trust lookup."""
     cmd = a.cmd
@@ -638,11 +667,7 @@ def _run(a: Arg) -> None:
             platform.python_version(),
         )
     elif cmd == "demo":
-        keys = [generate_keypair() for _ in range(3)]
-        signer = generate_signing_key()
-        sealed = core.encrypt(b"demo", [k.public_key() for k in keys], signer=signer)
-        require(core.decrypt(sealed, keys[::-1], trusted_signers=[signer.public_key()]) == b"demo")
-        _say("Verified a disposable message with all three keys.")
+        _self_test()
     elif cmd == "vault":
         _say(
             vault.run(

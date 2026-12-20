@@ -14,7 +14,7 @@
 | 🧩 Protect application records | [XCQE](XCQE.md) · [API](API.md) · [Messages](MESSAGES.md) · [Event capture](CAPTURE.md) |
 | 📐 Understand the format | [Design](DESIGN.md) · [Packet layout](FORMAT.md) · [Padding](PADDING.md) |
 | 🛡️ Review risk | [No recovery](NO_RECOVERY.md) · [Threat model](THREAT_MODEL.md) · [Report a problem](../SECURITY.md) |
-| 🧪 Check the evidence | [Validation](VALIDATION.md) · [Dependency reviews](../supply-chain/README.md) · [Independent audit scope](AUDIT_PACKAGE.md) · [Release checklist](RELEASE.md) |
+| 🧪 Check the evidence | [Feature checklist](STATUS.md) · [Validation](VALIDATION.md) · [Dependency reviews](../supply-chain/README.md) · [Independent audit scope](AUDIT_PACKAGE.md) · [Release checklist](RELEASE.md) |
 
 **Keep the original.** Work with disposable data while security review is open. Losing any required key or extra passphrase permanently locks the protected copy.
 

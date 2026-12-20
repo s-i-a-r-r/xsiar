@@ -15,6 +15,10 @@ XSIAR runs a short-lived loopback page on a random port using the localhost RP. 
 
 Let B be the [fixed domain prefix](FORMAT.md#authenticated-bytes). The PRF salt is SHA-256 of B followed by ASCII `passkey-salt` and a 16-byte random key ID. HKDF-SHA512 with this ID as salt and B followed by ASCII `keygen` as info expands 32 PRF bytes to 96 bytes. The first 64 bytes feed ML-KEM-1024 seed import, the rest X25519. Native cryptography 51.0.1 implements both. Never store or log PRF bytes. Python and JavaScript cannot guarantee complete erasure.
 
+## Check a passkey in the desktop
+
+Choose **File tools**, then **Check an existing passkey**. Select the original .xsk and choose the original client, browser or USB. Verify the request on your device. This checks whether that credential still derives the expected public key. It does not check the other holders or open a packet. Use **Verify a file** with the comparison option for a full read test.
+
 ## Physical acceptance procedure
 
 On a trusted local workstation with an interactive terminal, install the main wheel and the pinned fido2 dependency. Connect a single disposable test key. Run `python tools/passkey_device.py` for USB, or `python tools/passkey_device.py --transport nfc` with PC/SC installed. The tool requests confirmation before creating a localhost credential. It requires user verification twice, refuses backup eligibility and opens a disposable packet with the freshly derived key and two temporary software keys. It also checks that the software keys alone are insufficient. A new credential can consume a slot on the device. No credential is deleted automatically.

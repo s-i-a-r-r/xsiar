@@ -81,3 +81,44 @@ def test_export(tmp_path, monkeypatch):
     call("check new --original source --trust owner" + keys + pw)
     with pytest.raises(x.XsiarError):
         convert(BytesIO(ct[:-1]), BytesIO(), "aes-gcm", Path("credential"), None, b"test")
+
+
+def test_self_test_detects_unexpected_success(monkeypatch, capsys):
+    """A broken rejection check must stop the demo without displaying any keys."""
+    monkeypatch.setattr("xsiar.cli.core.decrypt", lambda *args, **kwargs: b"demo")
+    assert main(["demo"]) == 1
+    result = capsys.readouterr()
+    assert "passed" not in result.out and result.err.strip() == str(x.XsiarError())
+
+
+def test_desktop_factor_only_after_verification(tmp_path, monkeypatch):
+    """Only a trusted packet can trigger an extra desktop passphrase prompt."""
+    from xsiar.cli import interact
+
+    monkeypatch.chdir(tmp_path)
+    prompts = []
+
+    def respond(title):
+        """Supply test-only values to the local callback."""
+        prompts.append(title)
+        return "test only passphrase"
+
+    def run(cmd):
+        """Call the same prompt adapter as Qt, without a screen."""
+        interact(cmd.split(), respond, lambda message: None)
+
+    run("sign-keygen owner")
+    run("enroll-group team --member software --member software")
+    write(Path("sample"), b"sample")
+    run(
+        "seal sample packet --to team/holder-01 --to team/holder-02 --passphrase --i-understand-no-recovery"
+    )
+    prompts.clear()
+    args = " opened --trust owner --key team/holder-02 --key team/holder-01"
+    write(Path("broken"), Path("packet").read_bytes()[:-1])
+    with pytest.raises(x.XsiarError):
+        run("unseal broken" + args)
+    assert not prompts and not Path("opened").exists()
+    run("unseal packet" + args)
+    assert prompts.count("Extra file passphrase") == 1
+    assert Path("opened").read_bytes() == b"sample"

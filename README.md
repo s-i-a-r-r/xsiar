@@ -28,7 +28,9 @@ XSIAR encrypts files and database records locally using hybrid post-quantum key 
 
 ![XSIAR desktop showing a sample file, three public recipient bundles and a signing key](docs/images/desktop.png)
 
-1. **Set up keys.** Choose an empty private folder. Create a signer and three recipient keys. Each holder can choose a passphrase or a [compatible passkey](docs/PASSKEYS.md) and an [expiry date](docs/KEY_LIFECYCLE.md).
+**Try it without a device.** Choose **Run self-test** in the sidebar. XSIAR uses temporary keys and a sample message. It checks both ciphers, verifies all three keys work together and rejects incomplete key sets and damaged packets. No files are saved.
+
+1. **Set up keys.** Choose an empty private folder. Keep the three local passphrases or select 2 to 32 holders. Each holder can choose a passphrase or a [compatible passkey](docs/PASSKEYS.md) and an [expiry date](docs/KEY_LIFECYCLE.md).
 2. **Protect a file.** Choose a disposable file and review the suggested destination. Check the signer, every public bundle and the cipher before confirming.
 3. **Verify a file.** Confirm the signer’s public verification file through a trusted channel. Check both signatures, then compare the decrypted bytes with the original.
 4. **Open a file.** Supply every holder’s private-use file, repeat any original context and complete the unlock prompts. Choose a new destination.
@@ -71,6 +73,6 @@ Use [`xsiar.xcqe`](src/xsiar/xcqe.py) from the installed package to protect a da
 | Large files | Authenticated 64 KiB chunks with a checked final chunk |
 | Visible metadata | Padded size bucket, recipient count and key fingerprints |
 
-[Documentation](docs/README.md) · [Threat model](docs/THREAT_MODEL.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Feature checklist](docs/STATUS.md) · [Documentation](docs/README.md) · [Threat model](docs/THREAT_MODEL.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Maintained by [s-i-a-r-r](https://github.com/s-i-a-r-r) · [Apache License 2.0](LICENSE)

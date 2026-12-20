@@ -25,7 +25,7 @@ xsiar demo
 xsiar gui
 ```
 
-Choose **Set up keys** to create a signer and three recipients. Select **Protect a file** to save a new encrypted copy. **Verify a file** checks both signatures and can compare the restored bytes with the original. Use **Open a file** with all holder files and the trusted signer’s verification key.
+Choose **Run self-test** to exercise both ciphers without personal files. **Set up keys** creates a signer and 2 to 32 recipients. The desktop defaults to three local passphrases. You can choose a compatible passkey separately for each holder. Select **Protect a file** to save a new encrypted copy. **Verify a file** checks both signatures and can compare the restored bytes with the original. Use **Open a file** with all holder files and the trusted signer’s verification key.
 
 For an earlier installation, check `xsiar --version` before continuing. The [0.7.0 manual](https://github.com/s-i-a-r-r/xsiar/tree/v0.7.0) describes that release. Keep its reader and original files until you have [verified your migration](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/MIGRATION.md).
 

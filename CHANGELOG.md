@@ -6,6 +6,12 @@ XSIAR now uses the same product name in the desktop, documentation and build dow
 
 Breaking change. All 2 to 32 named recipients must participate. Signed packets use hybrid recipient keys, hybrid signatures, a commitment and optional size padding. The CLI supports signed recipient lifetimes, rotation, revocation snapshots, optional passphrase factors and passkey-derived identities. See [migration](docs/MIGRATION.md). Earlier release history remains under the [0.7.0 tag](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/CHANGELOG.md).
 
+### Desktop and passkeys
+
+- Start with three local passphrases and configure 2 to 32 independent holders. Set mixed unlock methods after restarting. Add keys from different folders.
+- Run a disposable self-test without hardware. Check an existing passkey and cancel browser verification. Verify signatures before the desktop asks for the optional file passphrase.
+- Show only relevant tools, verification fields and migration options. Configure character groups and clear a generated value when its settings change.
+
 ### Applications and provenance
 
 - Build the separate [XCQE library](docs/STANDALONE.md) from the shared Python sources. Test record and stream compatibility in both directions against the native implementation.

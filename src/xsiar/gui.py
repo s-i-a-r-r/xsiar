@@ -89,7 +89,7 @@ PAGES = (
     (
         "setup",
         "Set up keys",
-        "Create one signing pair and three recipients. Each recipient can use a different method.",
+        "Create one signing pair and 2 to 32 recipient keys. All chosen keys will be required.",
         "Create keys",
         "M14 12a6 6 0 1 0-3-3L2 18v4h5v-3h3v-3z M17 7h.1",
     ),
@@ -103,7 +103,7 @@ PAGES = (
     (
         "tools",
         "File tools",
-        "Calculate a digest, sign a file or check a detached signature.",
+        "Check a passkey, calculate a file digest or work with signatures.",
         "Run tool",
         "M3 6h18v14H3z M9 6V3h6v3 M3 11h18 M10 11v2h4v-2",
     ),
@@ -111,7 +111,7 @@ PAGES = (
 METHODS = (
     ("Browser passkey", "browser"),
     ("Device-bound passkey", "browser-bound"),
-    ("Passphrase", "software"),
+    ("Local passphrase", "software"),
     ("USB security key", "fido2"),
     ("Device-bound USB", "fido2-bound"),
 )
@@ -206,7 +206,9 @@ class Window(QMainWindow):
         self.setStyleSheet(STYLE)
         self.job: Job | None = None
         self.folder: Path | None = None
-        self.groupmethod = "browser"
+        self.rows: dict[str, QWidget] = {}
+        self.unlock_choices: list[QComboBox] = []
+        self.test_running = False
         self.methods: list[str] = []
         self.group_suite = "chacha"
         self.nav: list[QPushButton] = []
@@ -248,6 +250,10 @@ class Window(QMainWindow):
             nav.addWidget(button)
             self.nav.append(button)
         nav.addStretch()
+        self.test_button = QPushButton("Run self-test")
+        self.test_button.setToolTip("Test both ciphers with temporary keys and a sample message.")
+        self.test_button.clicked.connect(self.self_test)
+        nav.addWidget(self.test_button)
         nav.addWidget(label("   XSIAR  0.8.0", "version"))
         nav.addWidget(label("   Unaudited  •  Test data only", "version"))
         right = QVBoxLayout()
@@ -289,6 +295,18 @@ class Window(QMainWindow):
         box.addLayout(line)
         return line
 
+    def field_row(self, box: QVBoxLayout, title: str, key: str) -> QHBoxLayout:
+        """Group controls so unused fields are hidden. Validation stays in the CLI."""
+        wrap = QWidget()
+        self.rows[key] = wrap
+        box.addWidget(wrap)
+        line = QHBoxLayout(wrap)
+        line.setContentsMargins(0, 0, 0, 0)
+        name = label(title, "field")
+        name.setFixedWidth(127)
+        line.addWidget(name)
+        return line
+
     def path(
         self,
         box: QVBoxLayout,
@@ -299,7 +317,7 @@ class Window(QMainWindow):
         suffix: str = "",
     ) -> None:
         """Collect paths locally. Validation and no-clobber rules are enforced when run."""
-        line = self.row(box, title)
+        line = self.field_row(box, title, key)
         field = LocalFile() if mode in ("open", "save") else QLineEdit()
         field.setPlaceholderText(hint)
         self.inputs[key] = field
@@ -310,6 +328,19 @@ class Window(QMainWindow):
         line.addWidget(button)
         if mode == "many":
             field.setReadOnly(True)
+            button.setText("Select")
+            button.setToolTip("Replace the selection with files from one folder.")
+            add = QPushButton("Add")
+            add.setToolTip("Add keys from another folder.")
+            line.addWidget(add)
+
+            def append() -> None:
+                """Merge selections in order. The core also checks fingerprints."""
+                items, _ = QFileDialog.getOpenFileNames(self, title, "", f"XSIAR (*{suffix})")
+                if items:
+                    self.set_list(key, list(dict.fromkeys([*self.lists.get(key, []), *items])))
+
+            add.clicked.connect(append)
 
         def choose() -> None:
             """Use native selection without attempting to read protected content."""
@@ -337,6 +368,8 @@ class Window(QMainWindow):
         field.setText(f"{len(items)} selected   ·   " + ", ".join(Path(x).name for x in items))
         field.setCursorPosition(0)
         field.setToolTip("\n".join(items))
+        if key == "key" and "method" in self.choices:
+            self.refresh_methods()
 
     def choice(
         self, box: QVBoxLayout, key: str, title: str, values: tuple[tuple[str, str], ...]
@@ -345,7 +378,7 @@ class Window(QMainWindow):
         combo = QComboBox()
         for name, code in values:
             combo.addItem(name, code)
-        self.row(box, title).addWidget(combo, 1)
+        self.field_row(box, title, key).addWidget(combo, 1)
         self.choices[key] = combo
         return combo
 
@@ -371,6 +404,8 @@ class Window(QMainWindow):
             return
         for i, b in enumerate(self.nav):
             b.setChecked(i == index)
+        self.rows.clear()
+        self.unlock_choices.clear()
         self.inputs.clear()
         self.choices.clear()
         self.lists.clear()
@@ -405,19 +440,36 @@ class Window(QMainWindow):
             self.path(card, "folder", "Save keys in", "Choose an empty folder", "folder")
             self.suite(card)
             card.addWidget(
+                label("Keep the signing key private. Share the verification file with readers.")
+            )
+            card = self.card("2    Set protection for each recipient")
+            self.holder_count = QSpinBox()
+            self.holder_count.setRange(2, 32)
+            self.holder_count.setValue(3)
+            line = self.row(card, "Keys required")
+            line.addWidget(self.holder_count)
+            line.addWidget(
+                label("No device needed for local keys. Use a different passphrase for each."), 1
+            )
+            for i in range(32):
+                method = self.choice(card, f"method{i}", f"Holder {i + 1}", METHODS)
+                method.setCurrentIndex(method.findData("software"))
+                expiry = QComboBox()
+                for duration in DURATIONS:
+                    expiry.addItem("Never" if duration == "never" else duration, duration)
+                expiry.setAccessibleName(f"Holder {i + 1} expiry")
+                self.choices[f"expires{i}"] = expiry
+                row = self.rows[f"method{i}"].layout()
+                if row:
+                    row.addWidget(label("Expires"))
+                    row.addWidget(expiry)
+            self.holder_count.valueChanged.connect(self.show_holders)
+            self.show_holders(3)
+            card.addWidget(
                 label(
-                    "Creates an owner signing pair and a team folder. Use a separate password for each software key."
+                    "A browser passkey can use a compatible phone or computer. A USB key needs a connected authenticator."
                 )
             )
-            card = self.card("2    Choose how each holder unlocks their key")
-            for i in range(3):
-                self.choice(card, f"method{i}", f"Holder {i + 1}", METHODS)
-                self.choice(
-                    card,
-                    f"expires{i}",
-                    "Expires",
-                    tuple(("Never" if x == "never" else x, x) for x in DURATIONS),
-                )
             self.stack.addWidget(
                 label(
                     "Use separate devices or accounts for independent custody. Losing any required key permanently prevents access.",
@@ -439,6 +491,24 @@ class Window(QMainWindow):
             )
             self.path(card, "generated", "Result", "Generate to reveal a new value", "text")
             self.inputs["generated"].setReadOnly(True)
+            self.alphabet = QWidget()
+            groups = QHBoxLayout(self.alphabet)
+            groups.setContentsMargins(0, 0, 0, 0)
+            for code, text in (
+                ("lower", "Lowercase"),
+                ("upper", "Uppercase"),
+                ("digits", "Digits"),
+                ("symbols", "Symbols"),
+            ):
+                item = QCheckBox(text)
+                item.setChecked(True)
+                item.toggled.connect(self.inputs["generated"].clear)
+                self.flags[code] = item
+                groups.addWidget(item)
+            card.addWidget(self.alphabet)
+            self.alphabet.hide()
+            self.count.valueChanged.connect(self.inputs["generated"].clear)
+            self.choices["separator"].currentIndexChanged.connect(self.inputs["generated"].clear)
             clear = QPushButton("Clear result")
             clear.clicked.connect(self.inputs["generated"].clear)
             card.addWidget(clear)
@@ -455,6 +525,7 @@ class Window(QMainWindow):
                 "Operation",
                 (
                     ("SHA-256 digest", "hash"),
+                    ("Check an existing passkey", "passkey-check"),
                     ("Sign a file", "sign"),
                     ("Verify a detached signature", "verify-signature"),
                 ),
@@ -466,6 +537,17 @@ class Window(QMainWindow):
             self.path(
                 card, "trust", "Trusted signer", "Required for verification", "open", ".xverify"
             )
+            self.path(
+                card, "descriptor", "Passkey file", "Select the passkey’s .xsk file", "open", ".xsk"
+            )
+            self.choice(
+                card,
+                "provider",
+                "Use",
+                (("Browser passkey", "browser"), ("USB security key", "fido2")),
+            )
+            self.choices["tool"].currentIndexChanged.connect(self.tool_fields)
+            self.tool_fields()
         self.stack.addStretch()
         self.viewport_area.setWidget(body)
         self.viewport_area.verticalScrollBar().setValue(0)
@@ -502,13 +584,22 @@ class Window(QMainWindow):
                     for k in migration.FORMATS
                 ),
             )
-            self.path(card, "identity", "Source key", "Only for encrypted source formats")
-            self.flag(card, "old", "Prompt for the original file or key password")
-            card.addWidget(
-                label(
-                    "For an SSH key, RSA key, certificate or token export, use exact bytes. This does not change your account."
-                )
+            self.path(
+                card, "digest", "Trusted digest", "Optional file containing a SHA-256 hex digest"
             )
+            self.path(card, "identity", "Source key", "Original key file for this format")
+            self.path(
+                card,
+                "source_context",
+                "Original context",
+                "Associated text used by the original application",
+                "text",
+            )
+            self.flag(card, "old", "Prompt for the original file or key password")
+            self.migration_help = label("")
+            card.addWidget(self.migration_help)
+            self.choices["migration"].currentIndexChanged.connect(self.source_fields)
+            self.source_fields()
         card = self.card("2    Choose your keys")
         if self.mode in ("seal", "migrate-file"):
             self.path(card, "sign", "Signing key", "Private signing key (.xsign)", "open", ".xsign")
@@ -545,25 +636,137 @@ class Window(QMainWindow):
             self.choice(
                 card,
                 "method",
-                "Passkeys",
+                "Unlock with",
                 (
-                    ("Browser", "browser"),
+                    ("Passphrases or browser passkeys", "browser"),
                     ("USB security key", "fido2"),
-                    ("Current setup order", "group"),
+                    ("Choose separately for each key", "group"),
                 ),
             )
+            self.unlock_box = QWidget()
+            self.unlock_layout = QVBoxLayout(self.unlock_box)
+            self.unlock_layout.setContentsMargins(0, 0, 0, 0)
+            card.addWidget(self.unlock_box)
+            self.choices["method"].currentIndexChanged.connect(self.refresh_methods)
+            self.refresh_methods()
+        parent = card.parentWidget()
+        if parent is None:
+            raise RuntimeError("Missing key controls")
+        self.key_card = parent
         self.path(card, "context", "Context", "Optional text to supply again when opening", "text")
-        self.flag(card, "factor", "Require an additional file passphrase")
+        if self.mode == "verify":
+            self.choices["verify"].currentIndexChanged.connect(self.verify_fields)
+            self.verify_fields()
         if self.mode in ("seal", "migrate-file"):
+            self.flag(card, "factor", "Require an additional file passphrase")
             self.stack.addWidget(
                 label(
                     "No recovery. Losing one key or the extra passphrase permanently locks the file.",
                     "danger",
                 )
             )
-        create = QPushButton("Set up three new keys")
+        create = QPushButton("Set up new keys")
         create.clicked.connect(lambda: self.show_page(4))
         self.stack.addWidget(create)
+
+    def show_holders(self, count: int) -> None:
+        """Show exactly the requested rows. Does not alter existing credentials."""
+        for i in range(32):
+            self.rows[f"method{i}"].setVisible(i < count)
+
+    def source_fields(self) -> None:
+        """Explain source-specific imports. Never infer a secret format."""
+        kind = self.choices["migration"].currentData()
+        self.rows["identity"].setVisible(kind != "export")
+        self.flags["old"].setVisible(kind in ("xsa", "xsb", "rsa-oaep-sha256"))
+        self.rows["source_context"].setVisible(kind not in ("export", "fernet", "rsa-oaep-sha256"))
+        self.migration_help.setText(
+            {
+                "export": "For an SSH or RSA key, certificate or token, select its exported file. The verified copy preserves every byte. Account access stays unchanged.",
+                "xsa": "Use the original Armour password or the matching X-Wing identity and its password.",
+                "xsb": "Use the original 32-byte key, password or legacy ML-KEM identity with its password.",
+                "fernet": "Choose the original 44-byte Fernet key file without a trailing newline.",
+                "rsa-oaep-sha256": "Choose a PEM or OpenSSH private key. The source must be a single RSA-OAEP SHA-256 ciphertext.",
+            }.get(
+                kind,
+                "Choose the raw original symmetric key. Input must contain the 12-byte nonce, ciphertext and 16-byte authentication tag.",
+            )
+        )
+
+    def verify_fields(self) -> None:
+        """Require private keys only for a comparison. Metadata alone proves no origin."""
+        mode = self.choices["verify"].currentData()
+        self.rows["original"].setVisible(mode == "check")
+        self.rows["key"].setVisible(mode == "check")
+        self.rows["method"].setVisible(mode == "check")
+        self.key_card.setVisible(mode != "inspect")
+        self.unlock_box.setVisible(
+            mode == "check" and self.choices["method"].currentData() == "group"
+        )
+        self.status.setText(
+            {
+                "inspect": "Metadata is unverified. No keys are required.",
+                "verify": "Choose the packet and trusted signer. No recipient keys are required.",
+                "check": "Choose the packet, original file, signer and every private-use key.",
+            }[mode]
+        )
+
+    def tool_fields(self) -> None:
+        """Show only the inputs read by the selected tool. Never cache a PIN."""
+        cmd = self.choices["tool"].currentData()
+        fields = {
+            "hash": {"src"},
+            "sign": {"src", "sign", "out"},
+            "verify-signature": {"src", "signature", "trust"},
+            "passkey-check": {"descriptor", "provider"},
+        }
+        for name, row in self.rows.items():
+            if name != "tool":
+                row.setVisible(name in fields[cmd])
+        self.status.setText(
+            "This checks an existing passkey. It does not create a credential."
+            if cmd == "passkey-check"
+            else "Ready"
+        )
+
+    def refresh_methods(self) -> None:
+        """Associate unlock methods with explicit local paths. Never inspect secrets here."""
+        while self.unlock_layout.count():
+            item = self.unlock_layout.takeAt(0)
+            if item is None:
+                break
+            child = item.widget()
+            if child:
+                child.hide()
+                child.deleteLater()
+        self.unlock_choices.clear()
+        active = self.choices["method"].currentData() == "group"
+        self.unlock_box.setVisible(active)
+        if not active:
+            return
+        paths = self.lists.get("key", [])
+        if not paths:
+            self.unlock_layout.addWidget(label("Choose the holder files to set each method."))
+        for i, path in enumerate(paths):
+            row = QWidget()
+            line = QHBoxLayout(row)
+            line.setContentsMargins(0, 0, 0, 0)
+            name = label(f"{i + 1}   {Path(path).name}")
+            name.setToolTip(path)
+            line.addWidget(name, 1)
+            picker = QComboBox()
+            for text, code in METHODS:
+                picker.addItem(text, code)
+            picker.setAccessibleName(f"Method for file {i + 1}")
+            selected = "software"
+            if self.folder:
+                for j, method in enumerate(self.methods, 1):
+                    if Path(path) == self.folder / "team" / f"holder-{j:02d}.xsk":
+                        selected = method
+            picker.setCurrentIndex(picker.findData(selected))
+            line.addWidget(picker, 1)
+            self.unlock_choices.append(picker)
+            self.unlock_layout.addWidget(row)
 
     def fill_group(self) -> None:
         """Reuse only a set explicitly created in this session. Does not cache passwords."""
@@ -575,17 +778,24 @@ class Window(QMainWindow):
         for name, ext in (("to", "xpk"), ("key", "xsk")):
             if name in self.inputs:
                 self.set_list(
-                    name, [str(self.folder / "team" / f"holder-{i:02d}.{ext}") for i in (1, 2, 3)]
+                    name,
+                    [
+                        str(self.folder / "team" / f"holder-{i:02d}.{ext}")
+                        for i in range(1, len(self.methods) + 1)
+                    ],
                 )
         if "method" in self.choices:
             self.choices["method"].setCurrentIndex(2)
+            if self.mode == "verify":
+                self.verify_fields()
 
     @Slot(int)
     def password_format(self, index: int) -> None:
         """Match the generator bounds. No password is created on change."""
         self.count.setRange(15, 1024) if index else self.count.setRange(8, 64)
         self.count.setValue(48 if index else 16)
-        self.choices["separator"].setEnabled(index == 0)
+        self.rows["separator"].setVisible(index == 0)
+        self.alphabet.setVisible(index != 0)
         self.inputs["generated"].clear()
 
     @Slot(str)
@@ -622,11 +832,13 @@ class Window(QMainWindow):
                 raise ValueError("Select a new, empty private folder.")
             owner = str(base / "owner")
             group = ["enroll-group", str(base / "team"), "--sign", owner, "--suite", val("suite")]
-            for i in range(3):
+            for i in range(self.holder_count.value()):
                 group.extend(["--member", val(f"method{i}") + "@" + val(f"expires{i}")])
             return [["sign-keygen", owner], group]
         if self.mode == "tools":
             cmd = val("tool")
+            if cmd == "passkey-check":
+                return [[cmd, path("descriptor"), "--method", val("provider")]]
             args = [cmd, path("src")]
             if cmd == "sign":
                 args.extend([path("out"), "--sign", path("sign")])
@@ -652,9 +864,16 @@ class Window(QMainWindow):
                 args.extend(["--revocations", path("revocations")])
             if cmd == "migrate-file":
                 args.extend(["--from", val("migration")])
-                if self.inputs["identity"].text():
+                if self.inputs["digest"].text():
+                    args.extend(["--digest-file", path("digest")])
+                if (
+                    not self.rows["source_context"].isHidden()
+                    and self.inputs["source_context"].text()
+                ):
+                    args.append("--source-context=" + self.inputs["source_context"].text())
+                if val("migration") != "export" and self.inputs["identity"].text():
                     args.extend(["--old-identity", path("identity")])
-                if self.flags["old"].isChecked():
+                if not self.flags["old"].isHidden() and self.flags["old"].isChecked():
                     args.append("--old-password")
         else:
             args.extend(["--trust", path("trust")])
@@ -665,17 +884,17 @@ class Window(QMainWindow):
             if needed:
                 items = self.lists.get(opt, [])
                 if not 2 <= len(items) <= 32:
-                    raise ValueError("Select 2 to 32 files together in the key picker.")
+                    raise ValueError("Select 2 to 32 keys. Use Add for keys from another folder.")
                 for item in items:
                     args.extend(["--" + opt, item])
         if cmd in ("unseal", "migrate-file", "check"):
             if val("method") == "group":
-                require(len(self.methods) == len(self.lists["key"]))
-                for method in self.methods:
-                    args.extend(["--key-method", method])
+                require(len(self.unlock_choices) == len(self.lists["key"]))
+                for picker in self.unlock_choices:
+                    args.extend(["--key-method", str(picker.currentData())])
             else:
                 args.extend(["--method", val("method")])
-        if cmd != "verify" and self.flags["factor"].isChecked():
+        if cmd in ("seal", "migrate-file") and self.flags["factor"].isChecked():
             args.append("--passphrase")
         args.append("--context=" + self.inputs["context"].text())
         return [args]
@@ -688,10 +907,14 @@ class Window(QMainWindow):
         if self.mode == "password":
             words = self.choices["kind"].currentIndex() == 0
             n = self.count.value()
+            groups = [k for k, item in self.flags.items() if item.isChecked()]
+            if not words and not set(groups) - {"digits"}:
+                self.status.setText("Include letters or symbols. Digits alone are too predictable.")
+                return
             value = (
                 generator.generate(words=n, separator=str(self.choices["separator"].currentData()))
                 if words
-                else generator.generate(n)
+                else generator.generate(n, groups=groups)
             )
             self.inputs["generated"].setText(value)
             self.inputs["generated"].setCursorPosition(0)
@@ -716,6 +939,17 @@ class Window(QMainWindow):
                 != QMessageBox.StandardButton.Ok
             ):
                 return
+        self.launch(commands)
+
+    @Slot()
+    def self_test(self) -> None:
+        """Use only temporary test keys. Does not contact or simulate an authenticator."""
+        if self.job is None:
+            self.test_running = True
+            self.launch([["demo"]])
+
+    def launch(self, commands: list[list[str]]) -> None:
+        """Run a local command on the worker. No secret values in arguments."""
         self.status.setText("Working locally…")
         self.busy(True)
         job = Job(commands)
@@ -728,7 +962,7 @@ class Window(QMainWindow):
 
     def busy(self, value: bool) -> None:
         """Prevent repeated operations. Does not stop the running worker."""
-        for b in [self.viewport_area, self.go, *self.nav]:
+        for b in [self.viewport_area, self.go, self.test_button, *self.nav]:
             b.setEnabled(not value)
 
     @Slot(str)
@@ -741,12 +975,27 @@ class Window(QMainWindow):
     @Slot(bool)
     def done(self, ok: bool) -> None:
         """Show operation-level results only. Does not identify a failing holder."""
-        if not ok:
+        if self.test_running:
+            self.test_running = False
+            if not ok:
+                self.status.setText("Self-test failed. Stop and check your installation.")
+        elif not ok and self.mode == "setup":
+            self.status.setText(
+                "Setup incomplete. Keep any existing files separate. Retry in an empty folder with compatible methods."
+            )
+        elif self.mode == "tools" and self.choices["tool"].currentData() == "passkey-check":
+            self.status.setText(
+                "Passkey matches." if ok else "Passkey check did not complete or did not match."
+            )
+        elif not ok:
             self.status.setText("Operation failed. Check the inputs, credentials and destination.")
         elif self.mode == "setup":
             self.folder = Path(self.inputs["folder"].text()).absolute()
             self.group_suite = str(self.choices["suite"].currentData())
-            self.methods = [str(self.choices[f"method{i}"].currentData()) for i in range(3)]
+            self.methods = [
+                str(self.choices[f"method{i}"].currentData())
+                for i in range(self.holder_count.value())
+            ]
             self.status.setText("Keys created. Select Protect a file to use this set.")
         elif self.mode in ("seal", "unseal"):
             self.status.setText("Saved a new copy. Your original is unchanged.")
