@@ -21,3 +21,32 @@ jobs:
           sudo install -d -m 0755 /run/sshd
       - name: Exercise XSIAR and three disposable loopback relays
         run: /tmp/mogra-venv/bin/python -m unittest discover -v -s services/mogra/tests
+      - name: Obtain the pinned Tor integration test harness
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: torproject/chutney
+          ref: 62b54a55215c94eb14adc22c5acd17b2ada04b76
+          path: chutney
+          persist-credentials: false
+      - name: Reach a v3 onion site on a private Tor network
+        env:
+          CHUTNEY_TOR_SANDBOX: "0"
+          CHUTNEY_START_TIME: "90"
+        run: |
+          mkdir -p "$RUNNER_TEMP/tor-bin"
+          (cd "$RUNNER_TEMP/tor-bin" && sudo apt-get update -qq && apt-get download tor && dpkg-deb -x tor_*.deb extracted)
+          export PATH="$RUNNER_TEMP/tor-bin/extracted/usr/bin:$PATH"
+          export CHUTNEY_PATH="$GITHUB_WORKSPACE/chutney"
+          cd "$CHUTNEY_PATH"
+          network=networks/hs-v3-min
+          trap './chutney stop "$network"' EXIT
+          ./chutney configure "$network"
+          for phase in 1 2; do
+            export CHUTNEY_LAUNCH_PHASE="$phase"
+            ./chutney start "$network"
+            ./chutney wait_for_bootstrap "$network"
+          done
+          export MOGRA_TEST_ONION="$(cat net/nodes/*h/hidden_service/hostname)"
+          export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" {print $2}' net/nodes/*c/torrc | tail -1)"
+          test -n "$MOGRA_TEST_ONION" && test -n "$MOGRA_TEST_TOR_PORT"
+          /tmp/mogra-venv/bin/python -m unittest discover -v -s "$GITHUB_WORKSPACE/services/mogra/tests"

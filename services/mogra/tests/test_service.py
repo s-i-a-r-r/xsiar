@@ -94,8 +94,8 @@ class LocalCircuit(unittest.TestCase):
             def xsiar(*args):
                 return ok(PYTHON, "-m", "xsiar", *args)
 
-            def server(handler):
-                srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+            def server(handler, port=0):
+                srv = socketserver.ThreadingTCPServer(("127.0.0.1", port), handler)
                 srv.daemon_threads = True
                 t = threading.Thread(target=srv.serve_forever, daemon=True)
                 t.start()
@@ -124,6 +124,11 @@ class LocalCircuit(unittest.TestCase):
             tor = server(TorBoundary)
             ips = ["127.0.0.2", "127.0.0.3", "127.0.0.4"]
             ports = [free_port(ip) for ip in ips]
+            live_hs = os.environ.get("MOGRA_TEST_ONION")
+            live_tor_port = int(os.environ.get("MOGRA_TEST_TOR_PORT", "9006"))
+            if live_hs:
+                onion(live_hs)
+                server(Origin, 4747)  # Chutney's v3 service maps 5858 to this origin.
             nodes = []
             daemons = []
             for i, ip in enumerate(ips):
@@ -136,6 +141,8 @@ class LocalCircuit(unittest.TestCase):
                 ok("ssh-add", str(login))
                 permitted = (f"{ips[i+1]}:{ports[i+1]}" if i < 2 else
                              f'localhost:{origin.server_address[1]} 127.0.0.1:{tor.server_address[1]}')
+                if i == 2 and live_hs:
+                    permitted += f" 127.0.0.1:{live_tor_port}"
                 config = d / f"sshd-{i}.conf"
                 config.write_text(f"""ListenAddress {ip}
 Port {ports[i]}
@@ -216,8 +223,23 @@ MaxSessions 0
             ok(*mogra("stop"))
             self.assertNotEqual(call(*mogra("status")).returncode, 0)
             self.assertNotEqual(get(public).returncode, 0)
+            if live_hs:
+                profile["tor_port"] = live_tor_port
+                profile["sites"] = {"native.xsmog": live_hs}
+                seal()
             ok(*start)
             self.assertEqual(get(public).stdout, "web-ok!")
+            if live_hs:
+                deadline = time.monotonic() + 65
+                while True:
+                    response = get(f"http://{live_hs}:5858/")
+                    if response.stdout == "web-ok!" or time.monotonic() >= deadline:
+                        break
+                    time.sleep(1)
+                self.assertEqual(response.stdout, "web-ok!", response.stderr)
+                alias = get("http://native.xsmog:5858/")
+                self.assertEqual(alias.stdout, "web-ok!", alias.stderr)
+                print("Fetched origin over real Tor by v3 hostname and signed .xsmog alias.")
             # Drop this session's SSH transport while the SOCKS listener is active.
             prefix = f"/tmp/mogra-{os.getuid()}/{room}/".encode()
             transports = []

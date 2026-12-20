@@ -76,6 +76,6 @@ OpenSSH provides the three nested transport encryption layers for application by
 
 ### Verify locally
 
-Run `python -m unittest discover -v -s services/mogra/tests` after installation on Linux with OpenSSH client/server, ssh-agent, curl and a usable local SSH account. The integration test creates temporary XSIAR and SSH keys, three separate sshd processes, a local HTTP origin and a SOCKS test endpoint in place of Tor. It tests the transport, naming and failure paths offline. A live Tor rendezvous and independently operated public relays require separate deployment tests.
+Run `python -m unittest discover -v -s services/mogra/tests` after installation on Linux with OpenSSH client/server, ssh-agent, curl and a usable local SSH account. The integration test creates temporary XSIAR and SSH keys, three separate sshd processes, a local HTTP origin and a SOCKS test endpoint in place of Tor. It tests the transport, naming and failure paths offline. The CI job also builds a private Tor network with Chutney, starts a v3 onion service and requests the origin by its onion hostname and a signed .xsmog alias. This exercises the real introduction and rendezvous protocol. Public relay deployments require separate validation.
 
 [OpenSSH configuration](https://man.openbsd.org/ssh_config) · [Tor onion address encoding](https://spec.torproject.org/rend-spec/encoding-onion-addresses.html) · [curl proxy options](https://curl.se/docs/manpage.html)
