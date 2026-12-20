@@ -37,6 +37,12 @@ jobs:
       - run: python -m pip check
       - run: python tools/policy_check.py
       - run: python tools/differential.py
+      - name: Check XCQE records and streams against native XSIAR
+        shell: bash
+        run: |
+          python tools/build_xcqe.py
+          python -m pip install --no-index --no-deps dist/xcqe/*.whl
+          python tools/check_xcqe.py --native
       - run: python -m coverage run -m pytest -q
       - run: python -m coverage report --include="*/core.py,*/api.py,*/format.py,*/kem.py,*/kdf.py,*/keys.py,*/sign.py,*/stream.py,*/aead.py,*/contributions.py,*/suites.py" --fail-under=95
       - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'

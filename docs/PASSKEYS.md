@@ -17,6 +17,10 @@ Let B be the [fixed domain prefix](FORMAT.md#authenticated-bytes). The PRF salt 
 
 ## Physical acceptance procedure
 
+On a trusted local workstation with an interactive terminal, install the main wheel and the pinned fido2 dependency. Connect a single disposable test key. Run `python tools/passkey_device.py` for USB, or `python tools/passkey_device.py --transport nfc` with PC/SC installed. The tool requests confirmation before creating a localhost credential. It requires user verification twice, refuses backup eligibility and opens a disposable packet with the freshly derived key and two temporary software keys. It also checks that the software keys alone are insufficient. A new credential can consume a slot on the device. No credential is deleted automatically.
+
+Use an attended session. Never enter a PIN into an Actions log or share remote control of the device. A passing local result covers one authenticator and transport only. Simulated provider tests exercise the harness separately.
+
 On each OS record the OS, browser, provider, firmware, transport and success or failure only. Never record the URL, identifiers, key material or PIN. Create a disposable device-bound identity, verify it after restarting, and open a disposable packet with every other required key. Check cancellation, wrong device and an unavailable PRF produce no output. Repeat on a separate synced test account and verify that device-bound-only refuses a backup-eligible credential. Never reset a working credential to test loss.
 
 For a three-key setup see [Three keys in one session](KEY_MANAGEMENT.md#three-keys-in-one-session). Each registration uses a fresh key ID. Choose separate authenticators or accounts if you need independent custody. Device-bound policy is checked at enrollment and every derivation. A lost device-bound credential permanently prevents opening all packets that require it.

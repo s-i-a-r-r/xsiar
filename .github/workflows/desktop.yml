@@ -64,3 +64,59 @@ jobs:
           path: dist/XSIAR-${{ matrix.archive }}.*
           if-no-files-found: error
           retention-days: 14
+
+  provenance:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 's-i-a-r-r/xsiar'
+    needs: desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: 'XSIAR-*'
+          path: built
+          merge-multiple: true
+      - name: Check archive digests and copy launcher bytes without executing them
+        working-directory: built
+        run: |
+          set -euo pipefail
+          for sums in ./*.sha256; do tr -d "\r" < "$sums" | sha256sum -c --strict -; done
+          mkdir ../launchers
+          unzip -p XSIAR-Windows-x64.zip XSIAR/XSIAR.exe > ../launchers/XSIAR.exe
+          for cpu in Intel Apple-Silicon; do
+            unzip -p "XSIAR-macOS-$cpu.zip" XSIAR.app/Contents/MacOS/XSIAR > "../launchers/XSIAR-macOS-$cpu"
+          done
+          tar -xOzf XSIAR-Linux-x64.tar.gz XSIAR/XSIAR > ../launchers/XSIAR-Linux-x64
+          for file in ../launchers/*; do test -s "$file"; done
+          test "$(find . -type f | wc -l)" -eq 8
+      - name: Sign build provenance with Sigstore
+        id: sign
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # 4.2.2
+        with:
+          create-storage-record: false
+          subject-path: |
+            built/*
+            launchers/*
+      - name: Verify signed digests against this repository and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.sign.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cp "$BUNDLE" desktop.sigstore.json
+          for file in built/* launchers/*; do
+            gh attestation verify "$file" --bundle "$BUNDLE" --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA"
+          done
+          sha256sum built/* launchers/* > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: desktop-provenance
+          path: |
+            desktop.sigstore.json
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

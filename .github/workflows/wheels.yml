@@ -10,6 +10,9 @@ on:
       - 'src/**'
       - 'tools/differential.py'
       - 'tools/distribution.py'
+      - 'tools/build_xcqe.py'
+      - 'tools/check_xcqe.py'
+      - 'docs/STANDALONE.md'
       - 'PYPI.md'
       - 'Cargo.*'
   pull_request:
@@ -56,5 +59,81 @@ jobs:
         with:
           name: wheel-${{ matrix.target }}
           path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 14
+
+  xcqe:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install and exercise XCQE without XSIAR or Cargo builds
+        run: |
+          python -m pip install -r requirements.lock
+          python tools/build_xcqe.py
+          python -m pip install --no-index --no-deps dist/xcqe/*.whl
+          python -m pip check
+          python tools/check_xcqe.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: XCQE
+          path: dist/xcqe/*
+          if-no-files-found: error
+          retention-days: 14
+
+  provenance:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 's-i-a-r-r/xsiar'
+    needs: [wheel, xcqe]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: 'wheel-*'
+          path: built
+          merge-multiple: true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: XCQE
+          path: built
+      - name: Require all five native wheels and both standalone packages
+        run: |
+          test "$(find built -name 'xsiar-*.whl' | wc -l)" -eq 5
+          test "$(find built -name 'xsiar_xcqe-*.whl' | wc -l)" -eq 1
+          test "$(find built -name 'xsiar_xcqe-*.tar.gz' | wc -l)" -eq 1
+      - name: Sign build provenance with Sigstore
+        id: sign
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # 4.2.2
+        with:
+          create-storage-record: false
+          subject-path: |
+            built/*
+      - name: Verify signed digests against this repository and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.sign.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cp "$BUNDLE" packages.sigstore.json
+          for file in built/*; do
+            gh attestation verify "$file" --bundle "$BUNDLE" --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA"
+          done
+          sha256sum built/* > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: packages-provenance
+          path: |
+            packages.sigstore.json
+            SHA256SUMS
           if-no-files-found: error
           retention-days: 14

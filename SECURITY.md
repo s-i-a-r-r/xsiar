@@ -4,7 +4,7 @@ The XSIAR build on main has no independent security audit. Test with disposable 
 
 | Version | Status |
 | --- | --- |
-| main | 0.8.0 source. Independent review and publication pending. |
+| main | 0.8.0 source. Publication pending. No independent audit. |
 | 0.7.0 | Separate existing release with different access rules |
 | Earlier formats | Selected migration fixtures only |
 

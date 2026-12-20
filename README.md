@@ -17,7 +17,7 @@
 
 XSIAR encrypts files and database records locally using hybrid post-quantum key exchange. Choose **2 to 32 recipient keys**. Every selected key is required to open the protected copy. The sender signs the packet. Readers verify it with a trusted public key. The signing key cannot replace a recipient.
 
-**[Download main ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip)** · **[Desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain)** · **[Start here](START-HERE.md)** · **[Command cookbook](docs/COOKBOOK.md)** · **[XCQE module](src/xsiar/xcqe.py)**
+**[Download main ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip)** · **[Desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain)** · **[Start here](START-HERE.md)** · **[Command cookbook](docs/COOKBOOK.md)** · **[XCQE library](docs/STANDALONE.md)** · **[Verify downloads](docs/RELEASE.md#signed-build-provenance)**
 
 > [!IMPORTANT]
 > **No recovery.** Losing any required key, its unlocking credential or an extra file passphrase permanently prevents access. Keep each key under separate control and test the entire workflow with disposable data.

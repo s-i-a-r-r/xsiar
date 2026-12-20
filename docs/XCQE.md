@@ -1,6 +1,8 @@
 # XCQE application integration
 
-The public adapter is [xsiar.xcqe](../src/xsiar/xcqe.py). Install the XSIAR package on each application host. The module needs the matching compiled extension and cryptography package. Copying a Python file alone will not install those dependencies. Importing it starts no UI, server or key generation.
+For a separately installable Python library, see [standalone XCQE](STANDALONE.md). Both implementations share a wire format. The desktop always uses the native backend.
+
+The native adapter is [xsiar.xcqe](../src/xsiar/xcqe.py). Install the XSIAR package on each application host. The module needs the matching compiled extension and cryptography package. Copying a Python file alone will not install those dependencies. Importing it starts no UI, server or key generation.
 
 ## Python and SQL
 

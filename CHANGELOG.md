@@ -6,6 +6,12 @@ XSIAR now uses the same product name in the desktop, documentation and build dow
 
 Breaking change. All 2 to 32 named recipients must participate. Signed packets use hybrid recipient keys, hybrid signatures, a commitment and optional size padding. The CLI supports signed recipient lifetimes, rotation, revocation snapshots, optional passphrase factors and passkey-derived identities. See [migration](docs/MIGRATION.md). Earlier release history remains under the [0.7.0 tag](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/CHANGELOG.md).
 
+### Applications and provenance
+
+- Build the separate [XCQE library](docs/STANDALONE.md) from the shared Python sources. Test record and stream compatibility in both directions against the native implementation.
+- Add a local [USB and NFC acceptance test](docs/PASSKEYS.md#physical-acceptance-procedure) and simulated rejection tests.
+- Pin actions/attest 4.2.2 to sign main build provenance without long-lived credentials. Verify the signed outputs against the originating commit. Platform signatures remain separate.
+
 ### Desktop, migration and integrations
 
 The desktop now uses the same operations as the CLI. Added a signed-record XCQE writer and reader, local bridge, SQL and Node examples, signed packet vault, comparison, digest, detached signatures and selected historical importers. Replaced the network bootstrap launcher with packaged per-platform evaluation builds. The gui and ssh extras pin the tested Qt and bcrypt packages. Desktop builds pin PyInstaller and its supporting packages in desktop.lock. The [migration guide](docs/MIGRATION.md) lists changed commands and limits.

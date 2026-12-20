@@ -14,6 +14,10 @@ Use disposable data while the release review is open. No independent audit, hard
 
 [Live checks](https://github.com/s-i-a-r-r/xsiar/actions) · [Test fixtures](../tests/vectors/README.md) · [Review notes](SELF_REVIEW.md) · [Disclosure](../SECURITY.md)
 
+## Standalone XCQE and desktop checks
+
+The separate Python library passed both signed fixtures and exchanged records and multichunk streams in both directions with native XSIAR using both ciphers. It shares the application code and relies on cryptography. It does not change the native dependency register. A local 0.8.0 stream check sealed and reopened 1,610,678,271 disposable bytes with three keys in reverse order and verified the SHA-256 digest. A simulated test of the USB/NFC harness has no bearing on physical support. See [how to verify build provenance](RELEASE.md#signed-build-provenance).
+
 ## Internal release review, 20 December 2026
 
 The dependency register continues to block production. The Rust advisory scan also reported [RUSTSEC-2026-0173](https://rustsec.org/advisories/RUSTSEC-2026-0173) for the unmaintained proc-macro-error2 2.0.1. The all-target dependency tree reaches it through hax-lib-macros. It did not appear in the active Linux target tree. Track the upstream dependency and repeat the review on each supported target. This is a maintenance warning. It does not establish a vulnerability in XSIAR.
