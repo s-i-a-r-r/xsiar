@@ -1,5 +1,7 @@
 # Start with XSIAR
 
+[Watch the installation guide](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-05-Install-and-run-your-first-test.mp4) · [23 subtitled videos and transcripts](docs/videos/README.md)
+
 [Compare editions](README.md#choose-your-edition) · [Install the Python edition](#python-edition) · [Try Rust](#rust-edition) · [Identify your installation](#check-your-edition)
 
 **Moving from 0.7.0?** Keep your [original installation](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md), keys and files. Follow the [migration guide](docs/MIGRATION.md) in a separate environment. Both 0.8.1 editions require every selected recipient.

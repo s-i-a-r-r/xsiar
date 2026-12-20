@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:06,000
+On Windows, create and activate a fresh environment with Python 3.11 or later.
+
+2
+00:00:06,000 --> 00:00:12,000
+On macOS or Linux, use these commands instead. Keep any 0.7 installation separate.
+
+3
+00:00:12,000 --> 00:00:18,000
+Install the GUI, terminal and library together. For the terminal alone, omit [gui].
+
+4
+00:00:18,000 --> 00:00:25,000
+Check the version and platform. The memory test clears a disposable buffer. Other copies may remain.
+
+5
+00:00:25,000 --> 00:00:31,000
+Run the demo with temporary keys. After the self-test passes, launch the desktop.
+
+6
+00:00:31,000 --> 00:00:37,000
+Click Run self-test to repeat the check in the app. Then follow guide 01 to set up your keys.
+

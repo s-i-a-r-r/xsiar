@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:07,000
+On macOS or Linux, use a fresh environment in the 0.8.1 source tree. Install Rustup and build tools first.
+
+2
+00:00:07,000 --> 00:00:15,000
+The source build includes the Rust core. Native builds are for evaluation. Review the outstanding checks before use.
+
+3
+00:00:15,000 --> 00:00:23,000
+Check which implementation loaded. This identifies the backend only. Verify downloaded build provenance separately.
+
+4
+00:00:23,000 --> 00:00:29,000
+Run the self-test before opening the desktop. Use disposable keys while evaluating this build.
+
+5
+00:00:29,000 --> 00:00:36,000
+From the repository root, point the Rust utility at a sample packet. The recipient count alone is unverified.
+
+6
+00:00:36,000 --> 00:00:43,000
+Use the trusted verification file. For a bound packet, add --context-file with the exact original bytes.
+

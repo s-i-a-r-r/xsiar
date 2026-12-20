@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:06,000
+In Set up keys, choose Browser passkey. Use a provider that supports WebAuthn PRF.
+
+2
+00:00:06,000 --> 00:00:13,000
+Device-bound passkey rejects credentials eligible for backup. Losing the only device can lock your files.
+
+3
+00:00:13,000 --> 00:00:19,000
+For USB, install the fido2 extra first. Choose each method and expiry, then select Create keys.
+
+4
+00:00:19,000 --> 00:00:26,000
+For three browser passkeys in the terminal, create owner first in guide 10. Approve each local prompt privately.
+
+5
+00:00:26,000 --> 00:00:32,000
+Open File tools and select Check an existing passkey. Pick the matching .xsk descriptor.
+
+6
+00:00:32,000 --> 00:00:39,000
+Select the original browser or USB method. Click Run tool and approve on the device. Test each holder.
+
+7
+00:00:39,000 --> 00:00:46,000
+In Open a file, select all .xsk files. Choose separately for each key and match each row to its device.
+

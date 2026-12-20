@@ -1,0 +1,47 @@
+#EXTM3U
+#EXTINF:37,XSIAR 05 - Install and run your first test
+XSIAR-05-Install-and-run-your-first-test.mp4
+#EXTINF:31,XSIAR 01 - Set up three keys
+XSIAR-01-Set-up-keys.mp4
+#EXTINF:38,XSIAR 02 - Protect a file
+XSIAR-02-Protect-a-file.mp4
+#EXTINF:41,XSIAR 03 - Verify and open
+XSIAR-03-Verify-and-open.mp4
+#EXTINF:33,XSIAR 04 - Migrate an export
+XSIAR-04-Migrate-an-export.mp4
+#EXTINF:36,XSIAR 06 - Generate a private passphrase
+XSIAR-06-Generate-a-private-passphrase.mp4
+#EXTINF:46,XSIAR 07 - Enroll and check passkeys
+XSIAR-07-Enroll-and-check-passkeys.mp4
+#EXTINF:39,XSIAR 08 - USB, NFC and device checks
+XSIAR-08-USB-NFC-and-device-checks.mp4
+#EXTINF:40,XSIAR 09 - Hash, sign and verify files
+XSIAR-09-Hash-sign-and-verify-files.mp4
+#EXTINF:42,XSIAR 10 - Create and share holder keys
+XSIAR-10-Create-and-share-holder-keys.mp4
+#EXTINF:32,XSIAR 11 - Protect and restore a test file
+XSIAR-11-Protect-and-restore-a-test-file.mp4
+#EXTINF:49,XSIAR 12 - Add context and a file password
+XSIAR-12-Add-context-and-a-file-password.mp4
+#EXTINF:38,XSIAR 14 - Store packets in a local vault
+XSIAR-14-Store-packets-in-a-local-vault.mp4
+#EXTINF:37,XSIAR 15 - Collect separate contributions
+XSIAR-15-Collect-separate-contributions.mp4
+#EXTINF:46,XSIAR 16 - Migrate older encrypted files
+XSIAR-16-Migrate-older-encrypted-files.mp4
+#EXTINF:36,XSIAR 17 - Protect an OpenSSH export
+XSIAR-17-Protect-an-OpenSSH-export.mp4
+#EXTINF:37,XSIAR 18 - Stream files and automate jobs
+XSIAR-18-Stream-files-and-automate-jobs.mp4
+#EXTINF:39,XSIAR 13 - Rotate keys and retire old ones
+XSIAR-13-Rotate-keys-and-retire-old-ones.mp4
+#EXTINF:49,XSIAR 19 - Encrypt messages in Python
+XSIAR-19-Encrypt-messages-in-Python.mp4
+#EXTINF:33,XSIAR 20 - Stream through the Python API
+XSIAR-20-Stream-through-the-Python-API.mp4
+#EXTINF:48,XSIAR 21 - Protect a database field with XCQE
+XSIAR-21-Protect-a-database-field-with-XCQE.mp4
+#EXTINF:44,XSIAR 22 - Use Node.js or standalone XCQE
+XSIAR-22-Use-Node-js-or-standalone-XCQE.mp4
+#EXTINF:43,XSIAR 23 - Try the native Rust build
+XSIAR-23-Try-the-native-Rust-build.mp4

@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:07,000
+Keep your old app and keys. Work on an encrypted volume. If available, select a trusted plaintext SHA-256 file.
+
+2
+00:00:07,000 --> 00:00:15,000
+For XSA, choose the original password and any required identity. XSB needs the original key or password for its mode.
+
+3
+00:00:15,000 --> 00:00:23,000
+For Fernet, select the original 44-byte encoded key without a trailing newline. The new keys go in the next section.
+
+4
+00:00:23,000 --> 00:00:31,000
+For AES-GCM, match the nonce, ciphertext and tag layout. Use the original associated text. Check the format guide first.
+
+5
+00:00:31,000 --> 00:00:38,000
+For two historical parts, supply both old key files. The result is plaintext. Use a private destination.
+
+6
+00:00:38,000 --> 00:00:46,000
+Use your new keys to seal and compare. Keep the originals until you test a full reopen. Unsupported formats need the old app.
+

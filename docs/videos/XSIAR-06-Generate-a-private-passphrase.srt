@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:06,000
+Stop screen sharing and open Passphrases. Generate a different secret for each key.
+
+2
+00:00:06,000 --> 00:00:12,000
+Choose Random words and a separator. Start with 16 words. The range is 8 to 64.
+
+3
+00:00:12,000 --> 00:00:18,000
+For a character limit, choose Random characters. Set the length and include letters or symbols.
+
+4
+00:00:18,000 --> 00:00:24,000
+Select Generate. Store the result privately before leaving this page or changing a setting.
+
+5
+00:00:24,000 --> 00:00:30,000
+Select Clear result or wait 60 seconds. Clipboard copies remain. The example result is masked.
+
+6
+00:00:30,000 --> 00:00:36,000
+Run one command in a private interactive terminal. The result can remain in terminal scrollback.
+

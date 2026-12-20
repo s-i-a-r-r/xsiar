@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:08,000
+Start in a private folder. Set a signing passphrase. Protect owner.xsign and authenticate owner.xverify separately.
+
+2
+00:00:08,000 --> 00:00:15,000
+Each command creates a signed public bundle and a private holder file. Choose distinct passphrases.
+
+3
+00:00:15,000 --> 00:00:21,000
+Compare each fingerprint through a trusted channel. Check the expiry before sending new files.
+
+4
+00:00:21,000 --> 00:00:28,000
+In Bash, write the public bundle to a fresh file. Give senders .xpk files. Keep .xsk files with their holders.
+
+5
+00:00:28,000 --> 00:00:35,000
+Alternatively, choose a new directory and repeat --member for each holder. All three will be required.
+
+6
+00:00:35,000 --> 00:00:42,000
+Use the numbered filenames for group keys. Test a disposable file first. There is no partial recovery.
+

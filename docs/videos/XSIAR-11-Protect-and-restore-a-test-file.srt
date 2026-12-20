@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:06,000
+Create a sample note.txt and use the keys from guide 10. Read the warning before confirming YES.
+
+2
+00:00:06,000 --> 00:00:12,000
+Check the key count and cipher. These details are unverified until you check the signatures.
+
+3
+00:00:12,000 --> 00:00:19,000
+Use an independently confirmed owner.xverify. Signature verification needs no private holder files.
+
+4
+00:00:19,000 --> 00:00:25,000
+Unlock both holders. Look for Verified and matched the original before relying on the packet.
+
+5
+00:00:25,000 --> 00:00:32,000
+Choose a new output path. Open copy.txt in its usual app. Keep the original until the comparison succeeds.
+

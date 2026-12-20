@@ -1,5 +1,7 @@
 # XSIAR guides
 
+[Watch the 23 subtitled how-to videos](videos/README.md) · [Read the installation steps](videos/XSIAR-05-Install-and-run-your-first-test.md)
+
 [![Checks on main](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml/badge.svg?branch=main&event=push)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-00796b)](../LICENSE)
 

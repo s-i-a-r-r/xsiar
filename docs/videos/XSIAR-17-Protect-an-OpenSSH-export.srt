@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:07,000
+Use a private workspace and a local export you control. Follow guide 10 first for owner, a and b.
+
+2
+00:00:07,000 --> 00:00:14,000
+Skip this step for an existing export. Choose a password of at least 15 characters and at most 72 UTF-8 bytes.
+
+3
+00:00:14,000 --> 00:00:21,000
+The import verifies a byte-for-byte copy. It leaves the original SSH password and account settings unchanged.
+
+4
+00:00:21,000 --> 00:00:28,000
+Keep the restored file private. Compare it with the original before using it. Archive the .pub file separately.
+
+5
+00:00:28,000 --> 00:00:36,000
+Optional on POSIX with a trusted local agent. Unlock both holders and enter the SSH password for five minutes of access.
+

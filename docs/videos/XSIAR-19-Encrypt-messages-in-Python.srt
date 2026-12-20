@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:07,000
+Run these snippets in one Python session with disposable data. The keys will disappear when the session ends.
+
+2
+00:00:07,000 --> 00:00:15,000
+Prepare the recipient public keys. In a real app, confirm the sender independently and use signed bundles for policy.
+
+3
+00:00:15,000 --> 00:00:22,000
+Encode text as bytes first. Keep small messages within 16 MiB after padding. For larger data, use guide 20.
+
+4
+00:00:22,000 --> 00:00:28,000
+Check the signatures and expected holder count. Inspect alone gives untrusted metadata.
+
+5
+00:00:28,000 --> 00:00:35,000
+Supply all private keys. Handle XsiarError without exposing partial output or logging the message.
+
+6
+00:00:35,000 --> 00:00:42,000
+For a record, supply a stable context. Prefer the structured Binding in guide 21 for database fields.
+
+7
+00:00:42,000 --> 00:00:49,000
+Reconstruct the same context from trusted application state. Message and record operations are separate.
+

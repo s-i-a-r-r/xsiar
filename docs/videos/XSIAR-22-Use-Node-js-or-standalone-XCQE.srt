@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:07,000
+With Node.js and XSIAR installed, run this check from the repository. It provisions temporary software keys.
+
+2
+00:00:07,000 --> 00:00:15,000
+Use a trusted Python path and a request from your application. The example helper sends JSON through a private pipe.
+
+3
+00:00:15,000 --> 00:00:23,000
+The child reads one JSON request on standard input. Encode binary fields as base64. Never log the request or response.
+
+4
+00:00:23,000 --> 00:00:30,000
+Use the same binding on read. Supply all software keys and signer pins. Discard the result if the child fails.
+
+5
+00:00:30,000 --> 00:00:37,000
+For standalone Python, start a new environment in the 0.8.1 source tree. Build the library without the desktop.
+
+6
+00:00:37,000 --> 00:00:44,000
+Import from xsiar_xcqe in this environment. Keep keys, bindings and readers in that same package.
+

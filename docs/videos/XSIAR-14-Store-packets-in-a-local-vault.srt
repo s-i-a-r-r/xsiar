@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:07,000
+Choose a fresh path in a private folder. The vault stores small signed packets. Keep keys separate.
+
+2
+00:00:07,000 --> 00:00:13,000
+Add the small packet from guide 11. If it has context, supply the exact context on add and get.
+
+3
+00:00:13,000 --> 00:00:19,000
+Read the item number on the left. A new vault starts at 1. Packet counts and sizes are visible.
+
+4
+00:00:19,000 --> 00:00:25,000
+Use the listed number and a fresh path. The exported file is still encrypted.
+
+5
+00:00:25,000 --> 00:00:31,000
+Verify the exported packet with every key and compare it to your original.
+
+6
+00:00:31,000 --> 00:00:38,000
+Store the snapshot separately. It contains packets only. Keep the required keys and credentials safe.
+

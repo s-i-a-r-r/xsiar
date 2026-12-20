@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:07,000
+In File tools, choose SHA-256 digest and browse to note.txt. Run the tool and compare the entire trusted digest.
+
+2
+00:00:07,000 --> 00:00:13,000
+Use the algorithm named by the sender. A digest alone cannot identify who sent the file.
+
+3
+00:00:13,000 --> 00:00:20,000
+Select Sign a file, the unchanged document, a fresh .sig path and your .xsign key. Click Run tool.
+
+4
+00:00:20,000 --> 00:00:27,000
+This terminal alternative creates a detached signature. The document stays readable. Share both files.
+
+5
+00:00:27,000 --> 00:00:34,000
+Choose Verify a detached signature. Select the file, its .sig and an independently confirmed .xverify key.
+
+6
+00:00:34,000 --> 00:00:40,000
+Run the check. Look for Both file signatures verified. If it fails, stop and confirm the source.
+

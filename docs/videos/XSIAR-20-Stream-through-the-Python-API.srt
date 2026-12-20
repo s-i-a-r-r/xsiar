@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:06,000
+Continue guide 19 in the same session. This tiny in-memory example also works with file handles.
+
+2
+00:00:06,000 --> 00:00:13,000
+Supply the exact byte count and the public recipients. The writer processes data in 64 KiB chunks.
+
+3
+00:00:13,000 --> 00:00:19,000
+Rewind the input before checking the signatures. Stop on any error.
+
+4
+00:00:19,000 --> 00:00:26,000
+Rewind again. Open into private staging with every key. Keep staged output private until the call finishes.
+
+5
+00:00:26,000 --> 00:00:33,000
+For real files, publish the staged copy only after successful completion. Discard partial output on failure.
+

@@ -23,7 +23,7 @@ xsiar gui
 
 For the terminal and library alone, install `xsiar==0.8.1`. The optional extras are `gui`, `fido2`, `nfc` and `ssh`. Passkeys need a compatible authenticator and provider. A credential used to log in to another site is not an XSIAR recipient.
 
-[Watch the four captioned guides](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/videos/README.md) · [Cookbook](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/COOKBOOK.md) · [XCQE integration](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/XCQE.md) · [Report a security concern](https://github.com/s-i-a-r-r/xsiar/security/policy)
+[Watch the 23 subtitled guides](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/videos/README.md) · [Cookbook](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/COOKBOOK.md) · [XCQE integration](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/XCQE.md) · [Report a security concern](https://github.com/s-i-a-r-r/xsiar/security/policy)
 
 ![Choose a task in XSIAR](https://raw.githubusercontent.com/s-i-a-r-r/xsiar/main/docs/images/choose.svg)
 

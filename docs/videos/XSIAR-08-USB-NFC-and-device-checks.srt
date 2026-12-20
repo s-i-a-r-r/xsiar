@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:06,000
+Choose the extra for your hardware. NFC also needs PC/SC drivers and a compatible reader.
+
+2
+00:00:06,000 --> 00:00:13,000
+With owner in place, connect only the intended compatible USB key. Confirm the prompts privately.
+
+3
+00:00:13,000 --> 00:00:19,000
+Use the same provider and policy. Look for match before you rely on this credential.
+
+4
+00:00:19,000 --> 00:00:25,000
+For NFC, use the reader during both commands. Device compatibility needs a local test.
+
+5
+00:00:25,000 --> 00:00:32,000
+Use a binary-safe shell such as Bash and a fresh filename. Keep the .xsk descriptor and the device.
+
+6
+00:00:32,000 --> 00:00:39,000
+For a packet sealed to desk and tap, list methods in key order. Both authenticators must participate.
+

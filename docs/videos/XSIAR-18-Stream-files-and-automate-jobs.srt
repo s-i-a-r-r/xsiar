@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:07,000
+Large files stream automatically. Force streaming here with a sample file. Reserve protected temporary space.
+
+2
+00:00:07,000 --> 00:00:14,000
+Compare the entire stream before relying on it. A full disk or failed check means you should keep the original.
+
+3
+00:00:14,000 --> 00:00:21,000
+Optional. Omitting padding can expose the exact length. Keep the default when file size is sensitive.
+
+4
+00:00:21,000 --> 00:00:29,000
+For unattended sealing, use separate, owner-only secret files. Accept the no-recovery rule only after testing all keys.
+
+5
+00:00:29,000 --> 00:00:37,000
+Check exit status before publishing output. Zero means success, one means operation failure and two means invalid syntax.
+

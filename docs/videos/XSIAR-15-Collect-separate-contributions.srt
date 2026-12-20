@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:08,000
+Use the small packet from guide 11. A trusted combiner creates a separate key. Confirm its fingerprint independently.
+
+2
+00:00:08,000 --> 00:00:15,000
+Each holder verifies the same packet and the combiner’s signed public bundle. Streaming packets are unsupported.
+
+3
+00:00:15,000 --> 00:00:22,000
+Holder A unlocks only a. The owner flag pins the signer of the hub bundle. Send a.part securely to the combiner.
+
+4
+00:00:22,000 --> 00:00:29,000
+Holder B repeats the step with b. Each holder keeps their private key. The combiner sees all contributions.
+
+5
+00:00:29,000 --> 00:00:37,000
+The combiner supplies the complete set and unlocks hub. Protect the restored plaintext and all contribution files.
+

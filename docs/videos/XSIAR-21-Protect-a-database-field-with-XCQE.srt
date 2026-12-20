@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:09,000
+Use the temporary keys from guide 19. Here the sender also signs the public bundles. Pin owners independently in real use.
+
+2
+00:00:09,000 --> 00:00:15,000
+Bind tenant, table, row, field and version. Allocate a stable row ID before writing.
+
+3
+00:00:15,000 --> 00:00:23,000
+Store the packet in a binary column. Supply current revocation lists in live use. Keep private keys outside the database.
+
+4
+00:00:23,000 --> 00:00:31,000
+Rebuild the expected binding on read. A changed location needs a new packet. Guard against rollback in the application.
+
+5
+00:00:31,000 --> 00:00:38,000
+From the repository root, run the in-memory example. It checks the value using all three temporary keys.
+
+6
+00:00:38,000 --> 00:00:48,000
+Use a fresh event ID for every write. In deployment, give the producer only the writer. Keep reading privileges separate.
+
