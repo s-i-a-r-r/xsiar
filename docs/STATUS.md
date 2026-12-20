@@ -1,10 +1,15 @@
 # XSIAR feature checklist
 
-This checklist describes main and the scope of the available tests. Check the exact commit in [GitHub Actions](https://github.com/s-i-a-r-r/xsiar/actions). The current PyPI installation and the source on main can differ. Use disposable data during validation.
+[Compare editions](../README.md#choose-your-edition) · [Installation instructions](../START-HERE.md) · [Identify your edition](../START-HERE.md#check-your-edition)
 
 ## Distribution scope
 
-The portable Python package uses cryptography 51.0.1 and the reference protocol implementation. It excludes the custom native extension. Check [portable package CI](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml) separately from the native build. Python does not guarantee memory erasure. A PyPI publication does not approve the Rust implementation, sign native installers or certify device support.
+| XSIAR 0.8.0 | Availability | Why choose it |
+| --- | --- | --- |
+| Python | [PyPI wheel and source](https://pypi.org/project/xsiar/0.8.0/#files) · [Publication checks](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493659) | Install the CLI, optional desktop and XCQE API from one package. The Python protocol uses `cryptography==51.0.1`. Python cannot guarantee secret erasure. |
+| Rust | [Core source](../rust/xsiar-core) · [Five platform wheels](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493651) · [Four desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/runs/50598109464) | Evaluate native memory handling and Python bindings that release the interpreter lock during core operations. The Rust extension clears selected buffers. Python copies can remain. |
+
+Only the Python edition is published on PyPI. GitHub Actions downloads expire. The [compatibility checks](https://github.com/s-i-a-r-r/xsiar/actions/runs/50605649041) exchange keys, records, streams and contributions in both directions. They do not certify device support or establish a speed or encryption strength advantage for either edition.
 
 ## What works locally
 

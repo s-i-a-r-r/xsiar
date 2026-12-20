@@ -1,17 +1,51 @@
 # Start with XSIAR
 
-**Choose the guide that matches the installed version.** Run `xsiar --version` in a terminal.
+[Compare editions](README.md#choose-your-edition) · [Install the Python edition](#python-edition) · [Try Rust](#rust-edition) · [Identify your installation](#check-your-edition)
 
-| Your version | Where to start |
-| --- | --- |
-| 0.8.0 from PyPI | [Python package guide](portable/README.md). Run `xsiar demo` before trying files. The install uses Python and cryptography, without the custom Rust extension. |
-| 0.7.0 from PyPI or a previous desktop ZIP | [Original release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) and [matching manual](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md) |
-| XSIAR from [main](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) | Follow this page with disposable data. Check [signed build provenance](docs/RELEASE.md#signed-build-provenance). Native platform signing and an independent audit are absent. |
-| Earlier archive or key export | Keep the original software and read [migration](docs/MIGRATION.md) first. |
+**Moving from 0.7.0?** Keep your [original installation](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md), keys and files. Follow the [migration guide](docs/MIGRATION.md) in a separate environment. Both 0.8.0 editions require every selected recipient.
+
+## Python edition
+
+**Available on [PyPI](https://pypi.org/project/xsiar/0.8.0/)** as a universal XSIAR wheel and source archive. Choose this for a straightforward install with the desktop, terminal or Python library. The package uses `cryptography==51.0.1`. Its dependencies must support your platform. [Installation checks](https://github.com/s-i-a-r-r/xsiar/actions/runs/50605649041) cover Python 3.11, 3.12 and 3.13 on Windows, macOS and Linux.
+
+With Python 3.11 or later, create a fresh environment in a new folder. Run the commands for your system.
+
+**Windows PowerShell**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "xsiar[gui]==0.8.0"
+.\.venv\Scripts\xsiar.exe demo
+.\.venv\Scripts\xsiar.exe gui
+```
+
+**macOS and Linux**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install "xsiar[gui]==0.8.0"
+.venv/bin/xsiar demo
+.venv/bin/xsiar gui
+```
+
+For the terminal and library, replace `xsiar[gui]==0.8.0` with `xsiar==0.8.0` and omit the last line. For other optional features see the [package guide](portable/README.md). [Start using the app](#start-without-extra-equipment).
+
+## Rust edition
+
+**Available as [source](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) and GitHub Actions builds for evaluation.** PyPI 0.8.0 contains the Python edition only. The [Rust core](rust/xsiar-core) clears selected secret buffers, including the Argon2 working memory. Its [Python bindings](rust/xsiar-py) release the interpreter lock during core operations. The Python interface can still retain copies of secrets.
+
+| Platform | [Native wheel builds](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493651) | [Desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/runs/50598109464) |
+| --- | --- | --- |
+| Windows x64 | `win_amd64` | Windows x64 |
+| macOS Apple silicon | `macosx_arm64` | Apple silicon |
+| macOS Intel | `macosx_x86_64` | Intel |
+| Linux x64 | `manylinux` and `musllinux` | Linux x64 archive |
+
+The [native release checklist](docs/STATUS.md#limits-and-outstanding-work) remains open. These downloads expire and require GitHub sign-in. Check [build provenance](docs/RELEASE.md#signed-build-provenance) before running anything. Windows Authenticode and Apple Developer ID signing are outstanding.
 
 ## Run the desktop build
 
-Open the [desktop workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml). Choose a successful run for the commit you want, sign in to GitHub and select the artifact for your operating system. Artifacts expire. The outer ZIP contains a checksum and an application archive. Compare the archive with its SHA-256 file before extracting it. A matching checksum only confirms that the archive matches the accompanying file.
+For the Rust edition, open the [desktop workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml). Choose a successful run for the commit you want, sign in to GitHub and select the artifact for your operating system. Artifacts expire. The outer ZIP contains a checksum and an application archive. Compare the archive with its SHA-256 file before extracting it. A matching checksum only confirms that the archive matches the accompanying file.
 
 | Platform | Artifact | Check and open |
 | --- | --- | --- |
@@ -24,7 +58,7 @@ Keep the application folder intact. Do not bypass platform warnings. If your OS 
 
 ## Build from source
 
-Use Python 3.11 to 3.13, Rustup and the platform's Rust build tools. Download the [main source ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) and open a terminal in the extracted repository. Use an empty Python virtual environment.
+For the Rust edition, use Python 3.11 to 3.13, Rustup and the platform's Rust build tools. Download the [main source ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) and open a terminal in the extracted repository. Use an empty Python virtual environment.
 
 ```sh
 python -m pip install ".[gui,fido2,ssh]"
@@ -33,6 +67,18 @@ xsiar gui
 ```
 
 For a wheel without a compiler, install a compatible wheel from the [wheel workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml) and its separately pinned desktop dependencies. See [build instructions](CONTRIBUTING.md).
+
+## Check your edition
+
+Both editions report `0.8.0` and use the same package name. Install them in separate environments. For a Python installation, run these commands with that environment’s Python interpreter. On Windows use `.\.venv\Scripts\python.exe` in place of `python`. On macOS and Linux use `.venv/bin/python`.
+
+```sh
+python -m xsiar --version
+python -c "import xsiar.api as api; print('Rust' if hasattr(api, '_native') else 'Python')"
+python -m xsiar demo
+```
+
+The second command identifies the loaded 0.8.0 message backend. It cannot verify a download’s origin. The packaged desktop archives listed above use the Rust core.
 
 ## Start without extra equipment
 

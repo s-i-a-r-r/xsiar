@@ -1,12 +1,18 @@
 # XCQE application integration
 
-For a separately installable Python library, see [standalone XCQE](STANDALONE.md). Both implementations share a wire format. The desktop always uses the native backend.
+Both [XSIAR editions](../README.md#choose-your-edition) include `xsiar.xcqe`. Use the same imports for both. The desktop and application API use the backend you installed.
 
-The native adapter is [xsiar.xcqe](../src/xsiar/xcqe.py). Install the XSIAR package on each application host. The module needs the matching compiled extension and cryptography package. Copying a Python file alone will not install those dependencies. Importing it starts no UI, server or key generation.
+| Installation | Backend | Import |
+| --- | --- | --- |
+| [Python on PyPI](https://pypi.org/project/xsiar/0.8.0/) | Python with cryptography 51.0.1 | `from xsiar.xcqe import Binding, Reader, Writer` |
+| [Rust build from GitHub](../START-HERE.md#rust-edition) | Compiled XSIAR core with Python bindings | `from xsiar.xcqe import Binding, Reader, Writer` |
+| [Standalone XCQE](STANDALONE.md) | Python library without the CLI or desktop | `from xsiar_xcqe import Binding, Reader, Writer` |
+
+Install the full package for your chosen backend. Copying the adapter file alone leaves out required dependencies. Keep each application's key objects in the namespace that created them. Exchange serialized packets between implementations.
 
 ## Python and SQL
 
-Run `python examples/xcqe_sqlite.py` from the repository after installing XSIAR from main. This creates a disposable in-memory database, signs three public bundles, inserts a sealed BLOB and verifies the value on read. Use dedicated test data. Never keep persistent rows encrypted solely to this example’s temporary keys.
+Run `python examples/xcqe_sqlite.py` from the repository after installing either XSIAR edition. This creates a disposable in-memory database, signs three public bundles, inserts a sealed BLOB and verifies the value on read. Use dedicated test data. Never keep persistent rows encrypted solely to this example’s temporary keys.
 
 ```python
 from xsiar.xcqe import Binding, Reader, Writer

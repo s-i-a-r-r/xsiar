@@ -11,24 +11,34 @@
   <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/License-Apache%202.0-00796b?logo=apache&amp;logoColor=white"></a>
   <a href="https://pypi.org/project/xsiar/"><img alt="Published on PyPI" src="https://img.shields.io/pypi/v/xsiar?logo=pypi&amp;logoColor=white&amp;label=PyPI"></a>
   <a href="START-HERE.md"><img alt="Python 3.11 and later" src="https://img.shields.io/badge/Python-3.11%2B-326c99?logo=python&amp;logoColor=white"></a>
-  <a href="rust/xsiar-core"><img alt="Rust core" src="https://img.shields.io/badge/Core-Rust-273c57?logo=rust&amp;logoColor=white"></a>
+  <a href="START-HERE.md#rust-edition"><img alt="Rust builds on GitHub Actions" src="https://img.shields.io/badge/Rust-GitHub%20builds-273c57?logo=rust&amp;logoColor=white"></a>
 </p>
 
 # XSIAR
 
 XSIAR encrypts files and database records locally. Choose **2 to 32 recipient keys**. Every selected key is required to open the encrypted copy. Use the desktop, terminal or [XCQE library](docs/STANDALONE.md).
 
-**[Get the desktop](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain)** · **[Main source ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip)** · **[Start here](START-HERE.md)** · **[Verify a download](docs/RELEASE.md#signed-build-provenance)** · **[Release status](docs/STATUS.md)** · **[Protocol checks](docs/FORMAL.md)**
+**[Install the Python edition](START-HERE.md#python-edition)** · **[Explore Rust builds](START-HERE.md#rust-edition)** · [Verify a download](docs/RELEASE.md#signed-build-provenance) · [Release status](docs/STATUS.md) · [Protocol checks](docs/FORMAL.md)
+
+## Choose your edition
+
+**For most users, start with Python.** Both editions use the same 0.8.0 file format, encryption algorithms and all-keys rule. You can [exchange files and records](https://github.com/s-i-a-r-r/xsiar/actions/runs/50605649041) between them with the same keys and context.
+
+| XSIAR 0.8.0 | Python · Portable | Rust · Native core |
+| --- | --- | --- |
+| Availability | **[Released on PyPI](https://pypi.org/project/xsiar/0.8.0/)** | **GitHub builds only** · [Source](rust/xsiar-core) · [Wheels](https://github.com/s-i-a-r-r/xsiar/actions/runs/50606493651) · [Desktop](https://github.com/s-i-a-r-r/xsiar/actions/runs/50598109464) |
+| Best for | Installing the app, scripting and adding XCQE to a Python project | Evaluating the compiled core or integrating it into a Rust project |
+| Main advantage | One XSIAR wheel across platforms. No local compiler when dependency wheels are available. | Clears selected secret buffers after use and lets other Python threads run during core operations. |
+| Platforms | Tested on Windows, macOS and Linux with Python 3.11–3.13 | Windows x64, macOS Intel and Apple silicon, Linux x64 |
+| Limits | Python cannot guarantee that secrets are erased from memory. | Python copies can remain. The [native release review](docs/STATUS.md) is still open. |
+
+Both offer the desktop, terminal and `xsiar.xcqe` API. The Rust edition uses a compiled extension inside the Python application. [Compare downloads and check your installation](START-HERE.md).
 
 > **No recovery.** Losing any required key, unlocking credential or additional file passphrase permanently locks the encrypted copy. Keep the original until you have reopened and compared the copy.
 
 ## Install the Python edition
 
-[PyPI packages](https://pypi.org/project/xsiar/) · [Portable build checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml) · [Package contents](portable/README.md)
-
-The portable 0.8.0 package uses Python with pinned cryptography primitives. It has no XSIAR Rust extension. It supports the CLI, optional Qt desktop, records and streams. Python cannot guarantee secret memory erasure. The separate native build still requires dependency review.
-
-Check the version available on PyPI before installing. Use a new virtual environment. Keep your old installation and original files for [migration](docs/MIGRATION.md).
+Use a new Python 3.11+ virtual environment. For the terminal and library alone, install `xsiar==0.8.0` and skip the GUI command.
 
 ```sh
 python -m pip install "xsiar[gui]==0.8.0"
@@ -115,9 +125,9 @@ xsiar unseal note.xs3 copy.txt --key alice --key bob --trust owner
 
 ## 🧩 Integrate XCQE
 
-Choose the [standalone Python library](docs/STANDALONE.md) or [native interface](docs/XCQE.md). Both use the same packet format. Explore the [SQLite example](examples/xcqe_sqlite.py), [Node.js bridge](examples/xcqe_node.mjs) and [command cookbook](docs/COOKBOOK.md).
+Choose the [standalone Python library](docs/STANDALONE.md) or [API included with either edition](docs/XCQE.md). Both use the same packet format. Explore the [SQLite example](examples/xcqe_sqlite.py), [Node.js bridge](examples/xcqe_node.mjs) and [command cookbook](docs/COOKBOOK.md).
 
-**Version guide.** Main contains 0.8.0. The [PyPI release](https://pypi.org/project/xsiar/0.7.0/) is 0.7.0 and uses different access rules. Follow its [matching guide](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md). Review the [outstanding release checks](docs/STATUS.md) before deployment.
+**Upgrading from 0.7.0?** Keep the original reader, keys and files. The access rules changed. Follow the [migration guide](docs/MIGRATION.md) and verify the new copy before retiring the old one.
 
 [Documentation](docs/README.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
