@@ -67,7 +67,13 @@ jobs:
           path: dist/*.tar.gz
           if-no-files-found: error
   wheels:
+    if: github.event_name == 'workflow_dispatch'
     needs: review
+    # GitHub validates the provenance job even when it will be skipped.
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
     uses: ./.github/workflows/wheels.yml
   inspect:
     needs: [review, wheels]
@@ -163,7 +169,7 @@ jobs:
   portable-review:
     if: >-
       github.event_name == 'push' && github.repository == 's-i-a-r-r/xsiar' &&
-      github.ref == 'refs/heads/main' && github.event.before == 'b47f8d6109bfe98d67010f1119d0a2dbabfb1bc2' &&
+      github.ref == 'refs/heads/main' && github.event.before == 'd659c56a407b6cc84204cd3b8f77629608d9a638' &&
       github.event.head_commit.message == 'Publish verified portable XSIAR 0.8.0 on PyPI'
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -174,14 +180,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Confirm release inputs and successful checks on the same source revision
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'b47f8d6109bfe98d67010f1119d0a2dbabfb1bc2'
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/release.yml
+          test "$(git rev-parse HEAD^)" = 'd659c56a407b6cc84204cd3b8f77629608d9a638'
+          test "$(git diff --name-only b47f8d6109bfe98d67010f1119d0a2dbabfb1bc2 HEAD)" = .github/workflows/release.yml
           test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
           require_run() {
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" |
