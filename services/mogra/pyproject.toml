@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mogra-service"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["xsiar==0.8.1"]
+description = "XSIAR-backed three-relay proxy with private .xsmog site names"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+
+[project.scripts]
+mogra = "mogra.__main__:main"
+
+[tool.setuptools]
+packages = ["mogra"]

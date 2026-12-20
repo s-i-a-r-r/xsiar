@@ -20,6 +20,8 @@ XSIAR encrypts files and database records locally. Choose **2 to 32 recipient ke
 
 **[Install the Python edition](START-HERE.md#python-edition)** · **[Explore Rust builds](START-HERE.md#rust-edition)** · [Verify a download](docs/RELEASE.md#signed-build-provenance) · [Release status](docs/STATUS.md) · [Protocol checks](docs/FORMAL.md)
 
+**[MOGRA service prototype](services/mogra/README.md)** · A Linux proxy for ordinary websites, Tor onion services and room-specific `.xsmog` sites. Requires three provisioned SSH relays.
+
 ## Choose your edition
 
 **For most users, start with Python.** Both editions use the same file format, encryption algorithms and all-keys rule. You can [exchange files and records](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml?query=branch%3Amain) between them with the same keys and context.

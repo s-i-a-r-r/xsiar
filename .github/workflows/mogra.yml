@@ -1,0 +1,23 @@
+name: MOGRA service
+on:
+  push:
+    paths:
+      - 'services/mogra/**'
+      - '.github/workflows/mogra.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  relay-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install the service in an isolated environment
+        run: |
+          python3 -m venv /tmp/mogra-venv
+          /tmp/mogra-venv/bin/pip install ./services/mogra
+          command -v sshd
+          sudo install -d -m 0755 /run/sshd
+      - name: Exercise XSIAR and three disposable loopback relays
+        run: /tmp/mogra-venv/bin/python -m unittest discover -v -s services/mogra/tests
