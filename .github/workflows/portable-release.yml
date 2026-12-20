@@ -1,0 +1,103 @@
+name: Publish portable GitHub release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portable-release.yml']
+permissions: {}
+concurrency: xsiar-publish
+jobs:
+  publish:
+    if: >-
+      github.repository == 's-i-a-r-r/xsiar' &&
+      github.event.before == 'e1af5d42a81b4a8c5ede806d1b02544675847c8c' &&
+      github.event.head_commit.message == 'Publish verified XSIAR 0.8.1 on GitHub and archive the 0.7.0 listing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # No checkout, build, or execution of package code in the release job.
+      - name: Match the PyPI run, its artifact and both published digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          parent=e1af5d42a81b4a8c5ede806d1b02544675847c8c
+          gh api "$repo/commits/$GITHUB_SHA" | jq -e --arg parent "$parent" '
+            [.parents[].sha] == [$parent] and
+            [.files[].filename] == [".github/workflows/portable-release.yml"]'
+          gh api "$repo/actions/runs/50610302200" | jq -e --arg parent "$parent" '
+            .head_sha == $parent and .head_branch == "main" and
+            .path == ".github/workflows/release.yml" and .conclusion == "success"'
+          gh api "$repo/actions/artifacts/17359339141/zip" > reviewed.zip
+          echo '5eaa0986fd23983712adb63f3bfeeb862aaeefdcde0ffde8b921652ffbb65e5a  reviewed.zip' | sha256sum -c -
+          unzip -q reviewed.zip -d dist
+          cd dist
+          test "$(find . -mindepth 1 | wc -l)" -eq 2
+          cat > SHA256SUMS.txt <<'SUMS'
+          d2d1bb76f9e67d9aade774b208711a3960efaf6543d97a16021ef464491a4119  xsiar-0.8.1-py3-none-any.whl
+          8dea2f72957a96451c53a0f9ea01e3b0dfebb9d118037aad602e5ec119677d5a  xsiar-0.8.1.tar.gz
+          SUMS
+          sha256sum --check --strict SHA256SUMS.txt
+          curl --retry 3 -fsS https://pypi.org/pypi/xsiar/0.8.1/json > ../index.json
+          jq -e '.info.version == "0.8.1" and (.urls | length == 2) and all(.urls[]; .yanked == false)' ../index.json
+          jq -r '.urls[] | .digests.sha256 + "  " + .filename' ../index.json | LC_ALL=C sort -k2 | cmp - SHA256SUMS.txt
+      - name: Publish the Python edition and verify downloaded assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: s-i-a-r-r/xsiar
+        run: |
+          set -euo pipefail
+          repo="repos/$GH_REPO"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/releases/latest" --jq .id)" = 488757351
+          test "$(gh api "$repo/git/matching-refs/tags/v0.8.1" --jq length)" = 0
+          cat > notes.md <<'NOTES'
+          **[Install from PyPI](https://pypi.org/project/xsiar/0.8.1/)** · [Windows, macOS and Linux setup](https://github.com/s-i-a-r-r/xsiar/blob/v0.8.1/START-HERE.md) · [Verify the packages](https://github.com/s-i-a-r-r/xsiar/actions/runs/50610302200)
+
+          XSIAR 0.8.1 clears selected temporary key buffers on success and on error. The desktop clears generated passphrases from the result field after 60 seconds. The memory check tests a disposable buffer. Python and external libraries may retain other copies.
+
+          ### Install or update
+
+          Use a Python 3.11+ virtual environment. The GUI extra includes the desktop app, terminal and library.
+
+          ```sh
+          python -m pip install --upgrade "xsiar[gui]==0.8.1"
+          xsiar memory-check
+          xsiar demo
+          xsiar gui
+          ```
+
+          For the terminal and library alone, install `xsiar==0.8.1`. The attached wheel and source distribution match the Python files on PyPI. Use SHA256SUMS.txt to check them. [Native Rust builds](https://github.com/s-i-a-r-r/xsiar/blob/v0.8.1/START-HERE.md#rust-edition) remain available for evaluation. Independent security review is pending.
+
+          ### Keep access to your files
+
+          **From 0.8.0** you can keep your keys and encrypted files. Every selected key is required. Losing any one can permanently lock your encrypted copy.
+
+          **From 0.7.0** keep the old app, keys and originals. Follow the [migration guide](https://github.com/s-i-a-r-r/xsiar/blob/v0.8.1/docs/MIGRATION.md) in a separate environment. Some formats require the [original reader](https://github.com/s-i-a-r-r/xsiar/tree/v0.7.0). Verify your new copy before retiring the old installation.
+          NOTES
+          gh release create v0.8.1 --target "$GITHUB_SHA" --latest --title "XSIAR 0.8.1" --notes-file notes.md \
+            dist/xsiar-0.8.1-py3-none-any.whl dist/xsiar-0.8.1.tar.gz dist/SHA256SUMS.txt
+          test "$(gh api "$repo/git/ref/tags/v0.8.1" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api "$repo/releases/latest" | jq -e '
+            .tag_name == "v0.8.1" and .draft == false and .prerelease == false and (.assets | length == 3)'
+          gh release download v0.8.1 --dir check
+          cmp dist/SHA256SUMS.txt check/SHA256SUMS.txt
+          (cd check && sha256sum --check --strict SHA256SUMS.txt)
+      - name: Keep the previous release as a draft with all assets and its tag intact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/releases/latest" --jq .tag_name)" = v0.8.1
+          old="$repo/releases/488757351"
+          gh api "$old" > previous.json
+          jq -e '.tag_name == "v0.7.0" and .draft == false and (.assets | length == 10)' previous.json
+          gh api -X PATCH "$old" -F draft=true | jq -e --slurpfile old previous.json '
+            .draft == true and .tag_name == "v0.7.0" and
+            ([.assets[].id] | sort) == ([$old[0].assets[].id] | sort)'
+          test "$(gh api "$repo/git/ref/tags/v0.7.0" --jq .object.sha)" = 704e53f0ca70b435abe0c41129f59f0910e66798
+          gh api "$repo/releases" | jq -e '[.[] | select(.draft == false) | .tag_name] == ["v0.8.1"]'
