@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300" viewBox="0 0 1080 300" role="img" aria-labelledby="t d">
+<title id="t">Choose an unlock method for each holder</title><desc id="d">Local passphrases need no extra device. Browser and USB methods require a compatible provider. No fallback occurs after enrollment.</desc>
+<defs><linearGradient id="bg" x2="100%" y2="85%"><stop stop-color="#0c1931"/><stop offset="1" stop-color="#10354b"/></linearGradient></defs>
+<rect x="0" y="0" width="1080" height="300" rx="22" fill="url(#bg)" stroke="none" stroke-width="1.5"/>
+<text x="540" y="46" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="middle" letter-spacing="0">How will this holder unlock their key?</text>
+<path d="M540 63V106 M195 106V86H885V106" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M188 99l7 7 7 -7" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="35" y="120" width="320" height="152" rx="16" fill="#183952" stroke="#34586b" stroke-width="1.5"/>
+<text x="195" y="152" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="1.1">NO EXTRA EQUIPMENT</text>
+<text x="195" y="188" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="middle" letter-spacing="0">Local passphrase</text>
+<text x="195" y="222" fill="#c5dcea" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">Protect the .xsk file with</text>
+<text x="195" y="247" fill="#c5dcea" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">a unique passphrase.</text>
+<path d="M533 99l7 7 7 -7" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="380" y="120" width="320" height="152" rx="16" fill="#183952" stroke="#34586b" stroke-width="1.5"/>
+<text x="540" y="152" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="1.1">PHONE OR COMPUTER</text>
+<text x="540" y="188" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="middle" letter-spacing="0">Browser passkey</text>
+<text x="540" y="222" fill="#c5dcea" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">Use a browser and provider</text>
+<text x="540" y="247" fill="#c5dcea" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">that support WebAuthn PRF.</text>
+<path d="M878 99l7 7 7 -7" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="725" y="120" width="320" height="152" rx="16" fill="#183952" stroke="#34586b" stroke-width="1.5"/>
+<text x="885" y="152" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="1.1">USB AUTHENTICATOR</text>
+<text x="885" y="188" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="middle" letter-spacing="0">USB security key</text>
+<text x="885" y="222" fill="#c5dcea" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">Use a compatible device</text>
+<text x="885" y="247" fill="#c5dcea" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">with verified hmac-secret.</text>
+</svg>

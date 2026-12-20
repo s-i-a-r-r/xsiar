@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="393" viewBox="0 0 1080 393" role="img" aria-labelledby="t d">
+<title id="t">Which XSIAR task should I use?</title><desc id="d">Choose a path based on the file you have and the result you need.</desc>
+<defs><linearGradient id="bg" x2="100%" y2="85%"><stop stop-color="#0c1931"/><stop offset="1" stop-color="#10354b"/></linearGradient></defs>
+<rect x="0" y="0" width="1080" height="393" rx="22" fill="#f1f6fa" stroke="none" stroke-width="1.5"/>
+<text x="34" y="43" fill="#007567" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="1.9">WHAT DO YOU HAVE?</text>
+<text x="394" y="43" fill="#007567" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="1.9">WHAT DO YOU NEED?</text>
+<text x="842" y="43" fill="#007567" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="1.9">CHOOSE</text>
+<rect x="30" y="65" width="288" height="63" rx="11" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="49" y="104" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">An ordinary file</text>
+<path d="M318 97h61" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M372 90l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="393" y="65" width="356" height="63" rx="11" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="410" y="104" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="500" text-anchor="start" letter-spacing="0">Create an encrypted copy</text>
+<path d="M749 97h63" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M805 90l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="827" y="65" width="223" height="63" rx="11" fill="#d6f4ed" stroke="none" stroke-width="1.5"/>
+<text x="938" y="104" fill="#075a51" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="0">Protect a file</text>
+<rect x="30" y="144" width="288" height="63" rx="11" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="49" y="183" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">A key or token export</text>
+<path d="M318 176h61" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M372 169l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="393" y="144" width="356" height="63" rx="11" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="410" y="183" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="500" text-anchor="start" letter-spacing="0">Preserve the exact bytes</text>
+<path d="M749 176h63" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M805 169l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="827" y="144" width="223" height="63" rx="11" fill="#d6f4ed" stroke="none" stroke-width="1.5"/>
+<text x="938" y="183" fill="#075a51" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="0">Migrate a copy</text>
+<rect x="30" y="223" width="288" height="142" rx="11" fill="#112943" stroke="none" stroke-width="1.5"/>
+<text x="49" y="286" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">An XSIAR packet</text>
+<text x="49" y="317" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="500" text-anchor="start" letter-spacing="0">.xs3 file</text>
+<path d="M318 294h30 M348 255v79" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M348 255h31" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M372 248l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="393" y="223" width="356" height="63" rx="11" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="410" y="262" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="500" text-anchor="start" letter-spacing="0">Confirm who signed it</text>
+<path d="M749 255h63" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M805 248l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="827" y="223" width="223" height="63" rx="11" fill="#d6f4ed" stroke="none" stroke-width="1.5"/>
+<text x="938" y="262" fill="#075a51" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="0">Verify a file</text>
+<path d="M348 334h31" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M372 327l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="393" y="302" width="356" height="63" rx="11" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="410" y="341" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="500" text-anchor="start" letter-spacing="0">Read the original contents</text>
+<path d="M749 334h63" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M805 327l7 7 -7 7" stroke="#228776" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="827" y="302" width="223" height="63" rx="11" fill="#d6f4ed" stroke="none" stroke-width="1.5"/>
+<text x="938" y="341" fill="#075a51" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="0">Open a file</text>
+</svg>

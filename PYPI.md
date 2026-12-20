@@ -9,7 +9,7 @@
 
 [Get started](https://github.com/s-i-a-r-r/xsiar/blob/main/START-HERE.md) · [Cookbook](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/COOKBOOK.md) · [Integrate XCQE](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/XCQE.md) · [Security](https://github.com/s-i-a-r-r/xsiar/blob/main/SECURITY.md)
 
-**No recovery.** Losing a required key, its unlocking credential or the extra file passphrase permanently prevents access. No independent audit has been performed. Use disposable files only.
+**No recovery.** Losing a required key, its unlocking credential or the extra file passphrase permanently prevents access. Check the [validation record](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/VALIDATION.md) and [release requirements](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/RELEASE.md) before deployment.
 
 ![XSIAR desktop with a sample file and three recipients](https://raw.githubusercontent.com/s-i-a-r-r/xsiar/main/docs/images/desktop.png)
 

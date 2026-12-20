@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:03,900
+Open Verify a file. Choose Verify both signatures and select the .xs3 file.
+
+2
+00:00:03,900 --> 00:00:08,700
+Use a signer .xverify file you confirmed independently. Enter the original context if one was used.
+
+3
+00:00:08,700 --> 00:00:12,600
+Click Run check. The signature result shows how many recipient keys you need.
+
+4
+00:00:12,600 --> 00:00:17,100
+To check the contents, choose Compare decrypted bytes with original and select the original file.
+
+5
+00:00:17,100 --> 00:00:21,600
+Choose all matching .xsk files and run the check. Each holder must unlock their key.
+
+6
+00:00:21,600 --> 00:00:25,300
+A match means the decrypted bytes are identical to the original file.
+
+7
+00:00:25,300 --> 00:00:30,700
+Choose Open a file. Select the packet, a fresh output name, the trusted signer and every holder file.
+
+8
+00:00:30,700 --> 00:00:36,100
+Enter the original context, then click Open file. If you set an extra passphrase, enter it when prompted.
+
+9
+00:00:36,100 --> 00:00:41,200
+Open the saved copy in its usual application. Keep the original until you have checked the copy.

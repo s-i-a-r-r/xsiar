@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="586" viewBox="0 0 1080 586" role="img" aria-labelledby="t d">
+<title id="t">Three holders, one root</title><desc id="d">Each recipient contributes one hybrid secret. All contributions and any extra factor produce one root. Two labels derive separate payload and commitment keys.</desc>
+<defs><linearGradient id="bg" x2="100%" y2="85%"><stop stop-color="#0c1931"/><stop offset="1" stop-color="#10354b"/></linearGradient></defs>
+<rect x="0" y="0" width="1080" height="586" rx="22" fill="url(#bg)" stroke="none" stroke-width="1.5"/>
+<text x="36" y="42" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="1.7">EXAMPLE    /    THREE REQUIRED HOLDERS</text>
+<text x="1042" y="42" fill="#bed1e0" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="end" letter-spacing="0">Same rule for 2 to 32 keys</text>
+<rect x="36" y="72" width="320" height="120" rx="14" fill="#17394f" stroke="#37566b" stroke-width="1.5"/>
+<text x="196" y="103" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="1.6">HOLDER 1</text>
+<text x="196" y="137" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="0">ML-KEM-1024 + X25519</text>
+<text x="196" y="168" fill="#c7dce9" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="500" text-anchor="middle" letter-spacing="0">Hybrid secret Z1</text>
+<rect x="380" y="72" width="320" height="120" rx="14" fill="#17394f" stroke="#37566b" stroke-width="1.5"/>
+<text x="540" y="103" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="1.6">HOLDER 2</text>
+<text x="540" y="137" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="0">ML-KEM-1024 + X25519</text>
+<text x="540" y="168" fill="#c7dce9" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="500" text-anchor="middle" letter-spacing="0">Hybrid secret Z2</text>
+<rect x="724" y="72" width="320" height="120" rx="14" fill="#17394f" stroke="#37566b" stroke-width="1.5"/>
+<text x="884" y="103" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="1.6">HOLDER 3</text>
+<text x="884" y="137" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="0">ML-KEM-1024 + X25519</text>
+<text x="884" y="168" fill="#c7dce9" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="500" text-anchor="middle" letter-spacing="0">Hybrid secret Z3</text>
+<path d="M196 192V219H884V192 M540 192V242" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M533 235l7 7 7 -7" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="116" y="253" width="848" height="101" rx="13" fill="#cbf8ed" stroke="none" stroke-width="1.5"/>
+<text x="540" y="292" fill="#073d3b" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" letter-spacing="0">Root = HKDF-SHA512 ( Z1 ‖ Z2 ‖ Z3 ‖ optional factor )</text>
+<text x="540" y="326" fill="#215751" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="500" text-anchor="middle" letter-spacing="0">Sorted by fingerprint and bound to the packet header</text>
+<path d="M540 354V383H285V410 M540 383H795V410" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M278 403l7 7 7 -7" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="35" y="422" width="500" height="135" rx="14" fill="#17394f" stroke="#37566b" stroke-width="1.5"/>
+<text x="285" y="455" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="1.4">PAYLOAD KEY</text>
+<text x="285" y="494" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" letter-spacing="0">Encrypt and authenticate</text>
+<text x="285" y="529" fill="#c7dce9" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" letter-spacing="0">ChaCha20-Poly1305 or AES-256-GCM</text>
+<path d="M788 403l7 7 7 -7" stroke="#75f2d6" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="545" y="422" width="500" height="135" rx="14" fill="#17394f" stroke="#37566b" stroke-width="1.5"/>
+<text x="795" y="455" fill="#75f2d6" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="1.4">COMMITMENT KEY</text>
+<text x="795" y="494" fill="#f8fcff" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" letter-spacing="0">Bind the key to the header</text>
+<text x="795" y="529" fill="#c7dce9" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" text-anchor="middle" letter-spacing="0">HMAC-SHA256 checked before decryption</text>
+</svg>

@@ -16,7 +16,7 @@ Use disposable data while the release review is open. No independent audit, hard
 
 ## Standalone XCQE and desktop checks
 
-The separate Python library passed both signed fixtures and exchanged records and multichunk streams in both directions with native XSIAR using both ciphers. It shares the application code and relies on cryptography. It does not change the native dependency register. A local 0.8.0 stream check sealed and reopened 1,610,678,271 disposable bytes with three keys in reverse order and verified the SHA-256 digest. A simulated test of the USB/NFC harness has no bearing on physical support. See [how to verify build provenance](RELEASE.md#signed-build-provenance).
+The separate Python library passed both signed fixtures and exchanged records and multichunk streams in both directions with native XSIAR using both ciphers. It shares the application code and relies on cryptography. It does not change the native dependency register. A local 0.8.0 stream check sealed and reopened 1,610,678,271 disposable bytes with three keys in reverse order and verified the SHA-256 digest. An additional sparse-file check encrypted 4,295,032,827 bytes with AES-256-GCM, verified both signatures with the Rust CLI and compared the decrypted stream length and SHA-256 digest with the source. This used a digest sink in place of writing a restored file. Three virtual WebAuthn devices also opened one packet in reverse order. Simulations do not establish physical support. See [how to verify build provenance](RELEASE.md#signed-build-provenance).
 
 ## Internal release review, 20 December 2026
 

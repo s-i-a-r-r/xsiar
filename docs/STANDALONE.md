@@ -2,7 +2,7 @@
 
 Use the standalone XSIAR library when your application needs signed files or database fields without installing the desktop, CLI or XSIAR Rust extension. Import it as `xsiar_xcqe`. Python 3.11 or later and a compatible build of `cryptography==51.0.1` are required. Both variants use the same packet format. Keep all key objects in the namespace that created them.
 
-**No recovery.** Every selected recipient must be able to unlock their key. Losing a key or an additional passphrase permanently prevents access. This example creates temporary keys for a single process. Use disposable data only. No independent audit has been performed.
+**No recovery.** Every selected recipient must be able to unlock their key. Losing a key or an additional passphrase permanently prevents access. This example creates temporary keys for a single process. Do not encrypt live records with these temporary keys. See the [validation record](https://github.com/s-i-a-r-r/xsiar/blob/main/docs/VALIDATION.md) before deployment.
 
 ## Try a database field
 

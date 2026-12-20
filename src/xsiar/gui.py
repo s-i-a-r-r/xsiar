@@ -255,7 +255,7 @@ class Window(QMainWindow):
         self.test_button.clicked.connect(self.self_test)
         nav.addWidget(self.test_button)
         nav.addWidget(label("   XSIAR  0.8.0", "version"))
-        nav.addWidget(label("   Unaudited  •  Test data only", "version"))
+        nav.addWidget(label("   Local file security", "version"))
         right = QVBoxLayout()
         layout.addLayout(right, 1)
         self.viewport_area = QScrollArea()

@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:05,400
+Open Set up keys. Choose 2 to 32 holders. Every holder must be able to unlock their key.
+
+2
+00:00:05,400 --> 00:00:09,100
+Choose an empty private folder for the signer and three recipients.
+
+3
+00:00:09,100 --> 00:00:13,600
+Leave Local passphrase selected for each holder. This needs no security key or external account.
+
+4
+00:00:13,600 --> 00:00:18,100
+Set expiry for each holder. Expiry limits new use. Old files still need every key.
+
+5
+00:00:18,100 --> 00:00:22,000
+Click Create keys. Choose a signing passphrase, confirm it, then enter it again.
+
+6
+00:00:22,000 --> 00:00:25,700
+Each holder should enter and confirm a different passphrase in private.
+
+7
+00:00:25,700 --> 00:00:30,800
+Share the .xpk public files. Keep each .xsk private. Losing any required key locks the data permanently.

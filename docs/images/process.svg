@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="376" viewBox="0 0 1080 376" role="img" aria-labelledby="t d">
+<title id="t">Seal and open a file</title><desc id="d">Sender selects the group, encrypts and signs. Reader verifies the signatures, unlocks every key and authenticates the file before saving a new copy.</desc>
+<defs><linearGradient id="bg" x2="100%" y2="85%"><stop stop-color="#0c1931"/><stop offset="1" stop-color="#10354b"/></linearGradient></defs>
+<rect x="0" y="0" width="1080" height="376" rx="22" fill="#f1f6fa" stroke="none" stroke-width="1.5"/>
+<rect x="28" y="36" width="130" height="122" rx="13" fill="#007567" stroke="none" stroke-width="1.5"/>
+<text x="93" y="106" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="1.4">SENDER</text>
+<rect x="185" y="36" width="267" height="122" rx="13" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="201" y="66" fill="#007567" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0">01</text>
+<text x="201" y="101" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">Select public keys</text>
+<text x="201" y="132" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Every holder’s .xpk</text>
+<path d="M452 97h25" stroke="#007567" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470 90l7 7 -7 7" stroke="#007567" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="483" y="36" width="267" height="122" rx="13" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="499" y="66" fill="#007567" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0">02</text>
+<text x="499" y="101" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">Encrypt the file</text>
+<text x="499" y="132" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Use the matching cipher</text>
+<path d="M750 97h25" stroke="#007567" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M768 90l7 7 -7 7" stroke="#007567" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="781" y="36" width="267" height="122" rx="13" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="797" y="66" fill="#007567" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0">03</text>
+<text x="797" y="101" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">Sign the packet</text>
+<text x="797" y="132" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Keep .xsign private</text>
+<rect x="28" y="214" width="130" height="122" rx="13" fill="#245585" stroke="none" stroke-width="1.5"/>
+<text x="93" y="284" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="1.4">READER</text>
+<rect x="185" y="214" width="267" height="122" rx="13" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="201" y="244" fill="#245585" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0">01</text>
+<text x="201" y="279" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">Verify both signatures</text>
+<text x="201" y="310" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Use a trusted .xverify</text>
+<path d="M452 275h25" stroke="#245585" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470 268l7 7 -7 7" stroke="#245585" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="483" y="214" width="267" height="122" rx="13" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="499" y="244" fill="#245585" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0">02</text>
+<text x="499" y="279" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">Unlock all keys</text>
+<text x="499" y="310" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Supply every .xsk</text>
+<path d="M750 275h25" stroke="#245585" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M768 268l7 7 -7 7" stroke="#245585" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="781" y="214" width="267" height="122" rx="13" fill="white" stroke="#cfdee9" stroke-width="1.5"/>
+<text x="797" y="244" fill="#245585" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0">03</text>
+<text x="797" y="279" fill="#132944" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="600" text-anchor="start" letter-spacing="0">Check and save</text>
+<text x="797" y="310" fill="#415c73" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Write a new copy</text>
+<path d="M915 158V185H320V207" stroke="#245585" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M313 200l7 7 7 -7" stroke="#245585" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="498" y="166" width="235" height="37" rx="18" fill="#dae9f8" stroke="none" stroke-width="1.5"/>
+<text x="615" y="191" fill="#245585" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="0">Signed .xs3 packet</text>
+</svg>

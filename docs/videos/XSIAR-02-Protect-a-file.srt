@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:04,200
+Open Protect a file. This example continues in the same session after key setup.
+
+2
+00:00:04,200 --> 00:00:08,400
+Browse to the input file. Review the suggested .xs3 destination. The original stays readable.
+
+3
+00:00:08,400 --> 00:00:12,600
+Choose the private .xsign signing key. Keep it with the person signing the file.
+
+4
+00:00:12,600 --> 00:00:18,000
+Select each .xpk file. Use Add for other folders. Choose the same cipher you used during key setup.
+
+5
+00:00:18,000 --> 00:00:24,000
+If you add context, keep the exact text. An extra file passphrase will also be required to open the file.
+
+6
+00:00:24,000 --> 00:00:28,200
+Click Protect file. Check that every holder can unlock their key before you continue.
+
+7
+00:00:28,200 --> 00:00:33,300
+There is no recovery. Choose OK only if you accept that risk, then enter the signing passphrase.
+
+8
+00:00:33,300 --> 00:00:37,800
+The encrypted copy is ready. Verify and reopen it before relying on the new file.

@@ -15,39 +15,80 @@
 
 # XSIAR
 
-XSIAR encrypts files and database records locally using hybrid post-quantum key exchange. Choose **2 to 32 recipient keys**. Every selected key is required to open the protected copy. The sender signs the packet. Readers verify it with a trusted public key. The signing key cannot replace a recipient.
+XSIAR encrypts files and database records locally. Choose **2 to 32 recipient keys**. Every selected key is required to open the encrypted copy. Use the desktop, terminal or [XCQE library](docs/STANDALONE.md).
 
-**[Download main ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip)** · **[Desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain)** · **[Start here](START-HERE.md)** · **[Command cookbook](docs/COOKBOOK.md)** · **[XCQE library](docs/STANDALONE.md)** · **[Verify downloads](docs/RELEASE.md#signed-build-provenance)**
+**[Get the desktop](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain)** · **[Main source ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip)** · **[Start here](START-HERE.md)** · **[Verify a download](docs/RELEASE.md#signed-build-provenance)** · **[Release status](docs/STATUS.md)**
 
-> [!IMPORTANT]
-> **No recovery.** Losing any required key, its unlocking credential or an extra file passphrase permanently prevents access. Keep each key under separate control and test the entire workflow with disposable data.
->
-> **Not independently audited.** The source on main is 0.8.0. [Release checks](docs/VALIDATION.md) remain open. If you installed [0.7.0 from PyPI](https://pypi.org/project/xsiar/0.7.0/), use its [matching guide](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md) and keep that application until you have [verified your migration](docs/MIGRATION.md).
+> **No recovery.** Losing any required key, unlocking credential or additional file passphrase permanently locks the encrypted copy. Keep the original until you have reopened and compared the copy.
 
-## 🖥️ Protect your first file
+## 🎬 Watch the desktop guides
 
-![XSIAR desktop showing a sample file, three public recipient bundles and a signing key](docs/images/desktop.png)
+Choose **Run self-test** to check both ciphers without touching your files. Select a preview for the full video. [Read the transcripts](docs/videos/README.md).
 
-**Try it without a device.** Choose **Run self-test** in the sidebar. XSIAR uses temporary keys and a sample message. It checks both ciphers, verifies all three keys work together and rejects incomplete key sets and damaged packets. No files are saved.
+| **01 · Set up three keys** | **02 · Protect a file** |
+| :--- | :--- |
+| [![Set up three keys, captioned walkthrough](docs/videos/XSIAR-01-Set-up-keys.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-01-Set-up-keys.mp4) | [![Protect a file, captioned walkthrough](docs/videos/XSIAR-02-Protect-a-file.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-02-Protect-a-file.mp4) |
+| [▶ MP4 · 31 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-01-Set-up-keys.mp4) · [Captions](docs/videos/XSIAR-01-Set-up-keys.srt) | [▶ MP4 · 38 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-02-Protect-a-file.mp4) · [Captions](docs/videos/XSIAR-02-Protect-a-file.srt) |
 
-1. **Set up keys.** Choose an empty private folder. Keep the three local passphrases or select 2 to 32 holders. Each holder can choose a passphrase or a [compatible passkey](docs/PASSKEYS.md) and an [expiry date](docs/KEY_LIFECYCLE.md).
-2. **Protect a file.** Choose a disposable file and review the suggested destination. Check the signer, every public bundle and the cipher before confirming.
-3. **Verify a file.** Confirm the signer’s public verification file through a trusted channel. Check both signatures, then compare the decrypted bytes with the original.
-4. **Open a file.** Supply every holder’s private-use file, repeat any original context and complete the unlock prompts. Choose a new destination.
+| **03 · Verify and open** | **04 · Migrate an export** |
+| :--- | :--- |
+| [![Verify and open, captioned walkthrough](docs/videos/XSIAR-03-Verify-and-open.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-03-Verify-and-open.mp4) | [![Migrate an export, captioned walkthrough](docs/videos/XSIAR-04-Migrate-an-export.webp)](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-04-Migrate-an-export.mp4) |
+| [▶ MP4 · 41 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-03-Verify-and-open.mp4) · [Captions](docs/videos/XSIAR-03-Verify-and-open.srt) | [▶ MP4 · 33 sec](https://github.com/s-i-a-r-r/xsiar/raw/refs/heads/main/docs/videos/XSIAR-04-Migrate-an-export.mp4) · [Captions](docs/videos/XSIAR-04-Migrate-an-export.srt) |
 
-## 🔑 Which files can I share?
+## 🧭 Choose your next step
 
-| File | Purpose | Who needs it |
-| --- | --- | --- |
-| `.xpk` | Signed public recipient bundle | Share with the sender |
-| `.xsk` | Encrypted software key or passkey descriptor | Keep with its holder |
-| `.xsign` | Private signing key | Keep with the signer |
-| `.xverify` | Public verification key | Give readers an independently verified copy |
-| `.xs3` | Signed, encrypted file | Deliver to the intended group |
+![Select Protect for ordinary files, Migrate for exports, Verify to check the signature, or Open to read a packet.](docs/images/choose.svg)
 
-## ⌨️ Try the terminal
+**Moving an existing key?** **Migrate a copy** preserves and verifies exported SSH keys, RSA keys, certificates and token files byte for byte. Account access stays unchanged. See [supported formats](docs/MIGRATION.md).
 
-[Install from main](START-HERE.md#build-from-source) and create a disposable `note.txt` in a private directory. Use different passphrases when prompted. These commands create two recipient keys and reopen a signed copy.
+### Choose a method for each holder
+
+![Use a local passphrase, a browser passkey with PRF support or a compatible USB authenticator.](docs/images/unlock.svg)
+
+Choose **Local passphrase** for device-free setup. Each holder can have a separate expiry. Expiry blocks new use by default. Older packets still need the original keys. See [passkeys](docs/PASSKEYS.md) and [rotation](docs/KEY_LIFECYCLE.md).
+
+## 🔐 From original file to verified copy
+
+![Sender selects public keys, encrypts and signs. Reader checks both signatures, unlocks every key and saves a verified copy.](docs/images/process.svg)
+
+| File | What to do with it |
+| --- | --- |
+| `.xpk` | Give each public recipient bundle to the sender. |
+| `.xsk` | Keep this encrypted key or passkey descriptor with its holder. |
+| `.xsign` | Keep the signing key private. It cannot unlock the file. |
+| `.xverify` | Give readers a verification key through a trusted channel. |
+| `.xs3` | Send the encrypted packet. The original file stays readable. |
+
+**Verify a file** can check the signer without private keys. To check the contents, choose **Compare decrypted bytes with original** and supply every holder’s key. For mixed groups, select **Choose separately for each key**.
+
+## 🧮 How the keys work
+
+![Three hybrid secrets feed one root derivation, then separate encryption and commitment keys.](docs/images/key-schedule.svg)
+
+1. **One contribution per holder.** ML-KEM-1024 and ephemeral X25519 produce two secrets per holder. HKDF-SHA512 combines them with that holder’s public keys and exchange data into one contribution `Zᵢ`.
+2. **All contributions together.** XSIAR sorts by recipient fingerprint. The diagram shows the inputs for three holders. The double bars mean joining byte strings in order. An optional extra passphrase contributes a separate Argon2id result.
+3. **Two derived keys.** HKDF derives separate keys for payload encryption and the HMAC commitment. Before opening the file, XSIAR checks both signatures, then checks the commitment before decrypting. The packet stores no copy of the payload key.
+
+<details>
+<summary><strong>See the derivation and file processing steps</strong></summary>
+
+`F(secret, salt, label)` derives 32 bytes using HKDF-SHA512 with a [prefixed label](docs/FORMAT.md#authenticated-bytes). Let `D` mean SHA-256, `P` the prefix of the packet and `H` the header through the ordered recipient entries. `W` is empty unless the passphrase factor is enabled.
+
+```text
+Zᵢ      = F(mlkem_secretᵢ || x25519_secretᵢ, D(P), "hybrid" || exchangesᵢ || public_keysᵢ)
+root    = F(Z₁ || … || Zₙ || W, D(H), "root" || ordered_fingerprints)
+payload = F(root, D(H), "payload")
+commit  = F(root, D(H), "commit")
+```
+
+The default file cipher is ChaCha20-Poly1305. AES-256-GCM is selectable with matching bundles. XSIAR authenticates each 64 KiB streaming chunk and marks the final chunk. ML-DSA-65 and Ed25519 sign the packet transcript, including the context hash. Context binds a record to its tenant, table, row, field and version. Size buckets, fingerprints and recipient count remain visible.
+
+[Full design](docs/DESIGN.md) · [Packet layout](docs/FORMAT.md) · [Threat model](docs/THREAT_MODEL.md)
+</details>
+
+## ⌨️ Try it in a terminal
+
+After [installation](START-HERE.md), use an example file named `note.txt`. Enter different passphrases when prompted.
 
 ```sh
 xsiar sign-keygen owner
@@ -57,22 +98,12 @@ xsiar seal note.txt note.xs3 --to alice --to bob
 xsiar unseal note.xs3 copy.txt --key alice --key bob --trust owner
 ```
 
-Compare `copy.txt` with `note.txt`. Keep the original. The [cookbook](docs/COOKBOOK.md) covers signatures, passphrases, SSH exports, file comparison and local storage.
-
 ## 🧩 Integrate XCQE
 
-Use [`xsiar.xcqe`](src/xsiar/xcqe.py) from the installed package to protect a database field. The reader supplies the original tenant, table, row, field and version. See the [integration guide](docs/XCQE.md), [SQLite example](examples/xcqe_sqlite.py), [event capture](examples/capture.py) and [Node.js bridge](examples/xcqe_node.mjs).
+Choose the [standalone Python library](docs/STANDALONE.md) or [native interface](docs/XCQE.md). Both use the same packet format. Explore the [SQLite example](examples/xcqe_sqlite.py), [Node.js bridge](examples/xcqe_node.mjs) and [command cookbook](docs/COOKBOOK.md).
 
-## 🛡️ How protection works
+**Version guide.** Main contains 0.8.0. The [PyPI release](https://pypi.org/project/xsiar/0.7.0/) is 0.7.0 and uses different access rules. Follow its [matching guide](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md). Review the [outstanding release checks](docs/STATUS.md) before deployment.
 
-| Layer | Implementation |
-| --- | --- |
-| Recipient keys | ML-KEM-1024 and X25519 for every holder |
-| File encryption | ChaCha20-Poly1305 by default or AES-256-GCM with matching bundles |
-| Signatures | The CLI verifies ML-DSA-65 and Ed25519 before decryption |
-| Large files | Authenticated 64 KiB chunks with a checked final chunk |
-| Visible metadata | Padded size bucket, recipient count and key fingerprints |
-
-[Feature checklist](docs/STATUS.md) · [Documentation](docs/README.md) · [Threat model](docs/THREAT_MODEL.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Documentation](docs/README.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Maintained by [s-i-a-r-r](https://github.com/s-i-a-r-r) · [Apache License 2.0](LICENSE)

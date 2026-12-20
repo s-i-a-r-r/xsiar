@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:04,500
+Use a local file you are authorized to export. Keep the original software and credentials.
+
+2
+00:00:04,500 --> 00:00:08,700
+Open Migrate a copy. Select the exported file and choose a fresh .xs3 destination.
+
+3
+00:00:08,700 --> 00:00:13,800
+Choose Exported file or key for an exact copy. An exported SSH key stays an SSH key.
+
+4
+00:00:13,800 --> 00:00:18,900
+Select the signing key and every new public .xpk file. Match the cipher to your key setup.
+
+5
+00:00:18,900 --> 00:00:23,400
+Select all corresponding .xsk files. XSIAR needs them to reopen and check the new copy.
+
+6
+00:00:23,400 --> 00:00:27,600
+Click Migrate and verify. Read the warning, then complete the signing and holder prompts.
+
+7
+00:00:27,600 --> 00:00:33,000
+The new packet matched the export. This process does not change your login or replace a device passkey.
