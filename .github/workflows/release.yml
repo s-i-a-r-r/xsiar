@@ -1,5 +1,8 @@
 name: Publish verified packages
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml]
   workflow_dispatch:
     inputs:
       target:
@@ -14,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -154,3 +158,112 @@ jobs:
             sleep 20
           done
           exit 1
+  # A one-time promotion of the already tested portable artifacts. Publishing
+  # a different pair requires a new review. Native releases remain separate.
+  portable-review:
+    if: >-
+      github.event_name == 'push' && github.repository == 's-i-a-r-r/xsiar' &&
+      github.ref == 'refs/heads/main' && github.event.before == 'b47f8d6109bfe98d67010f1119d0a2dbabfb1bc2' &&
+      github.event.head_commit.message == 'Publish verified portable XSIAR 0.8.0 on PyPI'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm release inputs and successful checks on the same source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'b47f8d6109bfe98d67010f1119d0a2dbabfb1bc2'
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/release.yml
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          require_run() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" |
+              jq -e --arg wf ".github/workflows/$2.yml" '
+                .head_sha == "b47f8d6109bfe98d67010f1119d0a2dbabfb1bc2" and .event == "push" and
+                .head_branch == "main" and .path == $wf and .conclusion == "success"'
+          }
+          require_run 50605649041 portable
+          require_run 50605649001 reference
+          require_run 50605648992 license
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/50605649041/jobs?filter=latest&per_page=100" |
+            jq -e '(.jobs | length) == 11 and all(.jobs[]; .conclusion == "success")'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: portable-pypi
+          run-id: 50605649041
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Recheck reviewed bytes, package contents and license
+        run: |
+          set -euo pipefail
+          python -m pip install 'tomli-w==1.2.0' 'packaging==26.4'
+          python tools/portable.py verify dist > SHA256SUMS
+          python tools/license_check.py dist/*
+          printf '%s\n' 'aad7adc6e6f4f5c38d8b0a629f0a188746c053c925b0b8eda22145a3680a4f3a  xsiar-0.8.0-py3-none-any.whl' 'ead8bf93fb4cb4463478894ba7edfc274fd9599a8cc669b7ba7ef0e6bd361492  xsiar-0.8.0.tar.gz' | cmp - SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-reviewed
+          path: dist/*
+          if-no-files-found: error
+  portable-publish:
+    needs: portable-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: portable-reviewed
+          path: dist
+      - name: Require exactly the verified portable wheel and source
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          test "$(find . -mindepth 1 | wc -l)" -eq 2
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
+          printf '%s\n' 'aad7adc6e6f4f5c38d8b0a629f0a188746c053c925b0b8eda22145a3680a4f3a  xsiar-0.8.0-py3-none-any.whl' 'ead8bf93fb4cb4463478894ba7edfc274fd9599a8cc669b7ba7ef0e6bd361492  xsiar-0.8.0.tar.gz' | sha256sum --check --strict -
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          attestations: true
+  portable-confirm:
+    needs: portable-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Read back publisher, version, files and hashes
+        run: |
+          printf '%s\n' 'aad7adc6e6f4f5c38d8b0a629f0a188746c053c925b0b8eda22145a3680a4f3a  xsiar-0.8.0-py3-none-any.whl' 'ead8bf93fb4cb4463478894ba7edfc274fd9599a8cc669b7ba7ef0e6bd361492  xsiar-0.8.0.tar.gz' > SHA256SUMS
+          for attempt in {1..8}; do
+            if python tools/index_check.py pypi SHA256SUMS --portable; then exit 0; fi
+            sleep 20
+          done
+          exit 1
+      - name: Verify the registry wheel in a clean environment
+        run: |
+          python -m pip download --no-cache-dir --no-deps --only-binary=:all: 'xsiar==0.8.0'
+          printf '%s\n' 'aad7adc6e6f4f5c38d8b0a629f0a188746c053c925b0b8eda22145a3680a4f3a  xsiar-0.8.0-py3-none-any.whl' | sha256sum --check --strict -
+          python -m pip install --only-binary=:all: xsiar-0.8.0-py3-none-any.whl
+          python -m pip check
+          xsiar --version
+          xsiar demo
