@@ -38,9 +38,10 @@ jobs:
           CHUTNEY_START_TIME: "90"
           MOGRA_TEST_PUBLIC_WEB: "1"
         run: |
-          mkdir -p "$RUNNER_TEMP/tor-bin"
-          (cd "$RUNNER_TEMP/tor-bin" && sudo apt-get update -qq && apt-get download tor && dpkg-deb -x tor_*.deb extracted)
-          export PATH="$RUNNER_TEMP/tor-bin/extracted/usr/bin:$PATH"
+          sudo systemctl mask tor.service tor@default.service
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tor
+          tor --version
           export CHUTNEY_PATH="$GITHUB_WORKSPACE/chutney"
           cd "$CHUTNEY_PATH"
           network=networks/hs-v3-min
