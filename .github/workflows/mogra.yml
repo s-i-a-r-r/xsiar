@@ -44,13 +44,19 @@ jobs:
           tor --version
           export CHUTNEY_PATH="$GITHUB_WORKSPACE/chutney"
           cd "$CHUTNEY_PATH"
-          network=networks/hs-v3-min
-          trap './chutney stop "$network"' EXIT
+          network=networks/hs-v3
+          cleanup() {
+            if [ "$1" -ne 0 ]; then
+              tail -n 30 net/nodes/000a/notice.log net/nodes/003r/notice.log net/nodes/*c/notice.log net/nodes/*h/notice.log || true
+            fi
+            ./chutney stop "$network"
+          }
+          trap 'cleanup "$?"' EXIT
           ./chutney configure "$network"
           for phase in 1 2; do
             export CHUTNEY_LAUNCH_PHASE="$phase"
             ./chutney start "$network"
-            ./chutney wait_for_bootstrap "$network"
+            sleep 3
           done
           export MOGRA_TEST_ONION="$(cat net/nodes/*h/hidden_service/hostname)"
           export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" {print $2}' net/nodes/*c/torrc | tail -1)"

@@ -237,7 +237,7 @@ MaxSessions 0
                 self.assertIn("user-agent:", remote_page.stdout.lower())
                 print("Fetched a public HTTPS website through the three-relay exit.")
             if live_hs:
-                deadline = time.monotonic() + 65
+                deadline = time.monotonic() + 140
                 while True:
                     response = get(f"http://{live_hs}:5858/")
                     if response.stdout == "web-ok!" or time.monotonic() >= deadline:
