@@ -108,7 +108,20 @@ def source(path: Path, version: str) -> None:
                 and ".." not in member.name.split("/")
                 and "\\" not in member.name
             )
-        for name in ["PKG-INFO", "Cargo.lock", "PYPI.md", "src/xsiar/xcqe.py", "src/xsiar/gui.py"]:
+        for name in [
+            "PKG-INFO",
+            "Cargo.lock",
+            "PYPI.md",
+            "src/xsiar/xcqe.py",
+            "src/xsiar/gui.py",
+            "formal/check.py",
+            "formal/packet.pv.in",
+            "formal/schedule.pv.in",
+            "formal/commitment.pv",
+            "formal/run.sh",
+            "formal/test_checks.py",
+            "docs/FORMAL.md",
+        ]:
             f = tar.extractfile(root + name)
             if f is None:
                 raise ValueError("Missing required source file")

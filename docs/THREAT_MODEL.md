@@ -8,4 +8,6 @@ A compromised host, malicious library, endpoint malware and runtime side channel
 
 Losing any required key or extra passphrase permanently loses access. There is no override. Packet size, padded bucket, number of recipients, suite, flags, signer and recipient fingerprints are visible. Interaction order and device prompts can disclose local information even when error messages are identical.
 
-The optional XCQE phase-table envelope is a classical simulation outside the security argument and any core protocol model. No security property relies on it.
+See the [symbolic checks](FORMAL.md) for modelled disclosures, assumptions and exclusions.
+
+The proposed XCQE phase-table envelope is a classical simulation outside the security argument and any core protocol model. No security property relies on it.

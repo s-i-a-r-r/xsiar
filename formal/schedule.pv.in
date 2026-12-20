@@ -1,0 +1,16 @@
+(* One undisclosed contribution. All others are published in full. *)
+free net: channel.
+free headerDigest, fingerprints: bitstring.
+fun root(bitstring,bitstring,bitstring):bitstring.
+fun payload(bitstring,bitstring):bitstring.
+fun commitKey(bitstring,bitstring):bitstring.
+fun mac(bitstring,bitstring,bitstring):bitstring.
+event derived(bitstring).
+query k:bitstring; event(derived(k)) && attacker(k) ==> false.
+query k:bitstring; event(derived(k)).
+process
+ @INPUTS@
+ let r = root((@SECRETS@),headerDigest,fingerprints) in
+ let key = payload(r,headerDigest) in
+ event derived(key);
+ out(net,mac(commitKey(r,headerDigest),headerDigest,key))

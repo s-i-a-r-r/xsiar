@@ -1,0 +1,14 @@
+(* Independent of roster size. The environment chooses arbitrary headers,
+   roots and candidate keys. Ideal MAC and hash are free constructors. *)
+free net: channel.
+fun hash(bitstring):bitstring.
+fun commitKey(bitstring,bitstring):bitstring.
+fun mac(bitstring,bitstring,bitstring):bitstring.
+event bound(bitstring,bitstring,bitstring).
+query h:bitstring,g:bitstring,t:bitstring,k:bitstring,j:bitstring;
+  event(bound(h,t,k)) && event(bound(g,t,j)) ==> (k = j && h = g).
+query h:bitstring,t:bitstring,k:bitstring; event(bound(h,t,k)).
+process
+ !in(net,(header:bitstring,r:bitstring,candidate:bitstring));
+ let tag = mac(commitKey(r,hash(header)),hash(header),candidate) in
+ event bound(header,tag,candidate)

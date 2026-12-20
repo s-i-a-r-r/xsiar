@@ -32,6 +32,11 @@ jobs:
           test -s docs/AUDIT_PACKAGE.md
           test -s docs/FORMAL.md
           test -s docs/RELEASE.md
+      - name: Require full symbolic checks on the tagged sources
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ocaml
+          bash formal/run.sh --full
       - run: |
           python -m pip install -r requirements.lock
           python -m pip install . --no-deps --no-build-isolation

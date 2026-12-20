@@ -42,7 +42,7 @@ module-name = "xsiar._native"
 python-source = "src"
 bindings = "pyo3"
 locked = true
-include = [{path="examples/*", format="sdist"}, {path="START-HERE.md", format="sdist"}, {path="tools/wheel-rust.sh", format="sdist"}, {path="wheels.lock", format="sdist"}, {path = "tests/*.py", format = "sdist"}, {path = "tests/vectors/*.json", format = "sdist"}, {path = "tests/vectors/README.md", format = "sdist"}, {path = "rust-toolchain.toml", format="sdist"}, {path = "docs/*.md", format = "sdist"}, {path = "tools/*.py", format = "sdist"}, {path = "requirements.lock", format = "sdist"}]
+include = [{path="formal/*.pv*", format="sdist"}, {path="formal/*.py", format="sdist"}, {path="formal/run.sh", format="sdist"}, {path="examples/*", format="sdist"}, {path="START-HERE.md", format="sdist"}, {path="tools/wheel-rust.sh", format="sdist"}, {path="wheels.lock", format="sdist"}, {path = "tests/*.py", format = "sdist"}, {path = "tests/vectors/*.json", format = "sdist"}, {path = "tests/vectors/README.md", format = "sdist"}, {path = "rust-toolchain.toml", format="sdist"}, {path = "docs/*.md", format = "sdist"}, {path = "tools/*.py", format = "sdist"}, {path = "requirements.lock", format = "sdist"}]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

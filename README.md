@@ -18,7 +18,7 @@
 
 XSIAR encrypts files and database records locally. Choose **2 to 32 recipient keys**. Every selected key is required to open the encrypted copy. Use the desktop, terminal or [XCQE library](docs/STANDALONE.md).
 
-**[Get the desktop](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain)** · **[Main source ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip)** · **[Start here](START-HERE.md)** · **[Verify a download](docs/RELEASE.md#signed-build-provenance)** · **[Release status](docs/STATUS.md)**
+**[Get the desktop](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml?query=branch%3Amain)** · **[Main source ZIP](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip)** · **[Start here](START-HERE.md)** · **[Verify a download](docs/RELEASE.md#signed-build-provenance)** · **[Release status](docs/STATUS.md)** · **[Protocol checks](docs/FORMAL.md)**
 
 > **No recovery.** Losing any required key, unlocking credential or additional file passphrase permanently locks the encrypted copy. Keep the original until you have reopened and compared the copy.
 

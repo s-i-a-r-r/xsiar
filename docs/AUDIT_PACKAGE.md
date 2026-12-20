@@ -14,6 +14,6 @@
 
 ## Evidence boundaries
 
-The [internal review](SELF_REVIEW.md) records functional checks only. Differential cases, known-answer samples, parser fuzzing and successful builds cannot establish protocol security. The formal model, physical-device matrix, platform signing, outstanding dependency reviews and cross-host reproducibility are open. No future experimental envelope or age interoperability is covered.
+The [internal review](SELF_REVIEW.md) records functional checks only. Differential cases, known-answer samples, parser fuzzing and successful builds cannot establish protocol security. The [symbolic checks](FORMAL.md) cover idealized signed packets with two or three holders, derivation for every supported roster size and a separate commitment property. The physical-device matrix, platform signing, outstanding dependency reviews and cross-host reproducibility are open. No future experimental envelope or age interoperability is covered.
 
 Use the [private reporting channel](../SECURITY.md) for concerns. Include a version, expected and observed behavior, the affected component and a minimal synthetic test. Do not attach real passkey URLs, keys, account data, production packets or secrets.

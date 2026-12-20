@@ -6,6 +6,10 @@ XSIAR now uses the same product name in the desktop, documentation and build dow
 
 Breaking change. All 2 to 32 named recipients must participate. Signed packets use hybrid recipient keys, hybrid signatures, a commitment and optional size padding. The CLI supports signed recipient lifetimes, rotation, revocation snapshots, optional passphrase factors and passkey-derived identities. See [migration](docs/MIGRATION.md). Earlier release history remains under the [0.7.0 tag](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/CHANGELOG.md).
 
+### Protocol checks
+
+- Include [runnable ProVerif models](docs/FORMAL.md) in the source release. Check signed packets, the key schedule and commitment on pushes and require the full matrix for publication. No wire changes.
+
 ### License and package checks
 
 - Validate the complete Apache-2.0 license in the repository and application packages. Ship the license with the desktop app and check it during packaging. Remove the unused BSD-2-Clause allowance from the Rust license policy.

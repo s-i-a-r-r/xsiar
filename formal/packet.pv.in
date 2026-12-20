@@ -1,0 +1,88 @@
+(* Signed, single-message protocol. See docs/FORMAL.md for the abstraction. *)
+set traceDisplay = short.
+free net: channel.
+free chacha, aes, signedProfile, ctx, size: bitstring.
+free message: bitstring [private].
+fun hash(bitstring):bitstring.
+
+(* Separate ideal encapsulation and ephemeral agreement. *)
+fun mpub(bitstring):bitstring.
+fun xpub(bitstring):bitstring.
+fun kem(bitstring,bitstring):bitstring.
+fun msecret(bitstring,bitstring):bitstring.
+reduc forall sk:bitstring, coins:bitstring;
+    decap(kem(mpub(sk),coins),sk) = msecret(mpub(sk),coins).
+fun agree(bitstring,bitstring):bitstring.
+reduc forall x:bitstring, y:bitstring; receiveX(x,xpub(y)) = agree(y,xpub(x)).
+
+(* Distinct functions stand for separate HKDF labels. *)
+fun hybrid(bitstring,bitstring,bitstring,bitstring):bitstring.
+fun root(bitstring,bitstring,bitstring):bitstring.
+fun payload(bitstring,bitstring):bitstring.
+fun commitKey(bitstring,bitstring):bitstring.
+fun mac(bitstring,bitstring,bitstring):bitstring.
+fun aead(bitstring,bitstring,bitstring,bitstring):bitstring.
+reduc forall p:bitstring,k:bitstring,n:bitstring,a:bitstring;
+    decrypt(aead(p,k,n,a),k,n,a) = p.
+
+fun mlpk(bitstring):bitstring.
+fun edpk(bitstring):bitstring.
+fun mlSign(bitstring,bitstring):bitstring.
+fun edSign(bitstring,bitstring):bitstring.
+reduc forall m:bitstring, sk:bitstring; mlCheck(mlSign(m,sk),mlpk(sk)) = m.
+reduc forall m:bitstring, sk:bitstring; edCheck(edSign(m,sk),edpk(sk)) = m.
+
+event derived(bitstring).
+event sent(bitstring,bitstring,bitstring,bitstring,bitstring,bitstring).
+event verified(bitstring,bitstring,bitstring,bitstring,bitstring,bitstring).
+event opened(bitstring).
+query k:bitstring; event(derived(k)) && attacker(k) ==> false.
+query attacker(message).
+query s:bitstring,ids:bitstring,h:bitstring,t:bitstring,l:bitstring,c:bitstring;
+  event(verified(s,ids,h,t,l,c)) ==> event(sent(s,ids,h,t,l,c)).
+(* Positive control. A valid packet must actually be accepted. *)
+query event(opened(chacha)).
+query event(opened(aes)).
+
+process
+ new ml:bitstring; new ed:bitstring;
+ let trust = (mlpk(ml),edpk(ed)) in
+ out(net,trust);
+ @KEYS@
+ @EXPOSE@
+ (
+  (!
+   in(net,s:bitstring);
+   if s = chacha || s = aes then
+   new nonce:bitstring;
+   let prefix = (signedProfile,s,nonce,hash(trust)) in
+   @SEND@
+   let ids = (@IDS@) in
+   let h = (prefix,(@ENTRIES@)) in
+   let r = root((@SECRETS@),hash(h),ids) in
+   let k = payload(r,hash(h)) in
+   event derived(k);
+   let t = mac(commitKey(r,hash(h)),hash(h),k) in
+   let c = aead(message,k,nonce,(h,ctx)) in
+   let digest = hash((h,t,size,c,hash(ctx))) in
+   event sent(s,ids,h,t,size,c);
+   out(net,(h,t,size,c,mlSign(digest,ml),edSign(digest,ed)))
+  ) | (!
+   in(net,(head:bitstring,tag:bitstring,len:bitstring,body:bitstring,
+           sigM:bitstring,sigE:bitstring));
+   let d = hash((head,tag,len,body,hash(ctx))) in
+   if mlCheck(sigM,mlpk(ml)) = d then
+   if edCheck(sigE,edpk(ed)) = d then
+   let (p:bitstring,(@READ@)) = head in
+   let (=signedProfile,suite:bitstring,iv:bitstring,=hash(trust)) = p in
+   if suite = chacha || suite = aes then
+   let recipients = (@READIDS@) in
+   event verified(suite,recipients,head,tag,len,body);
+   @RECEIVE@
+   let rr = root((@RECOVERED@),hash(head),recipients) in
+   let key = payload(rr,hash(head)) in
+   if mac(commitKey(rr,hash(head)),hash(head),key) = tag then
+   let plain = decrypt(body,key,iv,(head,ctx)) in
+   if plain = message then event opened(suite)
+  )
+ )
