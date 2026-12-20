@@ -22,6 +22,20 @@ XSIAR encrypts files and database records locally. Choose **2 to 32 recipient ke
 
 > **No recovery.** Losing any required key, unlocking credential or additional file passphrase permanently locks the encrypted copy. Keep the original until you have reopened and compared the copy.
 
+## Install the Python edition
+
+[PyPI packages](https://pypi.org/project/xsiar/) · [Portable build checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml) · [Package contents](portable/README.md)
+
+The portable 0.8.0 package uses Python with pinned cryptography primitives. It has no XSIAR Rust extension. It supports the CLI, optional Qt desktop, records and streams. Python cannot guarantee secret memory erasure. The separate native build still requires dependency review.
+
+Check the version available on PyPI before installing. Use a new virtual environment. Keep your old installation and original files for [migration](docs/MIGRATION.md).
+
+```sh
+python -m pip install "xsiar[gui]==0.8.0"
+xsiar demo
+xsiar gui
+```
+
 ## 🎬 Watch the desktop guides
 
 Choose **Run self-test** to check both ciphers without touching your files. Select a preview for the full video. [Read the transcripts](docs/videos/README.md).

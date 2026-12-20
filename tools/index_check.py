@@ -11,7 +11,7 @@ from urllib.request import urlopen
 INDEX = {"pypi": "https://pypi.org", "testpypi": "https://test.pypi.org"}
 
 
-def manifest(text: str, version: str) -> dict[str, str]:
+def manifest(text: str, version: str, *, portable: bool = False) -> dict[str, str]:
     """Require the same release inventory as the inspector. No packages are installed."""
     expected = {}
     for row in text.splitlines():
@@ -25,6 +25,10 @@ def manifest(text: str, version: str) -> dict[str, str]:
         ):
             raise ValueError("Unexpected release manifest entry")
         expected[name] = digest
+    if portable:
+        if set(expected) != {f"xsiar-{version}.tar.gz", f"xsiar-{version}-py3-none-any.whl"}:
+            raise ValueError("Incomplete portable release manifest")
+        return expected
     if len(expected) != 6 or f"xsiar-{version}.tar.gz" not in expected:
         raise ValueError("Incomplete release manifest")
     return expected
@@ -84,9 +88,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("index", choices=INDEX)
     parser.add_argument("checksums", type=Path)
+    parser.add_argument("--portable", action="store_true")
     args = parser.parse_args()
     version = tomllib.loads(Path("pyproject.toml").read_text("utf8"))["project"]["version"]
-    check(args.index, version, manifest(args.checksums.read_text("utf8"), version))
+    check(
+        args.index,
+        version,
+        manifest(args.checksums.read_text("utf8"), version, portable=args.portable),
+    )
 
 
 if __name__ == "__main__":

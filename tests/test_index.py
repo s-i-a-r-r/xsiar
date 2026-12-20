@@ -70,3 +70,13 @@ def test_index(monkeypatch):
             patch.setitem(obj, key, bad)
             with pytest.raises(ValueError):
                 idx.check("pypi", "0.8.0", expected)
+
+
+def test_portable_inventory_is_separate():
+    """Reject substitution across release types without uploading data."""
+    raw = "a" * 64 + "  xsiar-0.8.0.tar.gz\n" + "b" * 64 + "  xsiar-0.8.0-py3-none-any.whl\n"
+    assert len(idx.manifest(raw, "0.8.0", portable=True)) == 2
+    with pytest.raises(ValueError):
+        idx.manifest(raw, "0.8.0")
+    with pytest.raises(ValueError):
+        idx.manifest(raw.replace("py3-none-any", "cp311-abi3-win_amd64"), "0.8.0", portable=True)

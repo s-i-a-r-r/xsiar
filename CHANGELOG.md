@@ -6,6 +6,11 @@ XSIAR now uses the same product name in the desktop, documentation and build dow
 
 Breaking change. All 2 to 32 named recipients must participate. Signed packets use hybrid recipient keys, hybrid signatures, a commitment and optional size padding. The CLI supports signed recipient lifetimes, rotation, revocation snapshots, optional passphrase factors and passkey-derived identities. See [migration](docs/MIGRATION.md). Earlier release history remains under the [0.7.0 tag](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/CHANGELOG.md).
 
+### Python distribution
+
+- Package XSIAR for Python 3.11 and later with cryptography 51.0.1, the CLI, XCQE API and optional GUI. Build the Python wheel from its own source distribution with no XSIAR Rust extension. Keep the native release gated separately.
+- Check both implementations with the same keys, records, passwords, streams and contributions. Preserve the original 0.7 installation during migration.
+
 ### Native memory and package checks
 
 - Clear the Rust Argon2id working buffer when the file passphrase operation returns. Preserve the existing parameters, wire format and operating system randomness. Disable unused default features on the pinned Argon2, ML-DSA and AEAD crates. This removes password-hash and phc from both locks without upgrading dependencies.

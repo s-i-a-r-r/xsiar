@@ -2,6 +2,10 @@
 
 This checklist describes main and the scope of the available tests. Check the exact commit in [GitHub Actions](https://github.com/s-i-a-r-r/xsiar/actions). The current PyPI installation and the source on main can differ. Use disposable data during validation.
 
+## Distribution scope
+
+The portable Python package uses cryptography 51.0.1 and the reference protocol implementation. It excludes the custom native extension. Check [portable package CI](https://github.com/s-i-a-r-r/xsiar/actions/workflows/portable.yml) separately from the native build. Python does not guarantee memory erasure. A PyPI publication does not approve the Rust implementation, sign native installers or certify device support.
+
 ## What works locally
 
 | Requirement | Available behavior | How to check |

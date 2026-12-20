@@ -1,6 +1,16 @@
 # Build and release checklist
 
-The main branch contains XSIAR 0.8.0. The version number identifies the code under review. The [existing production channel](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) is separate. A green push alone never publishes packages.
+There are separate Python and native distributions. A green build alone never publishes packages.
+
+## Portable PyPI edition
+
+The [Python package](../portable/README.md) contains one universal Python wheel and one corresponding source distribution. It uses the protocol implementation shared with XCQE and cryptography 51.0.1. The XSIAR native extension, Cargo files and Rust sources are excluded at build time. There is no runtime fallback. This edition does not provide the custom native core’s memory-erasure behavior. Its direct backend can still use native components of its own.
+
+Run `python -m pip install -r requirements.lock`, then `python tools/portable.py build public` from the repository root. Inspect the [workflow](../.github/workflows/portable.yml). It tests the installed wheel across three operating systems and Python 3.11 to 3.13, checks the source distribution and desktop, and exchanges data with the separate native package. It checks exact source contents and dependency pins, rebuilds the wheel and compares bytes. Python dependency and license checks apply to the portable package. The native package remains subject to the full workspace gate.
+
+Only publish the two files from the reviewed run. Verify the commit, run ID, checksums, license, CI results and package contents. Use the existing PyPI trusted publisher and check the resulting artifact metadata with `python tools/index_check.py pypi SHA256SUMS --portable`. Keep native and portable builds isolated. The next native release must use its own unused version.
+
+## Native XSIAR
 
 ## Reproduce development checks
 
@@ -20,7 +30,7 @@ python tools/package_desktop.py
 
 The last command freezes the installed package and runs an offline smoke test. Its output is an unsigned application archive with a separate checksum. The host controls the trustworthiness of both. Run the command from a graphical session or set QT_QPA_PLATFORM to offscreen for testing. Source packages contain the Python and Rust library. Use the full repository for release automation and project checks.
 
-## Release prerequisites
+## Native release prerequisites
 
 1. Check the exact commit across the [Python and Rust matrix](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml), [wheels](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml), [desktop](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml) and [rebuild](https://github.com/s-i-a-r-r/xsiar/actions/workflows/rebuild.yml). Run the scheduled suites separately. Inspect warnings.
 2. Complete the [dependency review](../supply-chain/README.md), real device matrix, [full symbolic checks](FORMAL.md), internal security review and evidence package. Independent external review is recommended and optional. Disclose the actual audit status. Check the combiner, key schedule, signatures, framing, commitment, padding, key bundles and transitions. Reconcile all changes in the changelog.

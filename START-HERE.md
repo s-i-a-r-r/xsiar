@@ -4,6 +4,7 @@
 
 | Your version | Where to start |
 | --- | --- |
+| 0.8.0 from PyPI | [Python package guide](portable/README.md). Run `xsiar demo` before trying files. The install uses Python and cryptography, without the custom Rust extension. |
 | 0.7.0 from PyPI or a previous desktop ZIP | [Original release](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.7.0) and [matching manual](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/START-HERE.md) |
 | XSIAR from [main](https://github.com/s-i-a-r-r/xsiar/archive/refs/heads/main.zip) | Follow this page with disposable data. Check [signed build provenance](docs/RELEASE.md#signed-build-provenance). Native platform signing and an independent audit are absent. |
 | Earlier archive or key export | Keep the original software and read [migration](docs/MIGRATION.md) first. |

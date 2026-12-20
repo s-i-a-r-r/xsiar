@@ -1,0 +1,118 @@
+name: Portable PyPI packages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'portable/**'
+      - 'src/xsiar/**'
+      - 'tools/portable*.py'
+      - 'tools/index_check.py'
+      - '.github/workflows/portable.yml'
+      - 'pyproject.toml'
+      - 'requirements.lock'
+      - 'desktop.lock'
+      - 'LICENSE'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Build from source, rebuild wheel and check the contents
+        run: |
+          python -m pip install -r requirements.lock
+          python tools/portable.py build public
+          python tools/license_check.py public/*
+          python tools/policy_check.py
+          python tools/portable.py verify public
+          ruff check src tools portable
+          bandit -r src portable -q
+          pip-audit -r requirements.lock --no-deps --disable-pip
+          pip-audit -r desktop.lock --no-deps --disable-pip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-pypi
+          path: public/*
+          if-no-files-found: error
+          retention-days: 14
+
+  install:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11','3.12','3.13']
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: portable-pypi
+          path: public
+      - name: Exercise a clean base install before adding test dependencies
+        shell: bash
+        run: |
+          python -m pip install --only-binary=:all: public/*.whl
+          python -m pip check
+          python -c 'import importlib.util, xsiar; assert importlib.util.find_spec("xsiar._native") is None'
+          xsiar --version
+          xsiar demo
+      - name: Test portable application, records, streaming and protocol vectors
+        shell: bash
+        run: |
+          python -m pip install -r requirements.lock
+          python tools/portable.py verify public
+          python -m pytest -q --ignore=tests/test_native.py --ignore=tests/test_distribution.py
+          python examples/xcqe_sqlite.py
+      - name: Install the source distribution and run the desktop workflow
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3
+          python -m pip install --require-hashes -r desktop.lock
+          python -m pip install --force-reinstall --no-deps --no-build-isolation public/*.tar.gz
+          python -m pip check
+          xsiar demo
+          python tools/desktop_check.py
+          python -m playwright install --with-deps --only-shell chromium
+          python tools/browser_check.py
+  compare:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: portable-pypi
+          path: public
+      - name: Compare with a separate native installation
+        run: |
+          python -m pip install -r requirements.lock
+          python tools/portable.py verify public
+          python -m pip install . --no-deps --no-build-isolation
+          python -m pip install --no-index --no-deps --target isolated public/*.whl
+          python tools/portable_compare.py isolated
+          python -m pytest -q tests/test_native.py tests/test_distribution.py
