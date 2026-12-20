@@ -3,10 +3,11 @@
 <p align="center">
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml"><img alt="Checks on main" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml/badge.svg?branch=main&amp;event=push"></a>
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml"><img alt="Desktop builds" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml/badge.svg?branch=main&amp;event=push"></a>
-  <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml"><img alt="Python packages" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml/badge.svg?branch=main&amp;event=push"></a>
+  <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml"><img alt="Release package checks" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml/badge.svg?branch=main&amp;event=push"></a>
   <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/rebuild.yml"><img alt="Linux wheel rebuild" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/rebuild.yml/badge.svg?branch=main&amp;event=push"></a>
 </p>
 <p align="center">
+  <a href="https://github.com/s-i-a-r-r/xsiar/actions/workflows/license.yml"><img alt="License checks on main" src="https://github.com/s-i-a-r-r/xsiar/actions/workflows/license.yml/badge.svg?branch=main&amp;event=push"></a>
   <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/License-Apache%202.0-00796b?logo=apache&amp;logoColor=white"></a>
   <a href="https://pypi.org/project/xsiar/"><img alt="Published on PyPI" src="https://img.shields.io/pypi/v/xsiar?logo=pypi&amp;logoColor=white&amp;label=PyPI"></a>
   <a href="START-HERE.md"><img alt="Python 3.11 and later" src="https://img.shields.io/badge/Python-3.11%2B-326c99?logo=python&amp;logoColor=white"></a>

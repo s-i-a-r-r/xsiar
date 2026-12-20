@@ -76,7 +76,9 @@ jobs:
           name: source-package
           path: dist
       - name: Require one source archive and the exact five supported wheels
-        run: python tools/distribution.py dist release > SHA256SUMS
+        run: |
+          python tools/license_check.py dist/*
+          python tools/distribution.py dist release > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-checksums

@@ -38,6 +38,8 @@ def main() -> None:
         str(Path(xsiar.__file__).with_name("icon.png")) + ":xsiar",
         "--add-data",
         str(Path(xsiar.__file__).with_name("passkey.html")) + ":xsiar",
+        "--add-data",
+        str(Path("LICENSE").resolve()) + ":.",
         "--hidden-import",
         "xsiar._native",
         "--collect-submodules",

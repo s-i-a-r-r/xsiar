@@ -32,6 +32,12 @@ The last command freezes the installed package and runs an offline smoke test. I
 
 Current gaps are listed in [validation](VALIDATION.md). No release approval is implied by this checklist.
 
+## Reading the badges
+
+The [License workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/license.yml) checks the Apache-2.0 text, Python and Cargo declarations, workspace inheritance and the permitted Rust dependency licenses. This is a software policy check. It does not certify legal compliance or review third-party code.
+
+The [Release packages workflow](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml) checks both XCQE packages and runs the same inventory validation used by the publisher on five real platform wheels and one source archive. It checks the package license text and metadata, verifies SHA-256 sums and signs provenance on main. Desktop packaging checks the bundled XSIAR license when launching its smoke test. Passing these checks does not approve a release, create a tag or publish to PyPI. See the [open items](STATUS.md).
+
 ## Distribution checks
 
 The wheel job checks target tags, metadata, packaged Python and desktop files, the native extension, the CycloneDX inventory and every RECORD digest against the checkout. The source job checks the source metadata, Cargo lock, application entry points and PyPI description. A separate read-only job checks the entire stable set before the publishing job receives an identity token. The publisher downloads the products again and checks the six files against SHA256SUMS before uploading. These checks establish internal consistency. Independent signing, reproducible builds, trusted builders and human review remain separate requirements.
@@ -50,4 +56,4 @@ gh attestation verify XSIAR-Windows-x64.zip --repo s-i-a-r-r/xsiar \
   --signer-workflow s-i-a-r-r/xsiar/.github/workflows/desktop.yml
 ```
 
-Reject any mismatch, missing bundle or failed verification. The signed subjects include the four archives, their checksum files and the four executable digests. Verify the full archive because the launcher depends on additional files. The package workflow covers five native wheels and the separate XCQE wheel and source distribution. Each workflow also supplies a checksum inventory. The source of a build and its approval for release are separate facts. A GitHub signature does not grant Windows Authenticode trust, Apple Developer ID or notarization.
+Reject any mismatch, missing bundle or failed verification. The signed subjects include the four archives, their checksum files and the four executable digests. Verify the full archive because the launcher depends on additional files. The package workflow covers the native source archive, five native wheels and the separate XCQE wheel and source distribution. Each workflow also supplies a checksum inventory. The source of a build and its approval for release are separate facts. A GitHub signature does not grant Windows Authenticode trust, Apple Developer ID or notarization.

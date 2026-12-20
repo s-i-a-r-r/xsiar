@@ -6,6 +6,11 @@ XSIAR now uses the same product name in the desktop, documentation and build dow
 
 Breaking change. All 2 to 32 named recipients must participate. Signed packets use hybrid recipient keys, hybrid signatures, a commitment and optional size padding. The CLI supports signed recipient lifetimes, rotation, revocation snapshots, optional passphrase factors and passkey-derived identities. See [migration](docs/MIGRATION.md). Earlier release history remains under the [0.7.0 tag](https://github.com/s-i-a-r-r/xsiar/blob/v0.7.0/CHANGELOG.md).
 
+### License and package checks
+
+- Validate the complete Apache-2.0 license in the repository and application packages. Ship the license with the desktop app and check it during packaging. Remove the unused BSD-2-Clause allowance from the Rust license policy.
+- Check the five platform wheels and source package together on main, and include the source archive in signed provenance. These checks are separate from authorization to publish.
+
 ### Visual guide
 
 The [README](README.md) now includes captioned desktop walkthroughs, decision maps and diagrams for file processing and key derivation. [Transcripts](docs/videos/README.md) cover all four tasks.

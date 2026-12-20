@@ -16,6 +16,10 @@ This checklist describes main and the scope of the available tests. Check the ex
 | Integrations | Standalone XCQE, native Python package, stream and record APIs, SQLite example and Node bridge. Remote contributions require a trusted combiner and small packets. | [Standalone](STANDALONE.md) and [integration](XCQE.md) |
 | Downloads | Main builds have a Sigstore verification workflow. Check that the exact run finished successfully. | [Verify downloads](RELEASE.md#signed-build-provenance) |
 
+## Package and license checks
+
+[License checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/license.yml) · [Release package checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml) · [What each check covers](RELEASE.md#reading-the-badges)
+
 ## Limits and outstanding work
 
 - Browser automation uses virtual authenticators. Simulated USB tests exercise the client code. A physical authenticator, NFC reader and platform-specific biometric flows still need hands-on tests.

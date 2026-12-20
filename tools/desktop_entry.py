@@ -25,6 +25,9 @@ def run() -> int:
 
     if not ICON.is_file() or not ICON.with_name("passkey.html").is_file():
         raise RuntimeError("Missing application resources")
+    from license_check import check_text
+
+    check_text((Path(sys._MEIPASS) / "LICENSE").read_bytes())
     app = QApplication([])
     window = Window()
     window.show()

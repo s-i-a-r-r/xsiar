@@ -1,7 +1,7 @@
 name: Desktop builds
 on:
   push:
-    paths: ['src/**','tools/*desktop*.py','pyproject.toml','desktop.lock','rust/**','.github/workflows/desktop.yml']
+    paths: ['LICENSE','src/**','tools/*desktop*.py','pyproject.toml','desktop.lock','rust/**','.github/workflows/desktop.yml']
   workflow_dispatch:
   pull_request:
 permissions:

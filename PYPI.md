@@ -3,6 +3,7 @@
 [![Checks on main](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml/badge.svg?branch=main&event=push)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/reference.yml)
 [![Desktop builds](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml/badge.svg?branch=main&event=push)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/desktop.yml)
 [![Python packages](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml/badge.svg?branch=main&event=push)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/wheels.yml)
+[![License checks](https://github.com/s-i-a-r-r/xsiar/actions/workflows/license.yml/badge.svg?branch=main&event=push)](https://github.com/s-i-a-r-r/xsiar/actions/workflows/license.yml)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-00796b?logo=apache&logoColor=white)](https://github.com/s-i-a-r-r/xsiar/blob/main/LICENSE)
 
 **Protect a file or database field with 2 to 32 recipient keys. Every key is required to open it.** XSIAR runs locally on Windows, macOS and Linux. Use the desktop, terminal or XCQE application interface.
