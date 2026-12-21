@@ -1,0 +1,94 @@
+name: MOGRA service
+on:
+  push:
+    paths:
+      - 'services/mogra/**'
+      - '.github/workflows/mogra.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  relay-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install the service in an isolated environment
+        run: |
+          python3 -m venv /tmp/mogra-venv
+          /tmp/mogra-venv/bin/pip install ./services/mogra
+          command -v sshd
+          sudo install -d -m 0755 /run/sshd
+      - name: Exercise XSIAR and three disposable loopback relays
+        run: /tmp/mogra-venv/bin/python -m unittest discover -v -s services/mogra/tests
+      - name: Obtain the pinned Tor integration test harness
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: torproject/chutney
+          ref: 62b54a55215c94eb14adc22c5acd17b2ada04b76
+          path: chutney
+          persist-credentials: false
+      - name: Select Python 3.11 for Chutney's asyncore dependency
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Reach a v3 onion site on a private Tor network
+        env:
+          CHUTNEY_TOR_SANDBOX: "0"
+          CHUTNEY_START_TIME: "90"
+          MOGRA_TEST_PUBLIC_WEB: "1"
+        run: |
+          sudo systemctl mask tor.service tor@default.service
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tor
+          tor --version
+          export CHUTNEY_PATH="$GITHUB_WORKSPACE/chutney"
+          cd "$CHUTNEY_PATH"
+          network=networks/hs-v3
+          cleanup() {
+            if [ "$1" -ne 0 ]; then
+              tail -n 30 net/nodes/000a/notice.log net/nodes/003r/notice.log net/nodes/*c/notice.log net/nodes/*h/notice.log || true
+            fi
+            ./chutney stop "$network"
+          }
+          trap 'cleanup "$?"' EXIT
+          export MOGRA_TOR_SOCKET_DIR="$(mktemp -d)"
+          printf '\nSocksPort unix:%s/tor IsolateSOCKSAuth\n' "$MOGRA_TOR_SOCKET_DIR" >> torrc_templates/client.tmpl
+          printf '\nHiddenServicePort 5859 127.0.0.1:4748\n' >> torrc_templates/hs-common.i
+          ./chutney configure "$network"
+          for phase in 1 2; do
+            export CHUTNEY_LAUNCH_PHASE="$phase"
+            ./chutney start "$network"
+            sleep 3
+          done
+          export MOGRA_TEST_ONION="$(cat net/nodes/*h/hidden_service/hostname)"
+          export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" {print $2}' net/nodes/*c/torrc | tail -1)"
+          test -n "$MOGRA_TEST_ONION" && test -n "$MOGRA_TEST_TOR_PORT"
+          /tmp/mogra-venv/bin/python -m unittest discover -v -s "$GITHUB_WORKSPACE/services/mogra/tests"
+          /tmp/mogra-venv/bin/python "$GITHUB_WORKSPACE/services/mogra/tests/automatic_onion.py"
+  automatic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install routing engines and MOGRA
+        run: |
+          sudo systemctl mask tor.service tor@default.service i2pd.service
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tor i2pd
+          python3 -m venv /tmp/mogra-auto
+          /tmp/mogra-auto/bin/pip install ./services/mogra
+      - name: Start and stop with no supplied keys or profile
+        run: |
+          export PATH="/tmp/mogra-auto/bin:$PATH"
+          mogra start
+          mogra status
+          mogra stop
+          mogra start
+          mogra stop
+      - name: Fetch a native site across an isolated I2P network
+        run: /tmp/mogra-auto/bin/python services/mogra/tests/i2p_network.py
