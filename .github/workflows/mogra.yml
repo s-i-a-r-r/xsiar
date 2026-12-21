@@ -62,3 +62,29 @@ jobs:
           export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" {print $2}' net/nodes/*c/torrc | tail -1)"
           test -n "$MOGRA_TEST_ONION" && test -n "$MOGRA_TEST_TOR_PORT"
           /tmp/mogra-venv/bin/python -m unittest discover -v -s "$GITHUB_WORKSPACE/services/mogra/tests"
+  automatic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install routing engines and MOGRA
+        run: |
+          sudo systemctl mask tor.service tor@default.service i2pd.service
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tor i2pd
+          python3 -m venv /tmp/mogra-auto
+          /tmp/mogra-auto/bin/pip install ./services/mogra
+      - name: Start and stop with no supplied keys or profile
+        run: |
+          export PATH="/tmp/mogra-auto/bin:$PATH"
+          mogra start
+          mogra status
+          mogra stop
+          mogra start
+          mogra stop
+      - name: Fetch a native site across an isolated I2P network
+        run: /tmp/mogra-auto/bin/python services/mogra/tests/i2p_network.py

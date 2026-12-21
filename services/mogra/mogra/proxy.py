@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import hmac
 
 from .profile import name, onion
 
@@ -45,8 +46,10 @@ async def copy(reader, writer):
         await writer.drain()
 
 
-async def relay(client, reply, directory, sites, tor_token):
+async def relay(client, reply, directory, sites, tor_token, sam_port=None):
     remote = None
+    tunnel = contextlib.AsyncExitStack()
+    native_channel = None
     negotiated = False
     established = False
     try:
@@ -66,34 +69,54 @@ async def relay(client, reply, directory, sites, tor_token):
                 reply.write(b"\x05\x07" + REPLY[2:])
                 await reply.drain()
                 return
-            backend, dest = route(kind, await address(client, kind), sites)
+            raw_dest = await address(client, kind)
             port = await client.readexactly(2)
             if port == bytes(2):
                 raise ValueError("Invalid port")
-            upstream, remote = await asyncio.open_unix_connection(directory / backend)
-            method = 2 if backend == "tor" else 0
-            remote.write(bytes([5, 1, method]))
-            await remote.drain()
-            if await upstream.readexactly(2) != bytes([5, method]):
-                raise ValueError("Upstream authentication failed")
-            if method == 2:
-                # Opaque room credentials for Tor's IsolateSOCKSAuth.
-                remote.write(b"\x01\x05mogra" + bytes([len(tor_token)]) + tor_token)
+        async with asyncio.timeout(180 if sam_port else 25):
+            host = name(raw_dest[1:].decode("ascii")) if kind == 3 else ""
+            if sam_port and (host == "xsmog" or host.endswith(".xsmog")):
+                from . import native, sam
+
+                _, locator = native.site_parts(host)
+                upstream, remote = await tunnel.enter_async_context(sam.connect(sam_port, locator))
+                native_channel = await native.visitor(upstream, remote, host, int.from_bytes(port, "big"))
+                result = 0
+            else:
+                backend, dest = route(kind, raw_dest, sites)
+                if sam_port:
+                    if backend == "web" and port != b"\x01\xbb":
+                        raise ValueError("Use HTTPS on port 443 for a public site")
+                    backend = "tor"
+                upstream, remote = await asyncio.open_unix_connection(directory / backend)
+                method = 2 if backend == "tor" else 0
+                remote.write(bytes([5, 1, method]))
                 await remote.drain()
-                if await upstream.readexactly(2) != b"\x01\x00":
-                    raise ValueError("Tor room isolation negotiation failed")
-            remote.write(bytes([5, 1, 0, kind]) + dest + port)
-            await remote.drain()
-            ver, result, reserved, kind = await upstream.readexactly(4)
-            if (ver, reserved) != (5, 0):
-                raise ValueError("Unexpected upstream reply")
-            await address(upstream, kind)
-            await upstream.readexactly(2)
+                if await upstream.readexactly(2) != bytes([5, method]):
+                    raise ValueError("Upstream authentication failed")
+                if method == 2:
+                    # Opaque room credentials for Tor's IsolateSOCKSAuth.
+                    token = (hmac.digest(tor_token, bytes([kind]) + dest, "sha256").hex().encode()
+                             if sam_port else tor_token)
+                    remote.write(b"\x01\x05mogra" + bytes([len(token)]) + token)
+                    await remote.drain()
+                    if await upstream.readexactly(2) != b"\x01\x00":
+                        raise ValueError("Tor room isolation negotiation failed")
+                remote.write(bytes([5, 1, 0, kind]) + dest + port)
+                await remote.drain()
+                ver, result, reserved, kind = await upstream.readexactly(4)
+                if (ver, reserved) != (5, 0):
+                    raise ValueError("Unexpected upstream reply")
+                await address(upstream, kind)
+                await upstream.readexactly(2)
             reply.write(bytes([5, result]) + REPLY[2:])
             await reply.drain()
             if result:
                 return
             established = True
+        if native_channel:
+            await native_channel.bridge(client, reply)
+            return
         async with asyncio.TaskGroup() as streams:
             streams.create_task(copy(client, remote))
             streams.create_task(copy(upstream, reply))
@@ -103,6 +126,7 @@ async def relay(client, reply, directory, sites, tor_token):
                 reply.write(b"\x05\x01" + REPLY[2:])
                 await reply.drain()
     finally:
+        await tunnel.aclose()
         if remote:
             remote.close()
         reply.close()

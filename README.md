@@ -20,7 +20,7 @@ XSIAR encrypts files and database records locally. Choose **2 to 32 recipient ke
 
 **[Install the Python edition](START-HERE.md#python-edition)** · **[Explore Rust builds](START-HERE.md#rust-edition)** · [Verify a download](docs/RELEASE.md#signed-build-provenance) · [Release status](docs/STATUS.md) · [Protocol checks](docs/FORMAL.md)
 
-**[MOGRA service prototype](services/mogra/README.md)** · A Linux proxy for ordinary websites, Tor onion services and room-specific `.xsmog` sites. Requires three provisioned SSH relays.
+**[MOGRA service prototype](services/mogra/README.md)** · Run `mogra start` to use Tor for HTTPS and onion sites and I2P with XSIAR encryption for native `.xsmog` sites.
 
 ## Choose your edition
 

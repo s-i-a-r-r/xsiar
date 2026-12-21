@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mogra-service"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.11"
 dependencies = ["xsiar==0.8.1"]
-description = "XSIAR-backed three-relay proxy with private .xsmog site names"
+description = "Automatic privacy proxy with native XSIAR-encrypted .xsmog sites"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 
