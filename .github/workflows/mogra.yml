@@ -52,6 +52,9 @@ jobs:
             ./chutney stop "$network"
           }
           trap 'cleanup "$?"' EXIT
+          export MOGRA_TOR_SOCKET_DIR="$(mktemp -d)"
+          printf '\nSocksPort unix:%s/tor IsolateSOCKSAuth\n' "$MOGRA_TOR_SOCKET_DIR" >> torrc_templates/client.tmpl
+          printf '\nHiddenServicePort 5859 127.0.0.1:4748\n' >> torrc_templates/hs-common.i
           ./chutney configure "$network"
           for phase in 1 2; do
             export CHUTNEY_LAUNCH_PHASE="$phase"
@@ -62,6 +65,7 @@ jobs:
           export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" {print $2}' net/nodes/*c/torrc | tail -1)"
           test -n "$MOGRA_TEST_ONION" && test -n "$MOGRA_TEST_TOR_PORT"
           /tmp/mogra-venv/bin/python -m unittest discover -v -s "$GITHUB_WORKSPACE/services/mogra/tests"
+          /tmp/mogra-venv/bin/python "$GITHUB_WORKSPACE/services/mogra/tests/automatic_onion.py"
   automatic:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

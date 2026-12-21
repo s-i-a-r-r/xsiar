@@ -52,6 +52,7 @@ async def relay(client, reply, directory, sites, tor_token, sam_port=None):
     native_channel = None
     negotiated = False
     established = False
+    require_tls = False
     try:
         async with asyncio.timeout(25):
             version, count = await client.readexactly(2)
@@ -85,7 +86,8 @@ async def relay(client, reply, directory, sites, tor_token, sam_port=None):
             else:
                 backend, dest = route(kind, raw_dest, sites)
                 if sam_port:
-                    if backend == "web" and port != b"\x01\xbb":
+                    require_tls = backend == "web"
+                    if require_tls and port != b"\x01\xbb":
                         raise ValueError("Use HTTPS on port 443 for a public site")
                     backend = "tor"
                 upstream, remote = await asyncio.open_unix_connection(directory / backend)
@@ -114,6 +116,15 @@ async def relay(client, reply, directory, sites, tor_token, sam_port=None):
             if result:
                 return
             established = True
+        if require_tls:
+            # A port number alone cannot prevent accidental plaintext on the public route.
+            async with asyncio.timeout(20):
+                first = await client.readexactly(6)
+                if not (first[0] == 22 and first[1] == 3 and first[2] in (1, 2, 3)
+                        and 1 <= int.from_bytes(first[3:5], "big") <= 16384 and first[5] == 1):
+                    return
+                remote.write(first)
+                await remote.drain()
         if native_channel:
             await native_channel.bridge(client, reply)
             return

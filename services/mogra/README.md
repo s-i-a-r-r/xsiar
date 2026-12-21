@@ -25,7 +25,7 @@ mogra stop
 
 In a SOCKS-aware application, select SOCKS5 at `127.0.0.1:17650` and enable **proxy DNS through SOCKS5**. The status command reports the local listener. A successful request confirms reachability to that particular destination. Each room uses an independent pair of processes and separate persistent router state. For example, run `mogra start --room work --listen-port 17651`.
 
-MOGRA requests distinct Tor circuit isolation for each destination in each room. For native sites it creates a transient I2P visitor destination for each connection. A failed identity check or unavailable overlay fails the request. The proxy has no direct-network fallback. Clear public HTTP on port 80 is rejected. Use HTTPS with normal certificate verification for public browsing.
+MOGRA requests distinct Tor circuit isolation for each destination in each room. For native sites it creates a transient I2P visitor destination for each connection. A failed identity check or unavailable overlay fails the request. The proxy has no direct-network fallback. Public TCP requires port 443 and a TLS ClientHello before the proxy forwards application bytes. Use HTTPS with normal certificate verification for public browsing.
 
 ### Publish a native .xsmog site
 

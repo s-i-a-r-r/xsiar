@@ -96,6 +96,11 @@ def main():
                         "--daemon=false", "--log=stdout", "--loglevel=warn"]
                 if archive.exists():
                     opts += [f"--reseed.zipfile={archive}", "--reseed.threshold=7"]
+                config = folder / "i2pd.conf"
+                settings = [arg[2:] for arg in opts[1:] if not arg.startswith(("--datadir=", "--conf=", "--reseed.threshold=", "--reseed.urls="))]
+                settings += ["reseed.urls=http://127.0.0.1:1/test", f"reseed.threshold={7 if archive.exists() else 0}"]
+                config.write_text("\n".join(settings) + "\n")
+                opts = [opts[0], f"--datadir={folder}", f"--conf={config}"]
                 with (folder / "ci.log").open("ab") as log:
                     processes.append(subprocess.Popen(opts, stdout=log, stderr=log))
 
