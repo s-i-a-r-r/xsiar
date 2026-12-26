@@ -31,6 +31,15 @@ async def main():
         if p.returncode or actual != body:
             raise RuntimeError("Automatic onion fetch failed")
         print("Automatic mode fetched a page over real Tor.")
+        # A public IP with a valid HTTPS certificate keeps the test independent of exit DNS.
+        p = await asyncio.create_subprocess_exec(
+            "curl", "-fsS", "--retry", "2", "--max-time", "25", "--noproxy", "", "--proxy",
+            f"socks5h://127.0.0.1:{port}", "https://1.1.1.1/cdn-cgi/trace",
+            stdout=asyncio.subprocess.PIPE)
+        actual, _ = await p.communicate()
+        if p.returncode or b"ip=" not in actual:
+            raise RuntimeError("Automatic public HTTPS fetch failed")
+        print("Automatic mode fetched a public HTTPS page through a private Tor circuit.")
 
 
 asyncio.run(main())

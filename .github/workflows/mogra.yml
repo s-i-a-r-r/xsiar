@@ -62,7 +62,7 @@ jobs:
             sleep 3
           done
           export MOGRA_TEST_ONION="$(cat net/nodes/*h/hidden_service/hostname)"
-          export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" {print $2}' net/nodes/*c/torrc | tail -1)"
+          export MOGRA_TEST_TOR_PORT="$(awk '$1=="SocksPort" && $2 ~ /^[0-9]+$/ {print $2}' net/nodes/*c/torrc | tail -1)"
           test -n "$MOGRA_TEST_ONION" && test -n "$MOGRA_TEST_TOR_PORT"
           /tmp/mogra-venv/bin/python -m unittest discover -v -s "$GITHUB_WORKSPACE/services/mogra/tests"
           /tmp/mogra-venv/bin/python "$GITHUB_WORKSPACE/services/mogra/tests/automatic_onion.py"
@@ -91,4 +91,11 @@ jobs:
           mogra start
           mogra stop
       - name: Fetch a native site across an isolated I2P network
-        run: /tmp/mogra-auto/bin/python services/mogra/tests/i2p_network.py
+        run: |
+          sudo ip netns add mogra-test
+          trap 'sudo ip netns delete mogra-test' EXIT
+          sudo ip -n mogra-test link set lo up
+          # Ubuntu 24.04's i2pd rejects reserved addresses in peer descriptors.
+          # The namespace contains only loopback and has no default route or external interface.
+          for i in $(seq 1 7); do sudo ip -n mogra-test addr add "45.$i.23.1/32" dev lo; done
+          sudo ip netns exec mogra-test sudo -u "$(id -un)" -H /tmp/mogra-auto/bin/python services/mogra/tests/i2p_network.py

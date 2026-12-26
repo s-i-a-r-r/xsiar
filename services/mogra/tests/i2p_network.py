@@ -2,7 +2,6 @@
 
 import asyncio
 import base64
-import contextlib
 import hashlib
 import os
 from pathlib import Path
@@ -14,7 +13,6 @@ import tempfile
 import time
 import zipfile
 
-from mogra import sam
 from mogra.proxy import relay
 from mogra.site import identity, serve_site, state_root
 
@@ -82,10 +80,14 @@ def main():
                     proc.wait()
             processes.clear()
 
+        # Refuse to run outside the isolated CI network namespace.
+        if set(os.listdir("/sys/class/net")) != {"lo"}:
+            raise RuntimeError("This fixture requires a loopback-only network namespace")
+
         def start():
             for i, folder in enumerate(folders):
                 folder.mkdir(exist_ok=True)
-                ip = f"127.{100 + i}.1.1"
+                ip = f"45.{i + 1}.23.1"
                 opts = [shutil.which("i2pd"), f"--datadir={folder}", "--conf=/dev/null", "--tunconf=/dev/null",
                         f"--tunnelsdir={folder}/empty", "--netid=97", "--nat=false", "--ipv6=false",
                         "--reservedrange=false", f"--host={ip}", f"--address4={ip}", f"--port={23100+i}",
@@ -99,6 +101,7 @@ def main():
                 config = folder / "i2pd.conf"
                 settings = [arg[2:] for arg in opts[1:] if not arg.startswith(("--datadir=", "--conf=", "--reseed.threshold=", "--reseed.urls="))]
                 settings += ["reseed.urls=http://127.0.0.1:1/test", f"reseed.threshold={7 if archive.exists() else 0}"]
+                (folder / "empty").mkdir(exist_ok=True)
                 config.write_text("\n".join(settings) + "\n")
                 opts = [opts[0], f"--datadir={folder}", f"--conf={config}"]
                 with (folder / "ci.log").open("ab") as log:
@@ -122,7 +125,8 @@ def main():
             asyncio.run(asyncio.wait_for(exercise(), 290))
         except BaseException:
             for folder in folders[:2]:
-                print((folder / "ci.log").read_text(errors="replace")[-2500:], file=sys.stderr)
+                log = (folder / "ci.log").read_text(errors="replace")
+                print(log[:3000], log[-1500:], file=sys.stderr)
             raise
         finally:
             stop()

@@ -1,15 +1,12 @@
 import asyncio
-import contextlib
 import os
 from pathlib import Path
-import tempfile
 import unittest
 
 from xsiar import generate_signing_key
 
-from mogra import native, sam
+from mogra import native
 from mogra.proxy import relay
-from mogra.site import identity
 
 
 class NativeSite(unittest.IsolatedAsyncioTestCase):
@@ -29,7 +26,7 @@ class NativeSite(unittest.IsolatedAsyncioTestCase):
                 await channel.send(response)
                 self.assertEqual(await channel.receive(), b"F")
                 result.set_result(True)
-            except (EOFError, OSError) as exc:
+            except (EOFError, OSError):
                 result.set_result(False)
             except Exception as exc:
                 result.set_exception(exc)
