@@ -1,0 +1,58 @@
+name: XSIAR Pocket
+on:
+  pull_request:
+    paths: ['android/**', 'rust/xsiar-core/**', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', '.github/workflows/android.yml']
+  push:
+    branches: [main, android/pocket]
+    paths: ['android/**', 'rust/xsiar-core/**', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Exchange packets and encrypted keys with portable Python
+        run: |
+          python -m pip install -r requirements.lock
+          python tools/portable.py build public
+          python -m pip install --no-deps public/*.whl
+          bash android/native.sh host
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build ARM64 and x86_64 workers and verify disposable APK
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358'
+          bash android/native.sh
+          bash android/build.sh
+      - name: Exercise the installed app on Android 15
+        run: bash android/emulator.sh
+      - name: Record exact unsigned input
+        run: |
+          cd android/build
+          sha256sum aligned.bin | tee SHA256SUMS
+          echo "$GITHUB_SHA" > REVISION
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: xsiar-pocket-unsigned-input
+          path: |
+            android/build/aligned.bin
+            android/build/SHA256SUMS
+            android/build/REVISION
+          if-no-files-found: error
+          retention-days: 7
