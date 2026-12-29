@@ -259,7 +259,7 @@ class Window(QMainWindow):
         self.test_button.setToolTip("Test both ciphers with temporary keys and a sample message.")
         self.test_button.clicked.connect(self.self_test)
         nav.addWidget(self.test_button)
-        nav.addWidget(label("   XSIAR  0.8.1", "version"))
+        nav.addWidget(label("   XSIAR  0.8.2", "version"))
         nav.addWidget(label("   Local file security", "version"))
         right = QVBoxLayout()
         layout.addLayout(right, 1)

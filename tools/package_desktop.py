@@ -44,12 +44,14 @@ def main() -> None:
         "xsiar._native",
         "--collect-submodules",
         "fido2",
-        "--icon",
-        str(Path("src/xsiar/icon.png").resolve()),
-        "tools/desktop_entry.py",
     ]
-    if sys.platform == "linux":
-        command = command[: command.index("--icon")] + [command[-1]]
+    if sys.platform in ("win32", "darwin"):
+        from desktop_icon import wrap_icon
+
+        icon = base / ("XSIAR.ico" if sys.platform == "win32" else "XSIAR.icns")
+        icon.write_bytes(wrap_icon(Path("src/xsiar/icon.png").read_bytes(), sys.platform))
+        command.extend(["--icon", str(icon.resolve())])
+    command.append("tools/desktop_entry.py")
     subprocess.run(command, check=True)
     root = release / "XSIAR"
     binary = root / ("XSIAR.exe" if os.name == "nt" else "XSIAR")
