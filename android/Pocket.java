@@ -29,6 +29,7 @@ public final class Pocket extends Activity {
     private Worker worker;
     private byte[] pending;
     private boolean busy;
+    private boolean foreground; 
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private <T extends View> T add(T v, int margin) {
@@ -199,7 +200,7 @@ public final class Pocket extends Activity {
         });
     }
     private void destination(byte[] bytes) {
-        if(isFinishing() || isDestroyed()) { Worker.wipe(bytes); return; }
+        if(!foreground || isFinishing() || isDestroyed()) { Worker.wipe(bytes); discard(); return; }
         pending=bytes;
         Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType("application/octet-stream").putExtra(Intent.EXTRA_LOCAL_ONLY,true)
@@ -240,7 +241,8 @@ public final class Pocket extends Activity {
             } finally { Worker.wipe(verify); Worker.wipe(out); }
         });
     }
-    @Override protected void onStop() { clear(); super.onStop(); }
+    @Override protected void onStart() { super.onStart(); foreground=true; }
+    @Override protected void onStop() { foreground=false; clear(); super.onStop(); }
     @Override protected void onDestroy() {
         Worker.wipe(pending); pending=null;
         pool.shutdown();

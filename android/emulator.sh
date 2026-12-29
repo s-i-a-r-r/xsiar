@@ -63,3 +63,5 @@ trap 'adb logcat -d -b crash | tail -30 || true; adb logcat -d -s linker:E | tai
 run_check
 adb shell am force-stop "$app"
 run_check
+adb shell settings put secure show_ime_with_hard_keyboard 1
+python3 -u documents.py

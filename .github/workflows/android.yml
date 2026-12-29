@@ -24,6 +24,7 @@ jobs:
           python -m pip install -r requirements.lock
           python tools/portable.py build public
           python -m pip install --no-deps public/*.whl
+          python android/target_check.py
           bash android/native.sh host
   android:
     runs-on: ubuntu-24.04

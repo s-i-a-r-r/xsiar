@@ -21,6 +21,7 @@ for arch in aarch64 x86_64; do
   abi=arm64-v8a
   if [[ "$arch" == x86_64 ]]; then abi=x86_64; fi
   export "CARGO_TARGET_${arch^^}_LINUX_ANDROID_LINKER=$ndk/${triple}29-clang"
+  echo "Building $triple"
   rustup target add "$triple"
   build --target "$triple"
   dest="$root/android/build/lib/$abi"
