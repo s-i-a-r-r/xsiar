@@ -82,7 +82,7 @@ class Parser(argparse.ArgumentParser):
 def parser() -> Parser:
     """Expose only declared operations. No plaintext secrets on the command line."""
     root = Parser(prog="xsiar", description=NOTICE, allow_abbrev=False)
-    root.add_argument("--version", action="version", version="XSIAR 0.8.1")
+    root.add_argument("--version", action="version", version="XSIAR 0.8.2")
     sub = root.add_subparsers(dest="cmd", required=True)
 
     def add(name: str, *args: str) -> argparse.ArgumentParser:
@@ -663,7 +663,7 @@ def _run(a: Arg) -> None:
         require(desktop() == 0)
     elif cmd == "system":
         _say(
-            "XSIAR 0.8.1",
+            "XSIAR 0.8.2",
             platform.system(),
             platform.machine(),
             "Python",

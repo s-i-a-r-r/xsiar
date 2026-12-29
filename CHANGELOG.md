@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2
+
+- Package the same desktop icon on Windows and macOS without Pillow. The desktop packaging tool was the only consumer of this dependency.
+- Add a citation to the Python package description. Keys, signatures and the encrypted file format remain compatible with 0.8.1.
+
 ## 0.8.1
 
 - Automatically overwrite selected temporary secret buffers in the Python protocol, standalone XCQE, key storage and passkey derivation. Keys, file formats and encryption algorithms stay compatible.
