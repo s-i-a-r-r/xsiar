@@ -18,7 +18,7 @@
 
 XSIAR encrypts files and database records locally. Choose **2 to 32 recipient keys**. Every selected key is required to open the encrypted copy. Use the desktop, terminal or [XCQE library](docs/STANDALONE.md).
 
-**[Install the Python edition](START-HERE.md#python-edition)** · **[Explore Rust builds](START-HERE.md#rust-edition)** · [Verify a download](docs/RELEASE.md#signed-build-provenance) · [Release status](docs/STATUS.md) · [Protocol checks](docs/FORMAL.md)
+**[Install the Python edition](START-HERE.md#python-edition)** · **[Explore Rust builds](START-HERE.md#rust-edition)** · [Verify a download](docs/RELEASE.md#signed-build-provenance) · [Release status](docs/STATUS.md) · [Protocol checks](docs/FORMAL.md) · [Citation](#citation)
 
 ## Choose your edition
 
@@ -200,5 +200,26 @@ Choose the [standalone Python library](docs/STANDALONE.md) or [API included with
 **Upgrading from 0.7.0?** Keep the original reader, keys and files. The access rules changed. Follow the [migration guide](docs/MIGRATION.md) and verify the new copy before retiring the old one.
 
 [Documentation](docs/README.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## Citation
+
+**[Sivaa Arumugam Ramakrishnan](https://github.com/s-i-a-r-r)** · [XSIAR 0.8.1](https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.8.1) · [CITATION.cff](CITATION.cff)
+
+> Ramakrishnan, S. A. (2026). *XSIAR* (Version 0.8.1) [Computer software]. GitHub. https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.8.1
+
+<details>
+<summary>Copy BibTeX</summary>
+
+```bibtex
+@software{ramakrishnan_xsiar_0_8_1,
+  author  = {Ramakrishnan, Sivaa Arumugam},
+  title   = {{XSIAR}},
+  version = {0.8.1},
+  year    = {2026},
+  url     = {https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.8.1}
+}
+```
+
+</details>
 
 Maintained by [s-i-a-r-r](https://github.com/s-i-a-r-r) · [Apache License 2.0](LICENSE)

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use XSIAR in your work, please cite the version you used."
+type: software
+title: "XSIAR"
+authors:
+  - given-names: "Sivaa Arumugam"
+    family-names: "Ramakrishnan"
+version: "0.8.1"
+date-released: "2026-12-20"
+license: Apache-2.0
+repository-code: "https://github.com/s-i-a-r-r/xsiar"
+url: "https://github.com/s-i-a-r-r/xsiar/releases/tag/v0.8.1"
+commit: "a385ce0682aaeed9a3abc34c26a24a70113227ff"
