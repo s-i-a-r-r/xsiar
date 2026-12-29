@@ -40,6 +40,10 @@ jobs:
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358'
           bash android/native.sh
           bash android/build.sh
+          cp android/build/aligned.bin "$RUNNER_TEMP/first.bin"
+          bash android/build.sh
+          cmp "$RUNNER_TEMP/first.bin" android/build/aligned.bin
+          sha256sum android/build/aligned.bin
       - name: Exercise the installed app on Android 15
         run: bash android/emulator.sh
       - name: Record exact unsigned input

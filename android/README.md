@@ -107,4 +107,6 @@ bash android/build.sh
 bash android/emulator.sh
 ```
 
+Before signing, the build normalizes archive metadata, verifies all entry contents and compares two unsigned packages. Compare the recorded SHA-256 across separate runners to check the native build too.
+
 The host test covers both directions, Python-generated and phone-generated kits, 0 to 4 MiB payloads, differing Unicode normalization, wrong credentials, mismatched signers, missing keys, tampering and truncation. The Android job checks the manifest, ABIs, alignment, APK signature, actual native executable and UI. Its disposable test identity has no production authority. Public release requires completed dependency reviews, a backed-up XSIAR signing identity and documented hardware results.

@@ -14,7 +14,8 @@ javac --release 8 -encoding UTF-8 -classpath "$jar" -d "$work/classes" ./*.java
 "$bt/d8" --min-api 29 --lib "$jar" --output "$work/dex" "$work"/classes/net/xsiar/pocket/*.class
 zip -q -X -j "$work/app.apk" "$work/dex/classes.dex"
 (cd build && zip -q -X "$work/app.apk" lib/{arm64-v8a,x86_64}/libpocket.so)
-"$bt/zipalign" -f -P 16 4 "$work/app.apk" build/aligned.bin
+python3 normalize.py "$work/app.apk" "$work/fixed.apk"
+"$bt/zipalign" -f -P 16 4 "$work/fixed.apk" build/aligned.bin
 "$bt/aapt2" dump badging build/aligned.bin | tee "$work/report"
 grep -F "package: name='net.xsiar.pocket' versionCode='1' versionName='0.8.2'" "$work/report"
 grep -F "native-code: 'arm64-v8a' 'x86_64'" "$work/report"

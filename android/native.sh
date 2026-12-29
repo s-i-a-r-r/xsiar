@@ -16,6 +16,7 @@ if [[ "${1:-}" == host ]]; then
 fi
 ndk="$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin"
 export RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,relro,-z,now -C strip=symbols'
+export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$work=/xsiar --remap-path-prefix=$HOME/.cargo=/cargo"
 for arch in aarch64 x86_64; do
   triple="$arch-linux-android"
   abi=arm64-v8a
